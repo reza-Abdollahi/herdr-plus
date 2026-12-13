@@ -1,0 +1,17 @@
+{
+  "place": "none",
+  "title": "Markdown link preview",
+  "link_handlers": [
+    {
+      "kind": "file",
+      "pattern": "(?i)\\.(md|markdown)$"
+    }
+  ],
+  "version": "0.1.0",
+  "plus": {
+    "role": "handler",
+    "requires": [
+      "herdr-plus-files"
+    ]
+  }
+}

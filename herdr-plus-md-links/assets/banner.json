@@ -1,0 +1,45 @@
+{
+  "title": "Markdown link preview",
+  "kind": "handler",
+  "promise": "Click a Markdown path, read it here.",
+  "icon": "assets/icon.svg",
+  "facts": [
+    {
+      "head": "Terminal links",
+      "text": "Local .md paths become clickable"
+    },
+    {
+      "head": "Better Files",
+      "text": "Opens in the Herdr Plus viewer"
+    },
+    {
+      "head": "Preview",
+      "text": "Rendered, with links that keep working"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 400,
+      "y": 55,
+      "w": 1200,
+      "h": 761
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.75,
+        "y": 0.0815,
+        "text": "Rendered Markdown",
+        "side": "left"
+      },
+      {
+        "n": 2,
+        "x": 0.1667,
+        "y": 0.7871,
+        "text": "Links open in the viewer",
+        "side": "right"
+      }
+    ]
+  }
+}
