@@ -1,0 +1,45 @@
+{
+  "title": "Change Diagrams",
+  "kind": "panel",
+  "promise": "See before and after in one diagram.",
+  "icon": "mods/herdr-plus-change-diagrams/diagram.svg",
+  "facts": [
+    {
+      "head": "Three sources",
+      "text": "Session edits, working tree, history"
+    },
+    {
+      "head": "Focused",
+      "text": "Limit it to a file or folder"
+    },
+    {
+      "head": "Mermaid",
+      "text": "Compare behaviour, not just lines"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 900,
+      "y": 0,
+      "w": 700,
+      "h": 444
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.5429,
+        "y": 0.2635,
+        "text": "Choose a source",
+        "side": "left"
+      },
+      {
+        "n": 2,
+        "x": 0.5429,
+        "y": 0.3919,
+        "text": "Narrow to a path",
+        "side": "left"
+      }
+    ]
+  }
+}

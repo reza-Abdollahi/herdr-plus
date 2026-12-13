@@ -1,0 +1,36 @@
+{
+  "place": "none",
+  "title": "Change Diagrams",
+  "overlay": {
+    "width": 780,
+    "height": 670
+  },
+  "palette": [
+    {
+      "title": "Change Diagrams",
+      "command": "mod.open",
+      "args": {
+        "name": "herdr-plus-change-diagrams"
+      },
+      "words": "before after git edits"
+    }
+  ],
+  "version": "0.1.0",
+  "plus": {
+    "role": "panel",
+    "requires": [
+      "herdr-plus-diagrams",
+      "herdr-plus-file-diagrams",
+      "herdr-plus-edits"
+    ],
+    "toolbar": {
+      "id": "change-diagrams",
+      "label": "Change Diagrams",
+      "icon": "diagram.svg",
+      "shortcut": "n",
+      "panel": "change-diagrams",
+      "group": "agent",
+      "order": 80
+    }
+  }
+}
