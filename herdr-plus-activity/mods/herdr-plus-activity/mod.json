@@ -1,0 +1,35 @@
+{
+  "place": "none",
+  "title": "Agent File Activity",
+  "overlay": {
+    "width": 760,
+    "height": 680
+  },
+  "palette": [
+    {
+      "title": "File Activity",
+      "command": "mod.open",
+      "args": {
+        "name": "herdr-plus-activity"
+      },
+      "words": "agent session reads changes edits mermaid treemap projects zoom"
+    }
+  ],
+  "version": "0.1.0",
+  "plus": {
+    "role": "panel",
+    "requires": [
+      "herdr-plus-edits",
+      "herdr-plus-files"
+    ],
+    "toolbar": {
+      "id": "session-file-activity",
+      "label": "File Activity",
+      "icon": "treemap.svg",
+      "shortcut": "f",
+      "panel": "session-file-activity",
+      "group": "agent",
+      "order": 40
+    }
+  }
+}

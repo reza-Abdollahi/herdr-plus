@@ -1,0 +1,23 @@
+{
+  "title": "Agent File Activity",
+  "kind": "panel",
+  "promise": "Which files did the agent read or change?",
+  "icon": "mods/herdr-plus-activity/treemap.svg",
+  "facts": [
+    {
+      "head": "Reads and edits",
+      "text": "Per folder or per project"
+    },
+    {
+      "head": "Treemap",
+      "text": "Spot hot spots at a glance"
+    },
+    {
+      "head": "Zoom",
+      "text": "Open any file from the map"
+    }
+  ],
+  "shot": {
+    "art": "icon"
+  }
+}
