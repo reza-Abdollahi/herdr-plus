@@ -1,0 +1,52 @@
+{
+  "title": "Commands",
+  "kind": "panel",
+  "promise": "Every shell command the agent ran.",
+  "icon": "mods/herdr-plus-commands/commands.svg",
+  "facts": [
+    {
+      "head": "Pass or fail",
+      "text": "Press f to jump to failures"
+    },
+    {
+      "head": "Output",
+      "text": "A preview under each command"
+    },
+    {
+      "head": "Grouped",
+      "text": "By prompt, sub-agents included"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 900,
+      "y": 0,
+      "w": 700,
+      "h": 444
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.55,
+        "y": 0.205,
+        "text": "Search output",
+        "side": "left"
+      },
+      {
+        "n": 2,
+        "x": 0.55,
+        "y": 0.3288,
+        "text": "Pass or fail",
+        "side": "left"
+      },
+      {
+        "n": 3,
+        "x": 0.55,
+        "y": 0.4595,
+        "text": "Output preview",
+        "side": "left"
+      }
+    ]
+  }
+}
