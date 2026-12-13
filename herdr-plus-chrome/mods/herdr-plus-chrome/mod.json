@@ -1,0 +1,10 @@
+{
+  "place": "none",
+  "title": "Workspace Chrome",
+  "cloned_from": {
+    "name": "workspace-chrome",
+    "version": "0.1.20"
+  },
+  "version": "0.1.0",
+  "plus": { "role": "chrome" }
+}

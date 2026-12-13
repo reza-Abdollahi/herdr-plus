@@ -1,0 +1,8 @@
+Herdr Plus — herdr-plus-chrome
+Copyright 2026 Reza Abdollahi
+
+This folder contains software derived from herdrdev/herdr-app (defaults/mods/workspace-chrome).
+Upstream copyright: Herdr contributors.
+Upstream licence: Apache-2.0. The original licence text is kept in LICENSE.
+
+The files were modified by Reza Abdollahi; every modified file carries a change notice and UPSTREAM.md lists the changes.

@@ -1,0 +1,45 @@
+{
+  "title": "Workspace Chrome",
+  "kind": "chrome",
+  "promise": "A clean top row and footer.",
+  "icon": "mods/herdr-plus-chrome/sidebar.svg",
+  "facts": [
+    {
+      "head": "Search or run",
+      "text": "One control for the palette"
+    },
+    {
+      "head": "Sidebar",
+      "text": "Fold, hide or expand"
+    },
+    {
+      "head": "Footer",
+      "text": "Settings and Add machine"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 0,
+      "y": 0,
+      "w": 1000,
+      "h": 634
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.2,
+        "y": 0.1183,
+        "text": "Search or run",
+        "side": "right"
+      },
+      {
+        "n": 2,
+        "x": 0.377,
+        "y": 0.0552,
+        "text": "Fold the sidebar",
+        "side": "right"
+      }
+    ]
+  }
+}
