@@ -1,0 +1,52 @@
+{
+  "title": "Agents",
+  "kind": "chrome",
+  "promise": "See which agents need you.",
+  "icon": "mods/herdr-plus-agents/icons/layers.svg",
+  "facts": [
+    {
+      "head": "By priority",
+      "text": "Needs you, working, idle"
+    },
+    {
+      "head": "Or by space",
+      "text": "Group the list your way"
+    },
+    {
+      "head": "Pin",
+      "text": "Keep key agents on top"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 0,
+      "y": 330,
+      "w": 1000,
+      "h": 634
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.053,
+        "y": 0.2729,
+        "text": "Attention first",
+        "side": "right"
+      },
+      {
+        "n": 2,
+        "x": 0.093,
+        "y": 0.4416,
+        "text": "Live status",
+        "side": "right"
+      },
+      {
+        "n": 3,
+        "x": 0.375,
+        "y": 0.2035,
+        "text": "Recent agents",
+        "side": "right"
+      }
+    ]
+  }
+}
