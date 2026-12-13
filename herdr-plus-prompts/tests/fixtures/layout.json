@@ -1,0 +1,1 @@
+{"id":"root","children":[{"id":"work","children":[{"id":"work-body","children":[{"id":"panel","children":[{"id":"panel-body","type":"stack","children":[{"id":"agent-prompts","content":{"mod":"herdr-plus-prompts"}}]}]}]}]}]}

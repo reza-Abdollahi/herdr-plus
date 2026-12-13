@@ -1,0 +1,19 @@
+{
+  "place": "none",
+  "title": "Prompts",
+  "overlay": { "kind": "dialog", "width": 0.6, "height": 0.88 },
+  "palette": [{ "title": "Prompts", "command": "mod.open", "args": { "name": "herdr-plus-prompts" }, "words": "agent session prompts history messages" }],
+  "version": "0.1.0",
+  "plus": {
+    "role": "panel",
+    "toolbar": {
+      "id": "agent-prompts",
+      "label": "Prompts",
+      "icon": "icons/file-text.svg",
+      "shortcut": "p",
+      "panel": "agent-prompts",
+      "group": "agent",
+      "order": 10
+    }
+  }
+}

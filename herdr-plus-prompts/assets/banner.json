@@ -1,0 +1,45 @@
+{
+  "title": "Prompts",
+  "kind": "panel",
+  "promise": "Jump back to any prompt you sent.",
+  "icon": "mods/herdr-plus-prompts/icons/file-text.svg",
+  "facts": [
+    {
+      "head": "In order",
+      "text": "Numbered, with the time sent"
+    },
+    {
+      "head": "Jump",
+      "text": "Click to find it in the terminal"
+    },
+    {
+      "head": "Three agents",
+      "text": "OpenCode, Copilot, Claude Code"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 900,
+      "y": 0,
+      "w": 700,
+      "h": 444
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.5357,
+        "y": 0.214,
+        "text": "Your prompts, in order",
+        "side": "left"
+      },
+      {
+        "n": 2,
+        "x": 0.5357,
+        "y": 0.2973,
+        "text": "Click to jump to one",
+        "side": "left"
+      }
+    ]
+  }
+}

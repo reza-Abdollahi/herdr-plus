@@ -1,0 +1,6 @@
+{
+  "keybinds": {
+    "session.message.user.previous": "ctrl+alt+p",
+    "session.message.user.next": "ctrl+alt+n"
+  }
+}
