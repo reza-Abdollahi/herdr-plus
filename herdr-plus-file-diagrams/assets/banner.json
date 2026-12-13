@@ -1,0 +1,52 @@
+{
+  "title": "File Diagrams",
+  "kind": "panel",
+  "promise": "Explain one file with a diagram.",
+  "icon": "mods/herdr-plus-file-diagrams/diagram.svg",
+  "facts": [
+    {
+      "head": "Mermaid",
+      "text": "A diagram plus a short summary"
+    },
+    {
+      "head": "Local files",
+      "text": "UTF-8 text up to 100,000 bytes"
+    },
+    {
+      "head": "Your model",
+      "text": "Archived for later review"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 900,
+      "y": 0,
+      "w": 700,
+      "h": 444
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.5429,
+        "y": 0.1396,
+        "text": "Focused file",
+        "side": "left"
+      },
+      {
+        "n": 2,
+        "x": 0.5429,
+        "y": 0.2928,
+        "text": "Model and privacy note",
+        "side": "left"
+      },
+      {
+        "n": 3,
+        "x": 0.5429,
+        "y": 0.4775,
+        "text": "Focus a file, then Generate",
+        "side": "left"
+      }
+    ]
+  }
+}

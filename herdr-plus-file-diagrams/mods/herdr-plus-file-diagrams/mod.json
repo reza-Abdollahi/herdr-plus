@@ -1,0 +1,39 @@
+{
+  "place": "none",
+  "title": "File Diagrams",
+  "overlay": { "kind": "dialog", "width": 0.92, "height": 0.88 },
+  "palette": [
+    {
+      "title": "File Diagrams",
+      "command": "mod.open",
+      "args": { "name": "herdr-plus-file-diagrams" },
+      "words": "file diagram mermaid explain code architecture"
+    },
+    {
+      "title": "File Diagrams in tab",
+      "command": "tab.new",
+      "args": {
+        "name": "File Diagrams",
+        "mod": "herdr-plus-file-diagrams"
+      },
+      "words": "file diagram mermaid explain code architecture"
+    }
+  ],
+  "version": "0.1.0",
+  "plus": {
+    "role": "panel",
+    "requires": [
+      "herdr-plus-diagrams",
+      "herdr-plus-files"
+    ],
+    "toolbar": {
+      "id": "file-diagrams",
+      "label": "File Diagrams",
+      "icon": "diagram.svg",
+      "shortcut": "g",
+      "panel": "file-diagrams",
+      "group": "agent",
+      "order": 70
+    }
+  }
+}
