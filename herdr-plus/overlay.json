@@ -1,0 +1,610 @@
+{
+  "version": 1,
+  "root": "root",
+  "requires": [
+    "root",
+    "sidebar",
+    "sidebar-top",
+    "sidebar-lists",
+    "spaces",
+    "agents",
+    "sidebar-footer",
+    "work",
+    "tabs",
+    "work-body",
+    "sheet-left-margin",
+    "sheet",
+    "main",
+    "panel",
+    "panel-body",
+    "files",
+    "changes",
+    "sheet-right-margin",
+    "work-bottom"
+  ],
+  "nodes": {
+    "root": {
+      "set": {
+        "cloned_from": {
+          "name": "main",
+          "version": "0.1.21"
+        },
+        "options": {
+          "pane_gaps": {
+            "kind": "choice",
+            "label": "Pane gaps",
+            "description": "Space between split panes.",
+            "default": "8",
+            "choices": [
+              {
+                "value": "off",
+                "label": "Off"
+              },
+              {
+                "value": "4",
+                "label": "4"
+              },
+              {
+                "value": "8",
+                "label": "8"
+              },
+              {
+                "value": "12",
+                "label": "12"
+              }
+            ],
+            "set": {
+              "4": {
+                "main": {
+                  "content": {
+                    "pane": {
+                      "gap": 4
+                    }
+                  }
+                }
+              },
+              "12": {
+                "main": {
+                  "content": {
+                    "pane": {
+                      "gap": 12
+                    }
+                  }
+                }
+              },
+              "off": {
+                "main": {
+                  "content": {
+                    "pane": {
+                      "gap": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "sidebar_button": {
+            "kind": "choice",
+            "label": "Sidebar button",
+            "description": "What clicking the sidebar button does.",
+            "default": "rail",
+            "choices": [
+              {
+                "value": "rail",
+                "label": "Fold to rail"
+              },
+              {
+                "value": "hide",
+                "label": "Hide"
+              }
+            ]
+          },
+          "space_marks": {
+            "kind": "choice",
+            "label": "Space marks",
+            "description": "How spaces are marked in the sidebar.",
+            "default": "letter",
+            "choices": [
+              {
+                "value": "letter",
+                "label": "Letter"
+              },
+              {
+                "value": "color",
+                "label": "Color"
+              }
+            ]
+          },
+          "helpers": {
+            "kind": "choice",
+            "label": "Helpers",
+            "description": "How an agent's helpers start in the agents list. Your own folds are kept.",
+            "default": "show",
+            "choices": [
+              {
+                "value": "show",
+                "label": "Show"
+              },
+              {
+                "value": "folded",
+                "label": "Folded"
+              }
+            ]
+          },
+          "joined_panes": {
+            "kind": "switch",
+            "label": "Joined panes & tabs",
+            "description": "Use Herdr’s search bar, tab strip, and joined terminal surface with program colors.",
+            "default": false,
+            "set": {
+              "on": {
+                "root": {
+                  "background": "chrome",
+                  "terminal_padding": [
+                    6,
+                    18
+                  ]
+                },
+                "tabs": {
+                  "size": {
+                    "px": 46
+                  }
+                },
+                "work-body": {
+                  "padding": 0,
+                  "background": "background",
+                  "corners": {
+                    "radii": [
+                      11,
+                      11,
+                      11,
+                      11
+                    ],
+                    "outside": "chrome"
+                  }
+                },
+                "main": {
+                  "background": "border",
+                  "content": {
+                    "pane": {
+                      "radius": null,
+                      "border": {
+                        "width": 1,
+                        "color": "background"
+                      },
+                      "veil": 0.15,
+                      "focus_lone": false,
+                      "header": {
+                        "program_background": true,
+                        "height": 32
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "background": "canvas",
+        "theme": {
+          "light": "paper",
+          "dark": "ink"
+        },
+        "terminal_padding": [
+          14,
+          12
+        ],
+        "divider": {
+          "width": 1,
+          "color": "border"
+        },
+        "floating": [
+          {
+            "id": "sessions-snapshot-engine",
+            "content": {
+              "mod": "herdr-plus-sessions",
+              "props": {
+                "headless": true
+              }
+            },
+            "edge": "bottom",
+            "align": "end"
+          },
+          {
+            "id": "scheduler-engine",
+            "content": {
+              "mod": "herdr-plus-scheduler",
+              "props": {
+                "headless": true
+              }
+            },
+            "edge": "bottom",
+            "align": "end"
+          }
+        ],
+        "preview": "layouts/herdr-plus.svg",
+        "link_handlers": [
+          "herdr-plus-md-links"
+        ]
+      },
+      "remove": []
+    },
+    "sidebar": {
+      "set": {
+        "size": {
+          "px": 323
+        },
+        "background": "chrome"
+      },
+      "remove": []
+    },
+    "sidebar-lists": {
+      "set": {},
+      "remove": [
+        "divider"
+      ]
+    },
+    "spaces": {
+      "set": {
+        "content": {
+          "mod": "herdr-plus-spaces"
+        },
+        "size": {
+          "weight": 0.836902379989624
+        }
+      },
+      "remove": []
+    },
+    "agents": {
+      "set": {
+        "content": {
+          "mod": "herdr-plus-agents"
+        },
+        "size": {
+          "weight": 1.163097620010376
+        }
+      },
+      "remove": []
+    },
+    "sidebar-footer": {
+      "set": {
+        "content": {
+          "mod": "herdr-plus-chrome",
+          "props": {
+            "footer": true
+          }
+        },
+        "size": {
+          "px": 69
+        }
+      },
+      "remove": []
+    },
+    "tabs": {
+      "set": {
+        "content": {
+          "mod": "herdr-plus-tabs",
+          "props": {
+            "plus": {
+              "include": [
+                "herdr-plus-kanban"
+              ],
+              "groups": {
+                "agent": {
+                  "label": "Agent",
+                  "icon": "mods/herdr-plus-tabs/icons/layers.svg",
+                  "shortcut": "a",
+                  "order": 70
+                }
+              }
+            }
+          }
+        },
+        "size": {
+          "px": 42
+        }
+      },
+      "remove": []
+    },
+    "work-body": {
+      "set": {
+        "padding": 8,
+        "gap": 8
+      },
+      "remove": [
+        "resizable"
+      ]
+    },
+    "main": {
+      "set": {
+        "content": {
+          "tab": "active",
+          "pane": {
+            "header": {
+              "content": {
+                "mod": "herdr-plus-pane"
+              },
+              "reveal": "always",
+              "height": 30,
+              "position": "top"
+            },
+            "background": "background",
+            "border": {
+              "width": 1,
+              "color": "border"
+            },
+            "focus": {
+              "width": 1,
+              "color": "accent"
+            },
+            "radius": 10,
+            "gap": 8,
+            "lone": true
+          }
+        }
+      },
+      "remove": [
+        "background"
+      ]
+    },
+    "panel": {
+      "set": {
+        "size": {
+          "px": 400
+        }
+      },
+      "remove": [
+        "padding"
+      ]
+    },
+    "panel-body": {
+      "set": {
+        "active": "session-commands"
+      },
+      "remove": []
+    },
+    "files": {
+      "set": {
+        "content": {
+          "mod": "herdr-plus-files"
+        }
+      },
+      "remove": []
+    },
+    "changes": {
+      "set": {
+        "content": {
+          "mod": "changes",
+          "props": {
+            "plus": {
+              "toolbar": {
+                "id": "changes",
+                "label": "Changes",
+                "icon": "mods/herdr-plus-tabs/icons/changes.svg",
+                "shortcut": "g",
+                "order": 60,
+                "enabledByDefault": true
+              }
+            }
+          }
+        }
+      },
+      "remove": []
+    }
+  },
+  "insert": [
+    {
+      "id": "brand",
+      "parent": "sidebar",
+      "after": null,
+      "node": {
+        "id": "brand",
+        "type": "block",
+        "content": {
+          "mod": "herdr-plus-chrome"
+        },
+        "size": {
+          "px": 46
+        },
+        "window_drag": true
+      }
+    },
+    {
+      "id": "session-command-detail",
+      "parent": "work-body",
+      "after": "main",
+      "node": {
+        "id": "session-command-detail",
+        "type": "block",
+        "content": {
+          "mod": "herdr-plus-commands",
+          "props": {
+            "mode": "layout-detail"
+          }
+        },
+        "size": {
+          "px": 480
+        },
+        "min": 240,
+        "max": 900,
+        "hidden": true
+      }
+    },
+    {
+      "id": "sessions",
+      "parent": "panel-body",
+      "after": null,
+      "node": {
+        "id": "sessions",
+        "type": "block",
+        "content": {
+          "mod": "herdr-plus-sessions"
+        }
+      }
+    },
+    {
+      "id": "session-changes",
+      "parent": "panel-body",
+      "after": "changes",
+      "node": {
+        "id": "session-changes",
+        "type": "block",
+        "content": {
+          "mod": "herdr-plus-edits"
+        }
+      }
+    },
+    {
+      "id": "session-commands",
+      "parent": "panel-body",
+      "after": "session-changes",
+      "node": {
+        "id": "session-commands",
+        "type": "block",
+        "content": {
+          "mod": "herdr-plus-commands"
+        }
+      }
+    },
+    {
+      "id": "session-file-activity",
+      "parent": "panel-body",
+      "after": "session-commands",
+      "node": {
+        "id": "session-file-activity",
+        "type": "block",
+        "content": {
+          "mod": "herdr-plus-activity"
+        }
+      }
+    },
+    {
+      "id": "agent-prompts",
+      "parent": "panel-body",
+      "after": "session-file-activity",
+      "node": {
+        "id": "agent-prompts",
+        "type": "block",
+        "content": {
+          "mod": "herdr-plus-prompts"
+        }
+      }
+    },
+    {
+      "id": "agent-tasks",
+      "parent": "panel-body",
+      "after": "agent-prompts",
+      "node": {
+        "id": "agent-tasks",
+        "type": "block",
+        "content": {
+          "mod": "herdr-plus-tasks"
+        }
+      }
+    },
+    {
+      "id": "diagrams",
+      "parent": "panel-body",
+      "after": "agent-tasks",
+      "node": {
+        "id": "diagrams",
+        "type": "block",
+        "content": {
+          "mod": "herdr-plus-diagrams"
+        }
+      }
+    },
+    {
+      "id": "file-diagrams",
+      "parent": "panel-body",
+      "after": "diagrams",
+      "node": {
+        "id": "file-diagrams",
+        "type": "block",
+        "content": {
+          "mod": "herdr-plus-file-diagrams",
+          "props": {
+            "mode": "focused-file"
+          }
+        }
+      }
+    },
+    {
+      "id": "change-diagrams",
+      "parent": "panel-body",
+      "after": "file-diagrams",
+      "node": {
+        "id": "change-diagrams",
+        "type": "block",
+        "content": {
+          "mod": "herdr-plus-change-diagrams"
+        }
+      }
+    },
+    {
+      "id": "scheduler",
+      "parent": "panel-body",
+      "after": "change-diagrams",
+      "node": {
+        "id": "scheduler",
+        "type": "block",
+        "content": {
+          "mod": "herdr-plus-scheduler"
+        }
+      }
+    },
+    {
+      "id": "status",
+      "parent": "work",
+      "after": "work-body",
+      "node": {
+        "id": "status",
+        "type": "block",
+        "content": {
+          "mod": "herdr-plus-usage"
+        },
+        "size": {
+          "px": 28
+        }
+      }
+    }
+  ],
+  "remove": [
+    "sidebar-top",
+    "sheet-left-margin",
+    "sheet",
+    "sheet-right-margin",
+    "work-bottom"
+  ],
+  "children": {
+    "sidebar": [
+      "brand",
+      "sidebar-lists",
+      "sidebar-footer"
+    ],
+    "work": [
+      "tabs",
+      "work-body",
+      "status"
+    ],
+    "work-body": [
+      "main",
+      "session-command-detail",
+      "panel"
+    ],
+    "panel-body": [
+      "sessions",
+      "files",
+      "changes",
+      "session-changes",
+      "session-commands",
+      "session-file-activity",
+      "agent-prompts",
+      "agent-tasks",
+      "diagrams",
+      "file-diagrams",
+      "change-diagrams",
+      "scheduler"
+    ]
+  }
+}

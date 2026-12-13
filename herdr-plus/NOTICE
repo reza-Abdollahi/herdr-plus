@@ -1,0 +1,4 @@
+Herdr Plus — layout
+Copyright 2026 Reza Abdollahi
+
+The layout is derived from Herdr's shipped `main` layout (herdrdev/herdr-app, v0.1.21, Apache-2.0). baseline/main-0.1.21.json is an unmodified copy of that file; overlay.json and layouts/herdr-plus.json record this project's changes to it.

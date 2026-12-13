@@ -1,0 +1,52 @@
+{
+  "title": "Herdr Plus",
+  "kind": "layout",
+  "promise": "One layout for working with coding agents.",
+  "icon": "assets/icon.svg",
+  "facts": [
+    {
+      "head": "Panels",
+      "text": "Sessions, edits, commands, tasks"
+    },
+    {
+      "head": "Toolbar",
+      "text": "Extensible, driven by mod manifests"
+    },
+    {
+      "head": "Mix and match",
+      "text": "Install the layout or any single mod"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 0,
+      "y": 0,
+      "w": 1380,
+      "h": 875
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.9638,
+        "y": 0.2286,
+        "text": "Panels dock beside the terminal",
+        "side": "left"
+      },
+      {
+        "n": 2,
+        "x": 0.0688,
+        "y": 0.1714,
+        "text": "Spaces",
+        "side": "right"
+      },
+      {
+        "n": 3,
+        "x": 0.0942,
+        "y": 0.5554,
+        "text": "Agents sidebar",
+        "side": "right"
+      }
+    ]
+  }
+}

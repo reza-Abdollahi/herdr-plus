@@ -1,0 +1,11 @@
+{
+  "layouts": {
+    "herdr-plus": {
+      "pane_gaps": "off",
+      "sidebar_button": "rail",
+      "space_marks": "letter",
+      "helpers": "folded",
+      "joined_panes": true
+    }
+  }
+}

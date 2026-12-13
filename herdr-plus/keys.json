@@ -1,0 +1,22 @@
+{
+  "layout:herdr-plus": {
+    "cmd-[": "herdr-plus-agents.prev",
+    "cmd-]": "herdr-plus-agents.next",
+    "cmd-alt-shift-[": "herdr-plus-tabs.back",
+    "cmd-alt-shift-]": "herdr-plus-tabs.forward",
+    "ctrl-alt-shift-[": "herdr-plus-tabs.back",
+    "ctrl-alt-shift-]": "herdr-plus-tabs.forward",
+    "cmd-alt-b": "layout.toggle:panel",
+    "cmd-alt-s": "herdr-plus-pane.side",
+    "cmd-shift-a": "herdr-plus-tabs.group:group-agent",
+    "cmd-shift-o": "herdr-plus-tabs.new-menu",
+    "cmd-shift-s": "herdr-plus-tabs.panel:sessions",
+    "cmd-shift-e": "herdr-plus-tabs.panel:files",
+    "cmd-shift-u": "herdr-plus-tabs.panel:scheduler",
+    "cmd-shift-t": "herdr-plus-tabs.reopen"
+  },
+  "mod:herdr-plus-files": {
+    "cmd-s": "herdr-plus-files.save",
+    "cmd-f": "herdr-plus-files.find"
+  }
+}

@@ -1,0 +1,39 @@
+# Herdr Plus layout
+
+![Herdr Plus](preview.png)
+
+A full-window layout for the Herdr desktop app: Herdr's default window plus a toolbar-driven stack of agent panels on the right. The person sees the usual sidebar and terminals, a tab bar with labelled buttons, and panels that open beside the terminals.
+
+## What you see
+
+- Left: a sidebar (brand, spaces list, agents list, footer) that folds to a rail (`sidebar_button: rail`).
+- Top: a 42 px tab bar (`herdr-plus-tabs`) with the toolbar.
+- Centre: terminals with pane headers (`herdr-plus-pane`), joined panes and tabs on by default.
+- Right: a `panel` column holding a `panel-body` stack of blocks: `sessions`, `files`, `changes`, `session-changes`, `session-commands`, `session-file-activity`, `agent-prompts`, `agent-tasks`, `diagrams`, `file-diagrams`, `change-diagrams`, `scheduler`.
+- Bottom of the work column: a status block (`herdr-plus-usage`).
+
+## How it behaves
+
+- Toolbar buttons toggle the panel blocks; one block shows at a time. The Kanban board opens as a dialog.
+- Two headless blocks run in the background (`sessions-snapshot-engine`, `scheduler-engine`).
+- Markdown links in terminals open in the file viewer (`link_handlers: ["herdr-plus-md-links"]`).
+- Options in Settings > Look: pane gaps, sidebar button, space marks, helpers, joined panes.
+
+## Built from
+
+- Herdr's shipped `main` layout 0.1.21 plus `overlay.json` (node-id keyed diff). Node ids are those of `main`; do not rename them (saved sizes and choices are keyed by them).
+- Blocks name their mod in `content.mod`: `herdr-plus-chrome`, `herdr-plus-spaces`, `herdr-plus-agents`, `herdr-plus-tabs`, `herdr-plus-pane`, `herdr-plus-sessions`, `herdr-plus-files`, shipped `changes`, `herdr-plus-edits`, `herdr-plus-commands`, `herdr-plus-activity`, `herdr-plus-prompts`, `herdr-plus-tasks`, `herdr-plus-diagrams`, `herdr-plus-file-diagrams`, `herdr-plus-change-diagrams`, `herdr-plus-scheduler`, `herdr-plus-usage`.
+- The tab block's `content.props.plus` carries the toolbar groups and the list of command-button mods; the `changes` block's `props.plus.toolbar` gives the shipped Changes mod a button.
+- `keys.json` section `layout:herdr-plus` and `mod:herdr-plus-files`.
+
+## Watch out
+
+- On a Herdr version other than 0.1.21 the overlay may not fit: `tools/build-layout.mjs` fails with the missing node id instead of writing a wrong file.
+- Mods are installed into `mods/`; the layout does not install them by itself unless installed through `tools/install.mjs --layout` or an agent that follows this recipe.
+- The usage status block shows an 'off' control until you opt in.
+
+## Done when
+
+- `node tools/build-layout.mjs --base <0.1.21 main.json> --overlay herdr-plus/overlay.json` reproduces `fixtures/layout-0.1.21.golden.json` (tested).
+- `herdr-app status` reports `"errors": []` after `layout.switch herdr-plus`.
+- Every mod passes `herdr-app check`.
