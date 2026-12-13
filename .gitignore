@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.orig
+*.bak
+.DS_Store
+gpui-kit.d.ts
+jsconfig.json
+.cache-*.json
+*.error
+/.local/
+assets/banner.html

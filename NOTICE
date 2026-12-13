@@ -1,0 +1,17 @@
+Herdr Plus
+Copyright 2026 Reza Abdollahi
+
+This repository is licensed under the Apache License, Version 2.0 (LICENSE). Each installable folder carries its own LICENSE and NOTICE.
+
+Derived components (see PROVENANCE.md and each folder's UPSTREAM.md):
+- herdr-plus-pane: herdrdev/herdr-app (Apache-2.0; Herdr contributors)
+- herdr-plus-spaces: herdrdev/herdr-app (Apache-2.0; Herdr contributors)
+- herdr-plus-agents: herdrdev/herdr-app (Apache-2.0; Herdr contributors)
+- herdr-plus-tabs: herdrdev/herdr-app (Apache-2.0; Herdr contributors)
+- herdr-plus-chrome: herdrdev/herdr-app (Apache-2.0; Herdr contributors)
+- herdr-plus-files: munza/herdr-mods (Apache-2.0; Copyright 2026 Tawsif Aqib)
+- herdr-plus-scheduler: kimsuhan/herdr-scheduler (MIT; Copyright (c) 2026 Suhan Kim)
+- herdr-plus-usage: werlang/herdr-usage-status (MIT; Copyright (c) 2026 Pablo Werlang)
+- herdr-plus (layout): herdrdev/herdr-app (Apache-2.0)
+
+Herdr Plus is an independent project and is not affiliated with or endorsed by the Herdr project.
