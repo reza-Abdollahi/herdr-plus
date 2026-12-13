@@ -91,6 +91,6 @@ test("updatePrompt merges the release file by file, against the base it was buil
   assert.doesNotMatch(p, /Copy those files over/);
   assert.match(p, /git merge-file -p M B T/);
   assert.match(p, /tag v0\.2\.0/);
-  assert.match(p, /~\/\.config\/herdr-app\/customizations\/baselines\/herdr-scheduler/);
+  assert.match(p, /~\/\.config\/herdr-app\/data\/herdr-plus-scheduler\/upstream-base/);
   assert.match(p, /stop and tell me/);
 });

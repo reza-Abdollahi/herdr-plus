@@ -54,13 +54,13 @@ When the file is changed:
 // `installed` this copy's version. The agent merges the release into the mod file by file, against the base
 // it was built from, so the person's edits stay.
 export const updatePrompt = (home, tag, installed, language) => {
-  const dir = `${home}/mods/herdr-plus-scheduler`, base = `${home}/customizations/baselines/herdr-scheduler`;
+  const dir = `${home}/mods/herdr-plus-scheduler`, base = `${home}/data/herdr-plus-scheduler/upstream-base`;
   return `Update herdr-scheduler, the Herdr app mod in ${dir}, from v${installed} to ${tag}. Talk to me in ${language}.
-Don't copy the whole release over the mod: I have edited it, and that would undo my edits. Merge file by file.
+Don't copy the whole release over the mod: I have edited it, and that would undo my edits. Merge file by file. The release uses the upstream names (herdr-scheduler, its data paths and shared keys); this copy was renamed to herdr-plus-scheduler (see UPSTREAM.md in ${dir}). Keep this copy's names in every merged file.
 
 1. Read ${home}/AGENTS.md first.
 2. Get the target: app/mods/herdr-scheduler/ of https://github.com/kimsuhan/herdr-scheduler at tag ${tag}. Get the base, the same folder at tag v${installed}: use ${base} if its update.js has VERSION = "${installed}", otherwise get it from the tag. If you can't get the base, stop and tell me. Read every target file before putting anything in, and tell me if the release does something the installed copy doesn't (runs other programs, reaches the network, reads or writes files outside its folder).
-3. Back up ${dir} to ${home}/customizations/backups/herdr-scheduler-before-${tag}/ before changing anything.
+3. Back up ${dir} to ${home}/data/herdr-plus-scheduler/backups/before-${tag}/ before changing anything.
 4. For each file in the target, compare the base (B), my file (M) and the target (T):
    - T is the same as B: the release didn't change it. Leave M as it is.
    - M is the same as B: I didn't change it. Copy T over M.
@@ -71,7 +71,7 @@ Don't copy the whole release over the mod: I have edited it, and that would undo
    - B has a file that M doesn't: I deleted it. Leave it deleted, and tell me.
 5. Never delete, move or overwrite anything in ${dir}/jobs/: those are my schedules and scripts.
 6. Run "node --test" in ${dir}, then "herdr-app check ${dir}" and "herdr-app status". The tests must pass and the errors list must be empty. If not, restore ${dir} from the backup in step 3 and tell me.
-7. Only when steps 4 to 6 are clean, replace ${base} with the target's files, so the next update merges against ${tag}. If ${home}/customizations/scripts/sync-customizations.py exists, run it with --sync and then --status. If ${home}/HERDR-BUILD-LOG.md exists, add an entry for this update.
+7. Only when steps 4 to 6 are clean, replace ${base} with the target's files, so the next update merges against ${tag}.
 8. Tell me in a few lines what changed since v${installed}, from the notes of each release after it, and list any conflicts or dropped files I need to decide on: https://github.com/kimsuhan/herdr-scheduler/releases
 `;
 };

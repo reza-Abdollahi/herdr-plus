@@ -144,3 +144,12 @@ test("a command-only item inside a group stays in the group menu", () => {
   const group = reg.buttons.find((b) => b.id === "group-agent");
   assert.deepEqual(groupItems(group, []).map((i) => i.id), ["run"]);
 });
+
+test("a toolbar icon must stay inside the mods folder", () => {
+  for (const icon of ["../../secret.svg", "/etc/icon.svg", "icons/../../x.svg"]) {
+    const m = manifest(tb({ icon }));
+    assert.ok(!m.toolbar, icon);
+    assert.match(m.problems[0], /inside the mods folder/);
+  }
+  assert.equal(manifest(tb({ icon: "icons/ok.svg" })).problems.length, 0);
+});

@@ -35,6 +35,7 @@ function validToolbar(t, source, problems) {
   if (typeof t.id !== "string" || !ID.test(t.id)) { problems.push(`${source}: toolbar.id invalid`); return null; }
   if (typeof t.label !== "string" || !t.label) { problems.push(`${source}: toolbar.label missing`); return null; }
   if (typeof t.icon !== "string" || !t.icon) { problems.push(`${source}: toolbar.icon missing`); return null; }
+  if (t.icon.startsWith("/") || t.icon.split("/").includes("..")) { problems.push(`${source}: toolbar.icon must stay inside the mods folder`); return null; }
   if ((t.panel === undefined) === (t.command === undefined)) { problems.push(`${source}: toolbar needs exactly one of panel or command`); return null; }
   if (t.shortcut !== undefined && !KEY.test(t.shortcut)) { problems.push(`${source}: toolbar.shortcut must be one a-z0-9 character`); return null; }
   return t;

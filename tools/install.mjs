@@ -12,6 +12,7 @@ const readJson = (file, fallback = {}) => fs.existsSync(file) ? JSON.parse(fs.re
 const encoded = value => JSON.stringify(value, null, 2) + '\n';
 
 function parse(args) {
+  if (args.includes('--help') || args.includes('-h')) { console.log('Usage: install.mjs --home <dir> [--layout | --only <id[,id]>] [--repo <dir>] [--force] [--dry-run] [--allow-snapshot] [--i-mean-live]'); process.exit(0); }
   const opts = { repo: defaultRepo, only: [] };
   while (args.length) {
     const arg = args.shift();

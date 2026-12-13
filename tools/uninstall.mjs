@@ -5,7 +5,9 @@ import { hashFile, listFiles, makeDir, safePath, writeFile } from './lib/hash.mj
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const encoded = value => JSON.stringify(value, null, 2) + '\n';
+const USAGE = 'Usage: uninstall.mjs --home <dir> [--only <id[,id]>] [--layout] [--force] [--restore-backup] [--i-mean-live]';
 function parse(args) {
+  if (args.includes('--help') || args.includes('-h')) { console.log(USAGE); process.exit(0); }
   const opts = { only: [] };
   while (args.length) {
     const arg = args.shift();
@@ -77,6 +79,7 @@ function uninstall(opts) {
     const abs = safePath(home, dir, false);
     if (fs.existsSync(abs) && fs.statSync(abs).isDirectory() && fs.readdirSync(abs).length === 0) fs.rmdirSync(safePath(home, dir));
   }
+  if (opts['restore-backup'] && !restore.length) console.log('--restore-backup: nothing to restore. It only restores items this run removed.');
   if (opts['restore-backup']) {
     const backupDir = safePath(home, '.herdr-plus/backup', false);
     const backups = fs.existsSync(backupDir) ? fs.readdirSync(backupDir).sort((a, b) => {
