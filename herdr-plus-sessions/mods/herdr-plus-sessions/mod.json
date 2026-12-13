@@ -1,0 +1,19 @@
+{
+  "place": "none",
+  "title": "Sessions",
+  "focusable": true,
+  "overlay": { "kind": "dialog", "width": 0.92, "height": 0.88 },
+  "palette": [{ "title": "Sessions", "command": "mod.open", "args": { "name": "herdr-plus-sessions" }, "words": "agent sessions history workspace restore" }],
+  "version": "0.1.0",
+  "plus": {
+    "role": "panel",
+    "toolbar": {
+      "id": "sessions",
+      "label": "Sessions",
+      "icon": "icons/clock.svg",
+      "shortcut": "s",
+      "panel": "sessions",
+      "order": 40
+    }
+  }
+}

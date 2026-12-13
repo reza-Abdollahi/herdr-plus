@@ -1,0 +1,52 @@
+{
+  "title": "Sessions",
+  "kind": "panel",
+  "promise": "Every agent conversation, in one list.",
+  "icon": "mods/herdr-plus-sessions/icons/clock.svg",
+  "facts": [
+    {
+      "head": "Four agents",
+      "text": "OpenCode, Copilot, Claude Code, Antigravity"
+    },
+    {
+      "head": "Search",
+      "text": "Titles, or full conversation text"
+    },
+    {
+      "head": "Resume",
+      "text": "In a new tab, here or on a connected machine"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 900,
+      "y": 0,
+      "w": 700,
+      "h": 444
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.55,
+        "y": 0.2095,
+        "text": "Filter sessions",
+        "side": "left"
+      },
+      {
+        "n": 2,
+        "x": 0.55,
+        "y": 0.3604,
+        "text": "Grouped by day",
+        "side": "left"
+      },
+      {
+        "n": 3,
+        "x": 0.55,
+        "y": 0.6126,
+        "text": "Click to resume",
+        "side": "left"
+      }
+    ]
+  }
+}

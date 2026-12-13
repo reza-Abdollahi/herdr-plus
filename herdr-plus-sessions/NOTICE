@@ -1,0 +1,5 @@
+Herdr Plus — herdr-plus-sessions
+Copyright 2026 Reza Abdollahi
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+It runs on the Herdr desktop app (https://github.com/herdrdev/herdr-app, Apache-2.0) and uses its mod API; no Herdr source code is included.
