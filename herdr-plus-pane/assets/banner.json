@@ -1,0 +1,45 @@
+{
+  "title": "Pane header",
+  "kind": "chrome",
+  "promise": "Know every pane, and act on it.",
+  "icon": "mods/herdr-plus-pane/split-right.svg",
+  "facts": [
+    {
+      "head": "Context",
+      "text": "Terminal, folder and branch"
+    },
+    {
+      "head": "Controls",
+      "text": "Split, zoom, move to a tab"
+    },
+    {
+      "head": "Pin",
+      "text": "Keep a pane in place"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 400,
+      "y": 55,
+      "w": 1200,
+      "h": 761
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.0333,
+        "y": 0.0302,
+        "text": "Terminal, folder, branch",
+        "side": "right"
+      },
+      {
+        "n": 2,
+        "x": 0.5017,
+        "y": 0.611,
+        "text": "Focused pane",
+        "side": "right"
+      }
+    ]
+  }
+}

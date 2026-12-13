@@ -1,0 +1,10 @@
+{
+  "place": "none",
+  "title": "Pane header",
+  "cloned_from": {
+    "name": "pane",
+    "version": "0.1.20"
+  },
+  "version": "0.1.0",
+  "plus": { "role": "chrome" }
+}
