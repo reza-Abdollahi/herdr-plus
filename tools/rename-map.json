@@ -1,0 +1,70 @@
+{
+  "$comment": "Single source for old -> new ids. Token-aware: replaced only as whole ids/commands/paths (see tools/lib/rename.mjs).",
+  "layout": {
+    "herdr-plus": "herdr-plus"
+  },
+  "mods": {
+    "herdr-pane": "herdr-plus-pane",
+    "herdr-spaces": "herdr-plus-spaces",
+    "herdr-agents": "herdr-plus-agents",
+    "herdr-tabs-plus": "herdr-plus-tabs",
+    "herdr-workspace-chrome": "herdr-plus-chrome",
+    "better-files": "herdr-plus-files",
+    "herdr-scheduler": "herdr-plus-scheduler",
+    "usage-status": "herdr-plus-usage",
+    "sessions": "herdr-plus-sessions",
+    "session-changes": "herdr-plus-edits",
+    "session-commands": "herdr-plus-commands",
+    "session-file-activity": "herdr-plus-activity",
+    "agent-prompts": "herdr-plus-prompts",
+    "agent-tasks": "herdr-plus-tasks",
+    "agent-diagrams": "herdr-plus-diagrams",
+    "file-diagrams": "herdr-plus-file-diagrams",
+    "change-diagrams": "herdr-plus-change-diagrams",
+    "quick-open": "herdr-plus-quick-open",
+    "kanban": "herdr-plus-kanban",
+    "md-link-preview": "herdr-plus-md-links"
+  },
+  "sharedKeys": {
+    "better-files.viewers": "herdr-plus.files.viewers",
+    "kanban.overlay.open": "herdr-plus.kanban.overlay.open",
+    "kanban.barButtons": "herdr-plus.toolbar.buttons",
+    "kanban.density": "herdr-plus.toolbar.density",
+    "scheduler.history": "herdr-plus-scheduler.history",
+    "scheduler.lang": "herdr-plus-scheduler.lang",
+    "scheduler.next": "herdr-plus-scheduler.next",
+    "scheduler.overrides": "herdr-plus-scheduler.overrides",
+    "scheduler.paused": "herdr-plus-scheduler.paused",
+    "scheduler.seen": "herdr-plus-scheduler.seen",
+    "scheduler.slots": "herdr-plus-scheduler.slots",
+    "scheduler.state": "herdr-plus-scheduler.state",
+    "scheduler.update": "herdr-plus-scheduler.update"
+  },
+  "private": {},
+  "deferred": [
+    "gitview",
+    "gitview-diff",
+    "gitview-agents",
+    "gitview-ask",
+    "gitview-keys",
+    "gitview-mark",
+    "gitview-sidebar",
+    "gitview-tab",
+    "gitview-tracing",
+    "worktree-hook",
+    "pin-pane-placeholder"
+  ],
+  "excluded": [
+    "redline",
+    "cockpit",
+    "flockbook",
+    "win98",
+    "git-client",
+    "tabs-dock",
+    "agent-cards",
+    "spec-board",
+    "files-md",
+    "files-md-menu",
+    "herdr-tabs"
+  ]
+}

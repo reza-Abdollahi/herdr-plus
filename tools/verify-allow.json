@@ -1,0 +1,3 @@
+[
+  { "file": "herdr-plus-scheduler/mods/herdr-plus-scheduler/prompt.js", "dep": "herdr-scheduler" }
+]

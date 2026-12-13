@@ -1,0 +1,30 @@
+[
+  {
+    "file": "**/UPSTREAM.md",
+    "token": "better-files"
+  },
+  {
+    "file": "**/UPSTREAM.md",
+    "token": "herdr-scheduler"
+  },
+  {
+    "file": "**/UPSTREAM.md",
+    "token": "usage-status"
+  },
+  {
+    "file": "**/NOTICE",
+    "token": "better-files"
+  },
+  {
+    "file": "**/NOTICE",
+    "token": "herdr-scheduler"
+  },
+  {
+    "file": "**/NOTICE",
+    "token": "usage-status"
+  },
+  {
+    "file": "herdr-plus-scheduler/mods/herdr-plus-scheduler/prompt.js",
+    "token": "herdr-scheduler"
+  }
+]
