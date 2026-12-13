@@ -1,0 +1,177 @@
+// Run with: node --experimental-vm-modules --test reopen.test.mjs
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { SourceTextModule, SyntheticModule } from "node:vm";
+
+const sessionId = "ses_existing123";
+
+async function setup({ missing = false, alreadyOpen = false } = {}) {
+  const calls = [];
+  const space = { id: "space", machine: null, tabs: [] };
+  const terminal = { address: "t1", state: "finished", reason: "killed", cwd: "/worktree",
+    argv: ["/bin/zsh", "-lic", '"$@"', "/bin/zsh", "opencode", "-s", sessionId, "--prompt", "task"] };
+  const open = { address: "t2", state: "live", cwd: "/worktree", argv: ["opencode", "-s", sessionId] };
+  let newPane = null;
+  const host = Object.fromEntries("agents appHome checking exec hc home knownAgents machines panes readTextFile run setShared shared spaces terminals writeTextFile"
+    .split(" ").map((key) => [key, () => undefined]));
+  Object.assign(host, {
+    machines: () => [{ name: null, layout: "ready" }], spaces: () => [space],
+    terminals: () => alreadyOpen ? [open] : [], panes: () => newPane ? [newPane] : [],
+    hc: async (args) => args[0] === "get" ? { code: 0, stdout: JSON.stringify(terminal) } : { code: 0 },
+    exec: async (command, args, opts) => {
+      calls.push({ command, args, opts });
+      return missing ? { code: 1 } : { code: 0, stdout: JSON.stringify({ data: { id: sessionId } }) };
+    },
+    run: (command, args) => {
+      calls.push({ command, args });
+      space.tabs.push({ id: "new-tab", name: args.name ?? args.tab });
+      newPane = { pane: "new-pane", tab: "new-tab", terminal: "t3" };
+    },
+  });
+  const herdr = new SyntheticModule(Object.keys(host), function () {
+    for (const [name, value] of Object.entries(host)) this.setExport(name, value);
+  });
+  const load = async (file) => new SourceTextModule(await readFile(new URL(`../mods/herdr-plus-kanban/${file}`, import.meta.url), "utf8"));
+  const launch = await load("launch.js");
+  const board = await load("board.js");
+  await board.link((name) => name === "herdr" ? herdr : launch);
+  await board.evaluate();
+  const state = board.namespace.emptyBoard();
+  const card = board.namespace.createCard(state, { title: "Task", agentKey: "opencode", agentArgv: ["opencode"], launchMode: "worktree" });
+  board.namespace.reserveRun(card);
+  board.namespace.bindRun(card, card.runId, { terminal: "t1", tabId: "old-tab", spaceId: "space" });
+  card.activity = "idle";
+  card.startedAt = "2020-01-01T00:00:00Z";
+  terminal.labels = { "herdr-plus-kanban.board": state.id, "herdr-plus-kanban.card": card.id, "herdr-plus-kanban.run": card.runId };
+  return { state, card, terminal, board: board.namespace, launch: launch.namespace, calls, cx: { sleep: async () => {} }, space };
+}
+
+test("closing a task tab retains its session without marking it blocked", async () => {
+  const { state, card, terminal, board } = await setup();
+  board.observeTerminals(state, [terminal], [], []);
+  assert.equal(card.activity, "closed");
+  assert.equal(card.status, "running");
+  assert.equal(card.blockReason, "");
+  assert.equal(card.sessionId, sessionId);
+  assert.throws(() => board.reserveRun(card), { code: "cannot_start" });
+});
+
+test("reopening an archived Done card restores it to the board and keeps it Done", async () => {
+  const { state, card, terminal, board, launch, calls, cx } = await setup();
+  const runId = card.runId;
+  board.moveCard(card, { status: "done" });
+  board.observeTerminals(state, [{ ...terminal, state: "live", status: "blocked" }], [], []);
+  assert.equal(card.status, "done");
+  assert.equal(card.blockReason, "");
+  board.observeTerminals(state, [terminal], [], []);
+  assert.equal(card.activity, "closed");
+  assert.equal(card.sessionId, sessionId);
+  board.archiveCard(card);
+  assert.deepEqual(board.visibleBoardCards(state.cards, false), []);
+
+  const binding = await launch.reopenCardSession(state.id, card, cx);
+  assert.deepEqual(calls.at(-1).args.argv, ["opencode", "-s", sessionId]);
+  board.bindRun(card, runId, binding, { reopened: true });
+  assert.equal(card.status, "done");
+  assert.equal(card.runId, runId);
+  assert.equal(card.archived, false);
+  assert.deepEqual(board.visibleBoardCards(state.cards, false).map((item) => item.id), [card.id]);
+});
+
+test("reopens a legacy card's original session in its existing worktree without a kickoff", async () => {
+  const { state, card, board, launch, calls, cx } = await setup();
+  const runId = card.runId;
+  const binding = await launch.reopenCardSession(state.id, card, cx);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].args.at(-1), `/api/session/${sessionId}`);
+  assert.equal(calls[1].command, "tab.new");
+  assert.deepEqual(calls[1].args.argv, ["opencode", "-s", sessionId]);
+  assert.equal(calls[1].args.folder, "/worktree");
+  assert.ok(!("task" in calls[1].args));
+  board.bindRun(card, runId, binding, { reopened: true });
+  assert.equal(card.runId, runId);
+  assert.equal(card.sessionId, sessionId);
+  assert.equal(card.terminal, "t3");
+});
+
+test("does not create a replacement when the original OpenCode session is missing", async () => {
+  const { state, card, board, launch, calls, cx } = await setup({ missing: true });
+  board.moveCard(card, { status: "done" });
+  board.archiveCard(card);
+  await assert.rejects(launch.reopenCardSession(state.id, card, cx), /original OpenCode session was not found/);
+  assert.equal(calls.length, 1);
+  assert.equal(card.archived, true);
+});
+
+test("uses the already open terminal rather than opening a duplicate", async () => {
+  const { state, card, launch, calls, cx } = await setup({ alreadyOpen: true });
+  const binding = await launch.reopenCardSession(state.id, card, cx);
+  assert.equal(binding.terminal, "t2");
+  assert.equal(calls.length, 0);
+});
+
+test("closing a card pane uses its live terminal instead of a stale saved pane ID", async () => {
+  const { card, board } = await setup();
+  card.paneId = "old-pane";
+  const closed = [];
+
+  const didClose = board.closeCardPane(card, [
+    { pane: "old-pane", terminal: "other-terminal" },
+    { pane: "current-pane", terminal: card.terminal },
+  ], (pane) => closed.push(pane));
+
+  assert.equal(didClose, true);
+  assert.deepEqual(closed, ["current-pane"]);
+});
+
+test("closing a card pane does nothing when its terminal is not open", async () => {
+  const { card, board } = await setup();
+  card.paneId = "stale-pane";
+  const closed = [];
+
+  const didClose = board.closeCardPane(card, [
+    { pane: "stale-pane", terminal: "other-terminal" },
+  ], (pane) => closed.push(pane));
+
+  assert.equal(didClose, false);
+  assert.deepEqual(closed, []);
+});
+
+test("closing a legacy card pane falls back to its saved pane ID", async () => {
+  const { card, board } = await setup();
+  card.terminal = "";
+  card.paneId = "legacy-pane";
+  const closed = [];
+
+  const didClose = board.closeCardPane(card, [{ pane: "legacy-pane", terminal: "t-old" }],
+    (pane) => closed.push(pane));
+
+  assert.equal(didClose, true);
+  assert.deepEqual(closed, ["legacy-pane"]);
+});
+
+test("starting an Auto-model OpenCode task saves the ID even before the terminal reports", async () => {
+  const { state, card, launch, calls, cx } = await setup();
+  card.launchMode = "tab";
+  card.folder = "/project";
+  const binding = await launch.startCardSession(state.id, card, cx);
+  assert.equal(binding.sessionId, sessionId);
+  assert.equal(calls[0].args[4], "post");
+  assert.ok(!("model" in JSON.parse(calls[0].args.at(-1))));
+  assert.deepEqual(calls[1].args.argv.slice(0, 4), ["opencode", "-s", sessionId, "--prompt"]);
+});
+
+test("archived cards can be searched when included on the board", async () => {
+  const { board } = await setup();
+  const active = { id: "active", title: "Current migration", archived: false };
+  const archived = { id: "archived", title: "Legacy migration", archived: true };
+
+  assert.deepEqual(board.visibleBoardCards([active, archived], false).map((card) => card.id), ["active"]);
+  assert.deepEqual(
+    board.visibleBoardCards([active, archived], true)
+      .filter((card) => board.matchesBoardSearch(card, "legacy"))
+      .map((card) => card.id),
+    ["archived"],
+  );
+});

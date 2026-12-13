@@ -1,0 +1,52 @@
+{
+  "title": "Agent board",
+  "kind": "overlay",
+  "promise": "Plan work, launch agents, watch progress.",
+  "icon": "mods/herdr-plus-kanban/board.svg",
+  "facts": [
+    {
+      "head": "Five columns",
+      "text": "Backlog, ready, in progress, blocked, done"
+    },
+    {
+      "head": "Launch",
+      "text": "In a tab or an isolated worktree"
+    },
+    {
+      "head": "Live",
+      "text": "Cards follow their agent session"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 0,
+      "y": 0,
+      "w": 1600,
+      "h": 1015
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.8856,
+        "y": 0.1576,
+        "text": "Add a task",
+        "side": "left"
+      },
+      {
+        "n": 2,
+        "x": 0.0844,
+        "y": 0.4631,
+        "text": "Launch an agent",
+        "side": "right"
+      },
+      {
+        "n": 3,
+        "x": 0.6813,
+        "y": 0.5517,
+        "text": "Blockers stay visible",
+        "side": "left"
+      }
+    ]
+  }
+}

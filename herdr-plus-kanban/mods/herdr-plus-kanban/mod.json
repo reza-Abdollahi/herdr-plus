@@ -1,0 +1,27 @@
+{
+  "place": "none",
+  "title": "Agent board",
+  "focusable": true,
+  "overlay": {
+    "kind": "dialog",
+    "width": 0.92,
+    "height": 0.88
+  },
+  "version": "0.1.0",
+  "palette": [{ "title": "Kanban", "command": "mod.open", "args": { "name": "herdr-plus-kanban" }, "words": "agent board kanban tasks cards" }],
+  "plus": {
+    "role": "panel",
+    "toolbar": {
+      "id": "kanban",
+      "label": "Kanban",
+      "icon": "board.svg",
+      "shortcut": "k",
+      "command": "mod.open:herdr-plus-kanban",
+      "order": 30,
+      "activeKey": "herdr-plus.kanban.overlay.open"
+    },
+    "keys": {
+      "cmd-shift-k": "mod.open:herdr-plus-kanban"
+    }
+  }
+}
