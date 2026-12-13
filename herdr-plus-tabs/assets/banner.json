@@ -1,0 +1,52 @@
+{
+  "title": "Tabs",
+  "kind": "chrome",
+  "promise": "The tab bar, with a toolbar you can extend.",
+  "icon": "mods/herdr-plus-tabs/density.svg",
+  "facts": [
+    {
+      "head": "Manifest-driven",
+      "text": "Mods add buttons in their mod.json"
+    },
+    {
+      "head": "History",
+      "text": "Back, forward, reopen a closed tab"
+    },
+    {
+      "head": "Groups",
+      "text": "Fold related buttons into a menu"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 600,
+      "y": 0,
+      "w": 1000,
+      "h": 634
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.145,
+        "y": 0.0442,
+        "text": "History",
+        "side": "below"
+      },
+      {
+        "n": 2,
+        "x": 0.54,
+        "y": 0.0442,
+        "text": "Toolbar buttons",
+        "side": "below"
+      },
+      {
+        "n": 3,
+        "x": 0.745,
+        "y": 0.0442,
+        "text": "Grouped menu",
+        "side": "below"
+      }
+    ]
+  }
+}

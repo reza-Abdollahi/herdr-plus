@@ -1,0 +1,10 @@
+{
+  "place": "none",
+  "title": "Tabs",
+  "cloned_from": {
+    "name": "herdr-tabs",
+    "version": "0.1.16"
+  },
+  "version": "0.1.0",
+  "plus": { "role": "chrome" }
+}

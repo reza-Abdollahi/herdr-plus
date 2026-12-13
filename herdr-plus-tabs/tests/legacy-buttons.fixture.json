@@ -1,0 +1,22 @@
+{
+  "$comment": "Button set of the author's setup before the toolbar became manifest-driven (minus employer-specific and deferred panels). The registry built from the real manifests and the golden layout must reproduce it.",
+  "buttons": [
+    { "id": "back", "label": "Back", "shortcut": "b", "align": "start" },
+    { "id": "forward", "label": "Forward", "shortcut": "f", "align": "start" },
+    { "id": "kanban", "label": "Kanban", "shortcut": "k", "align": "start", "command": "mod.open:herdr-plus-kanban" },
+    { "id": "sessions", "label": "Sessions", "shortcut": "s", "align": "start", "panelId": "sessions" },
+    { "id": "files", "label": "Files", "shortcut": "e", "align": "start", "panelId": "files" },
+    { "id": "changes", "label": "Changes", "shortcut": "g", "align": "start", "panelId": "changes" },
+    { "id": "group-agent", "label": "Agent", "shortcut": "a", "align": "start", "items": [
+      { "id": "agent-prompts", "label": "Prompts", "menuShortcut": "p", "panelId": "agent-prompts" },
+      { "id": "diagrams", "label": "Diagrams", "menuShortcut": "d", "panelId": "diagrams" },
+      { "id": "session-changes", "label": "Edits", "menuShortcut": "e", "panelId": "session-changes" },
+      { "id": "session-file-activity", "label": "File Activity", "menuShortcut": "f", "panelId": "session-file-activity" },
+      { "id": "session-commands", "label": "Commands", "menuShortcut": "c", "panelId": "session-commands" },
+      { "id": "agent-tasks", "label": "Tasks", "menuShortcut": "t", "panelId": "agent-tasks" },
+      { "id": "file-diagrams", "label": "File Diagrams", "menuShortcut": "g", "panelId": "file-diagrams" },
+      { "id": "change-diagrams", "label": "Change Diagrams", "menuShortcut": "n", "panelId": "change-diagrams" }
+    ] },
+    { "id": "scheduler", "label": "Scheduler", "shortcut": "u", "align": "end", "panelId": "scheduler" }
+  ]
+}
