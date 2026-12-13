@@ -21,4 +21,6 @@ node tools/migrate-home.mjs --home /path/to/herdr-home --undo /path/to/herdr-hom
 
 Undo restores backed-up files and removes files created by that migration. It keeps the backup. Changes made to affected files after migration can be lost when you undo.
 
-The tool does not overwrite an existing different new mod, data folder, shared key, or binding. It does not migrate unmapped mods or unknown shared keys. It leaves unknown layout nodes intact. Shared-key detection looks for literal keys and named constants in shared-state calls in new mod source files. It cannot recognize every dynamically computed key; check the plan for keys left unchanged. It does not convert the contents of data files or migrate external services.
+The tool copies explicitly mapped shared keys and all keys under an old mod-id prefix, including dynamically named keys. It keeps the old keys unless you pass `--remove-old`. It reports conflicts and does not overwrite an existing different new mod, data folder, shared key, or binding. Keys without a mapped name or old mod-id prefix stay unchanged.
+
+The tool leaves unknown layout nodes intact. It warns when a personal mod with an existing panel binding lacks `plus.toolbar`; its tab-bar button may no longer appear. Add a toolbar entry as described in [extend.md](extend.md). The tool does not edit that mod. It does not migrate unmapped mods, convert the contents of data files, or migrate external services.

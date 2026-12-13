@@ -38,9 +38,10 @@ function fixture(t) {
     put(path.join(home, 'mods', old, 'mod.json'), { name: old });
     put(path.join(home, 'mods', old, 'main.js'), `// ${old}\n`);
   }
+  put(path.join(home, 'mods/worktree-hook/mod.json'), { title: 'Personal tool' });
   put(path.join(home, 'data/kanban/board.json'), '{"cards":["one"]}\n');
-  put(path.join(home, 'shared.json'), { 'better-files.viewers': { a: 1 }, 'kanban.used': 2, 'kanban.unused': 3, 'kanban.notstate': 4, 'kanban.density': 'compact', 'herdr-plus.toolbar.density': 'custom' });
-  put(path.join(home, 'keys.json'), { global: { 'cmd-s': 'herdr-tabs-plus.panel:sessions', 'cmd-f': 'better-files.save', 'cmd-k': 'mod.open:kanban', 'cmd-x': 'other.action' } });
+  put(path.join(home, 'shared.json'), { 'better-files.viewers': { a: 1 }, 'kanban.used': 2, 'kanban.unused': 3, 'kanban.notstate': 4, 'kanban.board.personal': { cards: 2 }, 'sessions.since_ms': 123, 'other.value': 5, 'kanban.conflict': 'old', 'herdr-plus-kanban.conflict': 'new', 'kanban.density': 'compact', 'herdr-plus.toolbar.density': 'custom' });
+  put(path.join(home, 'keys.json'), { global: { 'cmd-s': 'herdr-tabs-plus.panel:sessions', 'cmd-f': 'better-files.save', 'cmd-k': 'mod.open:kanban', 'cmd-x': 'other.action', 'cmd-e': 'herdr-tabs-plus.panel:extra' } });
   put(path.join(home, 'settings.json'), { mods: { kanban: { active: true } }, preferred: 'better-files', untouched: 'hello' });
   put(path.join(home, 'layouts/custom.json'), { id: 'sessions', children: [{ content: { mod: 'herdr-tabs-plus', props: { mod: 'kanban', include: ['better-files'] } } }, { id: 'extra', content: { mod: 'worktree-hook', props: { value: 42 } } }] });
   return { home, repo };
@@ -50,15 +51,20 @@ test('dry run is read-only and apply migrates data, shared state, bindings, sett
   const { home, repo } = fixture(t), initial = snapshot(home);
   let r = run(home, repo);
   assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /dry run/i);
+  assert.match(r.stderr, /WARN worktree-hook has no plus\.toolbar: its tab-bar button will not appear; add a plus\.toolbar to its mod\.json \(see docs\/extend\.md\)/);
   assert.deepEqual(snapshot(home), initial); assert.equal(fs.existsSync(path.join(home, '.herdr-plus')), false);
   r = run(home, repo, '--apply'); assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /kept as is \(unused by the new mods\)/);
+  assert.match(r.stderr, /WARN worktree-hook has no plus\.toolbar/);
   assert.match(r.stderr, /conflict/i);
   assert.ok(fs.existsSync(path.join(home, 'mods/herdr-plus-tabs/main.js')));
   assert.equal(fs.readFileSync(path.join(home, 'data/herdr-plus-kanban/board.json'), 'utf8'), '{"cards":["one"]}\n');
   const shared = read(path.join(home, 'shared.json'));
   assert.deepEqual(shared['herdr-plus.files.viewers'], { a: 1 });
-  assert.equal(shared['herdr-plus-kanban.used'], 2); assert.equal(shared['kanban.unused'], 3); assert.equal(shared['kanban.notstate'], 4); assert.equal(Object.hasOwn(shared, 'herdr-plus-kanban.notstate'), false);
+  assert.equal(shared['herdr-plus-kanban.used'], 2); assert.equal(shared['kanban.unused'], 3); assert.equal(shared['herdr-plus-kanban.unused'], 3);
+  assert.equal(shared['kanban.notstate'], 4); assert.equal(shared['herdr-plus-kanban.notstate'], 4);
+  assert.deepEqual(shared['herdr-plus-kanban.board.personal'], { cards: 2 }); assert.equal(shared['kanban.board.personal'].cards, 2);
+  assert.equal(shared['herdr-plus-sessions.since_ms'], 123); assert.equal(shared['other.value'], 5);
+  assert.equal(shared['kanban.conflict'], 'old'); assert.equal(shared['herdr-plus-kanban.conflict'], 'new');
   assert.equal(shared['kanban.density'], 'compact'); assert.equal(shared['herdr-plus.toolbar.density'], 'custom');
   const keys = read(path.join(home, 'keys.json')).global;
   assert.equal(keys['cmd-s'], 'herdr-plus-tabs.panel:sessions'); assert.equal(keys['cmd-f'], 'herdr-plus-files.save');
@@ -80,13 +86,49 @@ test('remove-old and undo restore byte-identical pre-migration files', t => {
   assert.equal(fs.existsSync(path.join(home, 'mods/kanban')), false);
   assert.equal(fs.existsSync(path.join(home, 'data/kanban')), false);
   const shared = read(path.join(home, 'shared.json'));
-  assert.equal(Object.hasOwn(shared, 'kanban.used'), false); assert.equal(shared['kanban.unused'], 3);
+  assert.equal(Object.hasOwn(shared, 'kanban.used'), false); assert.equal(Object.hasOwn(shared, 'kanban.unused'), false);
+  assert.equal(Object.hasOwn(shared, 'kanban.board.personal'), false); assert.deepEqual(shared['herdr-plus-kanban.board.personal'], { cards: 2 });
+  assert.equal(Object.hasOwn(shared, 'sessions.since_ms'), false); assert.equal(shared['herdr-plus-sessions.since_ms'], 123);
+  assert.equal(shared['kanban.conflict'], 'old'); assert.equal(shared['herdr-plus-kanban.conflict'], 'new'); assert.equal(shared['other.value'], 5);
   assert.equal(shared['kanban.density'], 'compact');
   const backup = path.join(home, '.herdr-plus/backup', fs.readdirSync(path.join(home, '.herdr-plus/backup'))[0]);
   assert.ok(fs.existsSync(path.join(backup, 'migration.json')));
   r = run(home, repo, '--undo', backup); assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(snapshot(home), initial);
   assert.equal(fs.existsSync(path.join(home, '.herdr-plus/installed.json')), false);
+});
+
+test('toolbar warnings require an existing personal mod, a panel binding and no toolbar', t => {
+  const { home, repo } = fixture(t);
+  put(path.join(home, 'mods/has-toolbar/mod.json'), { plus: { toolbar: { id: 'toolbar' } } });
+  put(path.join(home, 'mods/no-binding/mod.json'), {});
+  put(path.join(home, 'mods/layout-only/mod.json'), {});
+  put(path.join(home, 'mods/suggested-only/mod.json'), {});
+  const tabsManifest = path.join(repo, 'herdr-plus-tabs/mods/herdr-plus-tabs/mod.json'), tabs = read(tabsManifest);
+  tabs.plus.keys['cmd-auto'] = 'herdr-plus-tabs.panel:suggested-only';
+  put(tabsManifest, tabs);
+  const file = path.join(home, 'layouts/custom.json'), layout = read(file);
+  layout.children.push(
+    { id: 'toolbar', content: { mod: 'has-toolbar' } },
+    { id: 'no-binding', content: { mod: 'no-binding' } },
+    { id: 'missing', content: { mod: 'missing-mod' } },
+    { id: 'layout-only', content: { mod: 'layout-only' } },
+    { id: 'suggested-only', content: { mod: 'suggested-only' } },
+    { id: 'herdr-tabs-plus.panel:layout-only' },
+    { id: 'sessions', content: { mod: 'sessions' } },
+  );
+  put(file, layout);
+  const keysFile = path.join(home, 'keys.json'), keys = read(keysFile);
+  keys.global['cmd-t'] = 'herdr-tabs-plus.panel:toolbar';
+  keys.global['cmd-m'] = 'herdr-tabs-plus.panel:missing';
+  put(keysFile, keys);
+  const before = snapshot(home);
+  const r = run(home, repo, '--apply'); assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /WARN worktree-hook has no plus\.toolbar/);
+  assert.match(r.stderr, /WARN layout-only has no plus\.toolbar/);
+  assert.doesNotMatch(r.stderr, /WARN (has-toolbar|no-binding|missing-mod|suggested-only|herdr-plus-sessions) has no plus\.toolbar/);
+  assert.equal(read(file).children.at(-2).id, 'herdr-tabs-plus.panel:layout-only');
+  assert.equal(fs.readFileSync(path.join(home, 'mods/worktree-hook/mod.json')).toString('base64'), before['mods/worktree-hook/mod.json']);
 });
 
 test('a later remove-old removes identical copied data but preserves conflicting data', t => {

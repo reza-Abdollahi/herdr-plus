@@ -133,18 +133,34 @@ function installer(home, repo, ids, opts, dry) {
   return r.stdout;
 }
 
-function usedSharedKey(texts, key) {
-  const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const literal = `["'\x60]${escape(key)}["'\x60]`;
-  const call = String.raw`\b(?:shared|setShared|getShared|useShared)\s*\(\s*`;
-  const clean = texts.map(text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''));
-  if (clean.some(text => new RegExp(call + literal).test(text))) return true;
-  const names = new Set();
-  for (const text of clean) {
-    const declarations = new RegExp(String.raw`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*` + literal, 'g');
-    for (const match of text.matchAll(declarations)) names.add(match[1]);
+function toolbarWarnings(home, layouts, keys, mods, ids) {
+  const bindings = new Set(), blocks = [], repoIds = new Set(mods.map(mod => mod.id));
+  function keyValues(value) {
+    if (typeof value === 'string') bindings.add(value);
+    else if (value && typeof value === 'object') for (const child of Object.values(value)) keyValues(child);
   }
-  return [...names].some(name => clean.some(text => new RegExp(call + escape(name) + String.raw`\b`).test(text)));
+  function layoutNodes(value) {
+    if (!value || typeof value !== 'object') return;
+    if (typeof value.id === 'string') bindings.add(value.id);
+    if (typeof value.id === 'string' && typeof value.content?.mod === 'string') blocks.push(value);
+    for (const child of Object.values(value)) layoutNodes(child);
+  }
+  keyValues(keys);
+  for (const layout of layouts) layoutNodes(layout);
+  const tabs = Object.entries(ids).filter(([, next]) => next === 'herdr-plus-tabs').flat();
+  const warnings = new Set();
+  for (const block of blocks) {
+    const id = block.content.mod;
+    if (repoIds.has(id) || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(id)) continue;
+    if (!tabs.some(tabsId => bindings.has(`${tabsId}.panel:${block.id}`))) continue;
+    try {
+      const file = get(home, `mods/${id}/mod.json`);
+      if (exists(file) && !json(file).plus?.toolbar) warnings.add(`WARN ${id} has no plus.toolbar: its tab-bar button will not appear; add a plus.toolbar to its mod.json (see docs/extend.md)`);
+    } catch (error) {
+      warnings.add(`WARN ${id}: could not inspect mod.json: ${error.message}`);
+    }
+  }
+  return [...warnings];
 }
 
 function migrate(o) {
@@ -174,13 +190,14 @@ function migrate(o) {
     if (/^plan: install /m.test(out) || item.mods.some(mod => !installed[mod.id])) installNeeded = true;
   }
   const keyFile = get(home, 'keys.json');
-  let keys = exists(keyFile) ? json(keyFile) : {};
+  const oldKeys = exists(keyFile) ? json(keyFile) : {};
+  let keys = oldKeys;
   for (const mod of mods) {
     const result = mergeKeys(keys, { global: mod.manifest.plus?.keys ?? {} });
     if (result.added.length) installNeeded = true;
     keys = result.merged;
   }
-  const changes = [], updates = new Map(), dataCopies = [], removed = [];
+  const changes = [], updates = new Map(), dataCopies = [], removed = [], plannedLayouts = [];
   const consider = (rel, fn) => {
     const file = get(home, rel);
     if (!exists(file)) return;
@@ -190,21 +207,19 @@ function migrate(o) {
   consider('keys.json', value => translate(value, ids, 'keys', changes));
   consider('settings.json', value => translate(value, ids, 'settings', changes));
   const layouts = get(home, 'layouts');
-  if (exists(layouts)) for (const name of fs.readdirSync(layouts).sort()) if (name.endsWith('.json')) consider(`layouts/${name}`, value => translate(value, ids, 'layout', changes));
-  const sourceTexts = [];
-  for (const mod of mods) for (const rel of listFiles(mod.folder)) if (/\.(?:js|mjs|cjs|ts|jsx|tsx)$/.test(rel)) sourceTexts.push(fs.readFileSync(path.join(mod.folder, rel), 'utf8'));
+  if (exists(layouts)) for (const name of fs.readdirSync(layouts).sort()) if (name.endsWith('.json')) consider(`layouts/${name}`, value => {
+    const next = translate(value, ids, 'layout', changes);
+    plannedLayouts.push(next);
+    return next;
+  });
+  const warnings = toolbarWarnings(home, plannedLayouts, translate(oldKeys, ids, 'keys', []), mods, ids);
   consider('shared.json', value => {
     const next = { ...value };
     for (const [old, v] of Object.entries(value)) {
       let target = map.sharedKeys[old];
       if (!target) {
         const id = Object.keys(ids).sort((a, b) => b.length - a.length).find(id => old.startsWith(id + '.'));
-        if (id) {
-          target = ids[id] + old.slice(id.length);
-          if (!usedSharedKey(sourceTexts, target)) {
-            console.log(`   ${old}: kept as is (unused by the new mods)`); target = undefined;
-          }
-        }
+        if (id) target = ids[id] + old.slice(id.length);
       }
       if (!target || target === old) continue;
       if (Object.hasOwn(next, target)) {
@@ -237,6 +252,7 @@ function migrate(o) {
   console.log(`8. ${o['remove-old'] ? `Remove backed-up old items: ${removed.join(', ') || 'none'}` : 'Keep old mods, data and shared keys'}.`);
   // Existing old shared keys are intentionally retained without --remove-old.
   const work = installNeeded || updates.size || dataCopies.length || removed.length;
+  if (!o.apply || !work) for (const warning of warnings) console.warn(warning);
   if (!work) { console.log('9. Summary: no changes needed.'); return; }
   if (!o.apply) { console.log('9. Summary: dry run; no files written.'); return; }
 
@@ -282,6 +298,7 @@ function migrate(o) {
       if (JSON.stringify(value) !== JSON.stringify(next)) writeFile(home, 'keys.json', encoded(next));
     }
     for (const [rel, text] of updates) if (rel !== 'keys.json') writeFile(home, rel, text);
+    for (const warning of warnings) console.warn(warning);
     if (o['remove-old']) {
       for (const mod of mods) if (!exists(get(home, `mods/${mod.id}`))) throw new Error(`New mod missing: ${mod.id}`);
       for (const rel of removed) {
