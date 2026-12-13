@@ -1,0 +1,134 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/reza-abdollahi/herdr-plus/shared/toolbar-manifest.schema.json",
+  "title": "Herdr Plus toolbar manifest",
+  "description": "The `plus` section of a mod's mod.json (or the whole of plus.json). herdr-plus-tabs reads it to build the tab-bar buttons and the gear menu.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "toolbar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "icon"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Stable button id; also the saved visibility key."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "icon": {
+          "type": "string",
+          "description": "Path relative to the mod folder, an svg."
+        },
+        "shortcut": {
+          "type": "string",
+          "pattern": "^[a-z0-9]$",
+          "description": "Mnemonic letter shown underlined in the label."
+        },
+        "group": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Group id; the button appears in that group's popup. Omit for a top-level button."
+        },
+        "order": {
+          "type": "integer",
+          "default": 100,
+          "description": "Lower first. Ties break by id."
+        },
+        "panel": {
+          "type": "string",
+          "description": "Layout block id in the panel stack this button toggles. Mutually exclusive with command."
+        },
+        "command": {
+          "type": "string",
+          "description": "Herdr command run on click (e.g. mod.open:herdr-plus-kanban or <mod>.<cmd>). Mutually exclusive with panel."
+        },
+        "hidden": {
+          "type": "boolean",
+          "default": false,
+          "description": "Not shown unless enabled in the gear menu."
+        },
+        "align": {
+          "enum": [
+            "start",
+            "end"
+          ],
+          "default": "start",
+          "description": "Where the button sits: next to the new-tab button (start) or at the far end of the bar (end).",
+          "type": "string"
+        },
+        "activeKey": {
+          "type": "string",
+          "description": "Shared key; the button is drawn active while shared(key) is truthy (for command buttons that open an overlay)."
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other commands whose key binding should also show as this button's shortcut."
+        },
+        "enabledByDefault": {
+          "type": "boolean",
+          "default": false,
+          "description": "Panel buttons only: shown before the user has saved a choice in the gear menu."
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "panel"
+          ]
+        },
+        {
+          "required": [
+            "command"
+          ]
+        }
+      ]
+    },
+    "groups": {
+      "type": "object",
+      "description": "Group definitions a mod may declare (herdr-plus-tabs merges them by id; first definition wins).",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "icon"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "shortcut": {
+            "type": "string",
+            "pattern": "^[a-z0-9]$"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "align": {
+            "enum": [
+              "start",
+              "end"
+            ],
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
