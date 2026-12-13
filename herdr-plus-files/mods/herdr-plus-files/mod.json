@@ -1,0 +1,21 @@
+{
+  "$schema": "./mod.schema.json",
+  "version": "1.5.1",
+  "place": "none",
+  "focusable": true,
+  "title": "Better Files",
+  "overlay": { "kind": "dialog", "width": 0.92, "height": 0.88 },
+  "palette": [{ "title": "Files", "command": "mod.open", "args": { "name": "herdr-plus-files" }, "words": "files folders browse preview search" }],
+  "plus": {
+    "role": "panel",
+    "toolbar": {
+      "id": "files",
+      "label": "Files",
+      "icon": "icons/file.svg",
+      "shortcut": "e",
+      "panel": "files",
+      "order": 50,
+      "enabledByDefault": true
+    }
+  }
+}

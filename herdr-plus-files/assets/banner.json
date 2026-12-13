@@ -1,0 +1,52 @@
+{
+  "title": "Better Files",
+  "kind": "panel",
+  "promise": "A file tree and viewer for each space.",
+  "icon": "mods/herdr-plus-files/icons/file.svg",
+  "facts": [
+    {
+      "head": "Git marks",
+      "text": "Changed files and lines stand out"
+    },
+    {
+      "head": "Markdown",
+      "text": "Preview, code and edit modes"
+    },
+    {
+      "head": "Search",
+      "text": "Find in a file, or open by name"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 0,
+      "y": 0,
+      "w": 1600,
+      "h": 1015
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.9375,
+        "y": 0.3251,
+        "text": "File tree",
+        "side": "below"
+      },
+      {
+        "n": 2,
+        "x": 0.275,
+        "y": 0.9212,
+        "text": "Changed lines",
+        "side": "right"
+      },
+      {
+        "n": 3,
+        "x": 0.5,
+        "y": 0.1153,
+        "text": "Explain with a diagram",
+        "side": "right"
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+Herdr Plus — herdr-plus-files
+Copyright 2026 Reza Abdollahi
+
+This folder contains software derived from munza/herdr-mods (better-files).
+Upstream copyright: Copyright 2026 Tawsif Aqib.
+Upstream licence: Apache-2.0. The original licence text is kept in LICENSE.
+
+The files were modified by Reza Abdollahi; every modified file carries a change notice and UPSTREAM.md lists the changes.
+
+Upstream NOTICE file (munza/herdr-mods): "Copyright 2026 Tawsif Aqib". It adapts behaviour and code from Herdr Desktop (https://github.com/herdrdev/herdr-app, Apache-2.0).
