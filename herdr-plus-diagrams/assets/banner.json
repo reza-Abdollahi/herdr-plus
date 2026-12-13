@@ -1,0 +1,23 @@
+{
+  "title": "Diagrams",
+  "kind": "panel",
+  "promise": "Explain an agent's answer as a diagram.",
+  "icon": "mods/herdr-plus-diagrams/diagram.svg",
+  "facts": [
+    {
+      "head": "Four views",
+      "text": "Explain, process, live, detailed"
+    },
+    {
+      "head": "Mermaid",
+      "text": "Generated from the session"
+    },
+    {
+      "head": "Archive",
+      "text": "Past diagrams stay available"
+    }
+  ],
+  "shot": {
+    "art": "icon"
+  }
+}
