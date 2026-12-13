@@ -1,0 +1,10 @@
+{
+  "place": "none",
+  "title": "Spaces",
+  "cloned_from": {
+    "name": "spaces",
+    "version": "0.1.20"
+  },
+  "version": "0.1.0",
+  "plus": { "role": "chrome" }
+}

@@ -1,0 +1,52 @@
+{
+  "title": "Spaces",
+  "kind": "chrome",
+  "promise": "Your workspaces, grouped and labelled.",
+  "icon": "mods/herdr-plus-spaces/icons/branch.svg",
+  "facts": [
+    {
+      "head": "By machine",
+      "text": "Local and connected machines"
+    },
+    {
+      "head": "Git aware",
+      "text": "Branch and worktree at a glance"
+    },
+    {
+      "head": "Quick switch",
+      "text": "A number on every space"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 0,
+      "y": 0,
+      "w": 1000,
+      "h": 634
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.095,
+        "y": 0.2366,
+        "text": "Active space",
+        "side": "right"
+      },
+      {
+        "n": 2,
+        "x": 0.375,
+        "y": 0.295,
+        "text": "Switch by number",
+        "side": "right"
+      },
+      {
+        "n": 3,
+        "x": 0.375,
+        "y": 0.1751,
+        "text": "Add a space",
+        "side": "right"
+      }
+    ]
+  }
+}
