@@ -1,0 +1,238 @@
+{
+  "$comment": "Origin of every installable folder. Classes: B = clone of a shipped Herdr mod (Apache-2.0), C = patched third-party mod, D = original work. Class A (shipped, unmodified) and class E (third-party, unmodified or unlicensed) are never copied here.",
+  "generated": "2026-12-13",
+  "herdr": {
+    "tested": {
+      "app": "0.1.21",
+      "core": "0.1.23"
+    },
+    "license": "Apache-2.0",
+    "source": "https://github.com/herdrdev/herdr-app"
+  },
+  "original": {
+    "license": "Apache-2.0",
+    "copyright": "Copyright 2026 Reza Abdollahi"
+  },
+  "mods": {
+    "herdr-plus-pane": {
+      "oldId": "herdr-pane",
+      "class": "B",
+      "upstream": {
+        "repo": "herdrdev/herdr-app",
+        "path": "defaults/mods/pane",
+        "ref": "v0.1.21",
+        "license": "Apache-2.0",
+        "copyright": "Herdr contributors",
+        "clonedFrom": "pane 0.1.15, ported to 0.1.20/0.1.21",
+        "verified": true,
+        "verifiedNote": "the files in baselines/herdr-0.1.21 are byte-identical to herdrdev/herdr-app at tag v0.1.21 (defaults/)"
+      },
+      "changes": "Compared with the local snapshot `shipped-0.1.21/mods/pane` (renamed ids normalised):\n\n- Modified (2): `main.js`, `mod.json`\n- Added (3): `move-tab.svg`, `side-readiness.py`, `side.svg`\n\nFeature-level history of the changes is in the repository's git log and docs/changelog entries."
+    },
+    "herdr-plus-spaces": {
+      "oldId": "herdr-spaces",
+      "class": "B",
+      "upstream": {
+        "repo": "herdrdev/herdr-app",
+        "path": "defaults/mods/spaces",
+        "ref": "v0.1.21",
+        "license": "Apache-2.0",
+        "copyright": "Herdr contributors",
+        "clonedFrom": "spaces 0.1.15, ported to 0.1.20/0.1.21",
+        "verified": true,
+        "verifiedNote": "the files in baselines/herdr-0.1.21 are byte-identical to herdrdev/herdr-app at tag v0.1.21 (defaults/)"
+      },
+      "changes": "Compared with the local snapshot `shipped-0.1.21/mods/spaces` (renamed ids normalised):\n\n- Modified (2): `main.js`, `mod.json`\n\nFeature-level history of the changes is in the repository's git log and docs/changelog entries."
+    },
+    "herdr-plus-agents": {
+      "oldId": "herdr-agents",
+      "class": "B",
+      "upstream": {
+        "repo": "herdrdev/herdr-app",
+        "path": "defaults/mods/agents",
+        "ref": "v0.1.21",
+        "license": "Apache-2.0",
+        "copyright": "Herdr contributors",
+        "clonedFrom": "agents 0.1.15, ported to 0.1.20/0.1.21",
+        "verified": true,
+        "verifiedNote": "the files in baselines/herdr-0.1.21 are byte-identical to herdrdev/herdr-app at tag v0.1.21 (defaults/)"
+      },
+      "changes": "Compared with the local snapshot `shipped-0.1.21/mods/agents` (renamed ids normalised):\n\n- Modified (2): `main.js`, `mod.json`\n\nFeature-level history of the changes is in the repository's git log and docs/changelog entries."
+    },
+    "herdr-plus-tabs": {
+      "oldId": "herdr-tabs-plus",
+      "class": "B",
+      "upstream": {
+        "repo": "herdrdev/herdr-app",
+        "path": "defaults/mods/tabs",
+        "ref": "v0.1.21",
+        "license": "Apache-2.0",
+        "copyright": "Herdr contributors",
+        "clonedFrom": "tabs 0.1.16 via herdr-tabs, ported to 0.1.21",
+        "verified": true,
+        "verifiedNote": "the files in baselines/herdr-0.1.21 are byte-identical to herdrdev/herdr-app at tag v0.1.21 (defaults/)"
+      },
+      "changes": "Compared with the local snapshot `shipped-0.1.21/mods/tabs` (renamed ids normalised):\n\n- Modified (2): `main.js`, `mod.json`\n- Added (9): `button-settings.js`, `density.svg`, `eye-off.svg`, `eye.svg`, `navigation.js`, `registry.js`, `reopen.js`, `settings.svg`, `sidebar.js`\n\nFeature-level history of the changes is in the repository's git log and docs/changelog entries."
+    },
+    "herdr-plus-chrome": {
+      "oldId": "herdr-workspace-chrome",
+      "class": "B",
+      "upstream": {
+        "repo": "herdrdev/herdr-app",
+        "path": "defaults/mods/workspace-chrome",
+        "ref": "v0.1.21",
+        "license": "Apache-2.0",
+        "copyright": "Herdr contributors",
+        "clonedFrom": "workspace-chrome 0.1.20",
+        "verified": true,
+        "verifiedNote": "the files in baselines/herdr-0.1.21 are byte-identical to herdrdev/herdr-app at tag v0.1.21 (defaults/)"
+      },
+      "changes": "Compared with the local snapshot `shipped-0.1.21/mods/workspace-chrome` (renamed ids normalised):\n\n- Modified (2): `main.js`, `mod.json`\n- Removed (28): `archive.svg`, `branch.svg`, `check.svg`, `chevron-down.svg`, `chevron-left.svg`, `chevron-right.svg`, `circle-check.svg`, `clock.svg`, `file-text.svg`, `files.svg`, `folder-plus.svg`, `folder.svg`, `git-branch.svg`, `git-compare.svg`, `layers.svg`, `minus.svg`, `monitor.svg`, `panel-bottom.svg`, `panel-left.svg`, `panel-right.svg`, `pin-off.svg`, `pin.svg`, `server.svg`, `spinner.svg`, `square-pen.svg`, `square.svg`, `terminal.svg`, `x.svg`\n\nFeature-level history of the changes is in the repository's git log and docs/changelog entries."
+    },
+    "herdr-plus-files": {
+      "oldId": "better-files",
+      "class": "C",
+      "upstream": {
+        "repo": "munza/herdr-mods",
+        "path": "better-files",
+        "ref": "commit 860626068cb7e32a1db96b2f66baadc271d5667a (better-files 1.5.1)",
+        "license": "Apache-2.0",
+        "copyright": "Copyright 2026 Tawsif Aqib",
+        "notice": "NOTICE",
+        "verified": true,
+        "verifiedNote": "the 5 files kept in baselines/better-files-1.5.1 are byte-identical to upstream at this commit; the rest of the folder was not snapshotted"
+      },
+      "changes": "Compared with the local snapshot `better-files` (renamed ids normalised):\n\n- Modified (5): `files/model.js`, `main.js`, `mod.json`, `views/ui.js`, `views/viewer.js`\n- Added (11): `actions/agents.js`, `actions/menus.js`, `actions/open.js`, `actions/outside.js`, `files/file-icons.js`, `files/reads.js`, `mod.schema.json`, `settings.js`, `syntax.js`, `views/context-menu.js`, `views/tree.js`\n\nFeature-level history of the changes is in the repository's git log and docs/changelog entries."
+    },
+    "herdr-plus-scheduler": {
+      "oldId": "herdr-scheduler",
+      "class": "C",
+      "upstream": {
+        "repo": "kimsuhan/herdr-scheduler",
+        "path": ".",
+        "ref": "tag v0.3.2 (commit 88104b29cdcdafad7dcf26024bf7adcb3f2c7c1c)",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Suhan Kim",
+        "verified": true,
+        "verifiedNote": "all 17 files in baselines/herdr-scheduler-0.3.2 are byte-identical to upstream app/mods/herdr-scheduler at tag v0.3.2"
+      },
+      "changes": "Compared with the local snapshot `herdr-scheduler` (renamed ids normalised):\n\n- Modified (9): `engine.js`, `examples/daily-prompt.js`, `examples/worktree-cleanup.js`, `i18n.js`, `main.js`, `mod.json`, `prompt.js`, `schedule.js`, `update.js`\n- Added (2): `calendar.svg`, `jobs/.gitkeep`\n- Removed (3): `i18n.test.js`, `schedule.test.js`, `update.test.js`\n\nFeature-level history of the changes is in the repository's git log and docs/changelog entries."
+    },
+    "herdr-plus-usage": {
+      "oldId": "usage-status",
+      "class": "C",
+      "upstream": {
+        "repo": "werlang/herdr-usage-status",
+        "path": ".",
+        "ref": "7e5902093d31fb1031314233f797a9cca85f12e0",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Pablo Werlang",
+        "verified": true,
+        "alsoClonedFrom": "herdrdev/herdr-app workspace-status 0.1.12",
+        "verifiedNote": "all 13 files in baselines/usage-status-7e59020 are byte-identical to upstream mods/usage-status at this commit"
+      },
+      "changes": "Compared with the local snapshot `usage-status` (renamed ids normalised):\n\n- Modified (6): `antigravity-usage.py`, `codex-usage.py`, `copilot-usage.mjs`, `main.js`, `mod.json`, `usage.py`\n- Added (3): `openrouter-usage.mjs`, `openrouter.svg`, `zoom.svg`\n\nFeature-level history of the changes is in the repository's git log and docs/changelog entries."
+    },
+    "herdr-plus-sessions": {
+      "oldId": "sessions",
+      "class": "D"
+    },
+    "herdr-plus-edits": {
+      "oldId": "session-changes",
+      "class": "D",
+      "bundled": [
+        {
+          "name": "json5 0.13.0 wheel (base64)",
+          "license": "Apache-2.0 / MIT (see wheel metadata)",
+          "path": "json5-0.13.0-py3-none-any.whl.b64"
+        }
+      ]
+    },
+    "herdr-plus-commands": {
+      "oldId": "session-commands",
+      "class": "D"
+    },
+    "herdr-plus-activity": {
+      "oldId": "session-file-activity",
+      "class": "D",
+      "bundled": [
+        {
+          "name": "mermaid 11.17.2",
+          "license": "MIT",
+          "path": "mermaid-11.17.2.js.gz",
+          "licenseFile": "MERMAID-LICENSE.txt"
+        }
+      ]
+    },
+    "herdr-plus-prompts": {
+      "oldId": "agent-prompts",
+      "class": "D"
+    },
+    "herdr-plus-tasks": {
+      "oldId": "agent-tasks",
+      "class": "D"
+    },
+    "herdr-plus-diagrams": {
+      "oldId": "agent-diagrams",
+      "class": "D",
+      "bundled": [
+        {
+          "name": "@mermaid-js/mermaid-cli 12.2.0 (npm, installed by user from package-lock.json, not redistributed)",
+          "license": "MIT",
+          "path": "helper/package.json"
+        }
+      ]
+    },
+    "herdr-plus-file-diagrams": {
+      "oldId": "file-diagrams",
+      "class": "D"
+    },
+    "herdr-plus-change-diagrams": {
+      "oldId": "change-diagrams",
+      "class": "D"
+    },
+    "herdr-plus-quick-open": {
+      "oldId": "quick-open",
+      "class": "D"
+    },
+    "herdr-plus-kanban": {
+      "oldId": "kanban",
+      "class": "D"
+    },
+    "herdr-plus-md-links": {
+      "oldId": "md-link-preview",
+      "class": "D"
+    }
+  },
+  "layout": {
+    "id": "herdr-plus",
+    "class": "B",
+    "upstream": {
+      "repo": "herdrdev/herdr-app",
+      "path": "defaults/layouts/main.json",
+      "ref": "v0.1.21",
+      "license": "Apache-2.0",
+      "copyright": "Herdr contributors",
+      "clonedFrom": "main 0.1.15, ported to 0.1.20/0.1.21",
+      "verified": true,
+      "verifiedNote": "the files in baselines/herdr-0.1.21 are byte-identical to herdrdev/herdr-app at tag v0.1.21 (defaults/)"
+    }
+  },
+  "excluded": {
+    "redline": "no licence asserted upstream (iampedii/herdr-redline); optional dependency only",
+    "cockpit": "third-party, unmodified provenance unverified",
+    "flockbook": "third-party",
+    "win98": "shipped, font licences CC BY-SA",
+    "git-client": "third-party (dougcunha, MIT)",
+    "tabs-dock": "third-party (dougcunha, MIT)",
+    "agent-cards": "third-party (dougcunha, MIT)",
+    "spec-board": "third-party (dougcunha, MIT)",
+    "files-md": "third-party/shipped clone",
+    "files-md-menu": "third-party (dougcunha, MIT)",
+    "gitview": "deferred: patched ChmaraX/herdr-gitview (MIT), commit unrecorded, ships a binary",
+    "gitview-diff": "deferred: patched ChmaraX/herdr-gitview (MIT)",
+    "worktree-hook": "deferred: origin kimsuhan/herdr-worktree-hook unverified",
+    "pin-pane-placeholder": "deferred",
+    "(employer-specific code)": "kept in a separate private repository"
+  }
+}
