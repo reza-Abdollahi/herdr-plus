@@ -1,0 +1,45 @@
+{
+  "title": "Quick Open",
+  "kind": "overlay",
+  "promise": "Open a file by typing part of its name.",
+  "icon": "mods/herdr-plus-quick-open/icons/search.svg",
+  "facts": [
+    {
+      "head": "Fast",
+      "text": "Names and paths, relative to the space"
+    },
+    {
+      "head": "Folders",
+      "text": "Tab enters a folder"
+    },
+    {
+      "head": "Tidy",
+      "text": "Skips .git folders"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 300,
+      "y": 30,
+      "w": 1000,
+      "h": 634
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.5,
+        "y": 0.1735,
+        "text": "Type part of a name",
+        "side": "right"
+      },
+      {
+        "n": 2,
+        "x": 0.3,
+        "y": 0.4022,
+        "text": "Keyboard first",
+        "side": "right"
+      }
+    ]
+  }
+}

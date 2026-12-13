@@ -1,0 +1,22 @@
+{
+  "place": "none",
+  "title": "Quick Open File",
+  "overlay": {
+    "kind": "popup",
+    "at": "top",
+    "offset": 40,
+    "width": 720,
+    "height": 0.8
+  },
+  "version": "0.1.0",
+  "palette": [{ "title": "Quick Open File", "command": "mod.open", "args": { "name": "herdr-plus-quick-open" }, "words": "quick open file folder search" }],
+  "plus": {
+    "role": "panel",
+    "requires": [
+      "herdr-plus-files"
+    ],
+    "keys": {
+      "cmd-o": "mod.open:herdr-plus-quick-open"
+    }
+  }
+}
