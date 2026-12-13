@@ -1,0 +1,22 @@
+{
+  "place": "none",
+  "title": "Tasks",
+  "overlay": { "kind": "dialog", "width": 0.6, "height": 0.88 },
+  "palette": [{ "title": "Tasks", "command": "mod.open", "args": { "name": "herdr-plus-tasks" }, "words": "agent session tasks checklist plans" }],
+  "version": "0.1.0",
+  "plus": {
+    "role": "panel",
+    "requires": [
+      "herdr-plus-prompts"
+    ],
+    "toolbar": {
+      "id": "agent-tasks",
+      "label": "Tasks",
+      "icon": "icons/circle-check.svg",
+      "shortcut": "t",
+      "panel": "agent-tasks",
+      "group": "agent",
+      "order": 60
+    }
+  }
+}

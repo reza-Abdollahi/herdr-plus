@@ -1,0 +1,23 @@
+{
+  "title": "Tasks",
+  "kind": "panel",
+  "promise": "The agent's checklist, always in view.",
+  "icon": "mods/herdr-plus-tasks/icons/circle-check.svg",
+  "facts": [
+    {
+      "head": "Progress",
+      "text": "Done and pending items"
+    },
+    {
+      "head": "Live",
+      "text": "Follows the focused session"
+    },
+    {
+      "head": "Three agents",
+      "text": "OpenCode, Copilot, Claude Code"
+    }
+  ],
+  "shot": {
+    "art": "icon"
+  }
+}
