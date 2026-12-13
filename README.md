@@ -4,7 +4,7 @@ A set of mods and a layout for the [Herdr](https://herdr.dev) desktop app that t
 
 Install the whole **`herdr-plus`** layout, or just the one mod you want. Every mod is a separate folder with its own README, recipe, tests and licence.
 
-> Status: first public release, tested on Herdr app 0.1.21 / core 0.1.23 (see [COMPAT.md](COMPAT.md)). Screenshots are pending ([docs/previews.md](docs/previews.md)). The gallery listing has not been verified yet.
+> Status: first public release, tested on Herdr app 0.1.21 / core 0.1.23 (see [COMPAT.md](COMPAT.md)). Previews and banners: [docs/previews.md](docs/previews.md).
 
 ## Install
 
@@ -65,6 +65,8 @@ Exact origin, upstream commit, licence and the list of changes for every derived
 
 - **One framework.** Every mod follows the same folder shape, naming (`herdr-plus-<feature>`), manifest (`mod.json` with a `plus` section), tests (`node --test`, no packages) and docs. See [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/contracts.md](docs/contracts.md).
 - **Extensible toolbar.** The tab-bar buttons come from each mod's manifest and the layout, not from a list in the tab bar. Add a mod, add a block, get a button: [docs/extend.md](docs/extend.md).
+- **One look.** Every mod uses the same radii and 1 px theme borders from a shared token file, and `verify` enforces it: [docs/design.md](docs/design.md).
+- **Stays in sync.** The repo is the source of truth. `tools/home-status.mjs` shows whether an installed home matches it, and `tools/migrate-home.mjs` moves a home that uses old mod names: [docs/sync.md](docs/sync.md), [docs/migrate-home.md](docs/migrate-home.md).
 - **Upgrade friendly.** The layout is stored as a small overlay on Herdr's own `main` layout, so a new Herdr release keeps its new built-in features and your additions are re-applied: [docs/upgrade.md](docs/upgrade.md).
 - **Honest about origins.** Derived code keeps its upstream licence, notices and a pinned source; nothing unlicensed is redistributed.
 
