@@ -1,0 +1,26 @@
+{
+  "place": "none",
+  "title": "Edits",
+  "focusable": true,
+  "overlay": { "kind": "dialog", "width": 0.92, "height": 0.88 },
+  "palette": [{ "title": "Edits", "command": "mod.open", "args": { "name": "herdr-plus-edits" }, "words": "agent session edits changes diff" }],
+  "version": "0.1.0",
+  "plus": {
+    "role": "panel",
+    "requires": [
+      "herdr-plus-files"
+    ],
+    "toolbar": {
+      "id": "session-changes",
+      "label": "Edits",
+      "icon": "edits.svg",
+      "shortcut": "e",
+      "panel": "session-changes",
+      "group": "agent",
+      "order": 30
+    },
+    "kit": [
+      "scroller.js"
+    ]
+  }
+}

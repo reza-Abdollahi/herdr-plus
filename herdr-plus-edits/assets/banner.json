@@ -1,0 +1,45 @@
+{
+  "title": "Edits",
+  "kind": "panel",
+  "promise": "Everything the agent changed, even outside Git.",
+  "icon": "mods/herdr-plus-edits/edits.svg",
+  "facts": [
+    {
+      "head": "Cumulative",
+      "text": "Includes work by sub-agents"
+    },
+    {
+      "head": "Diffs",
+      "text": "Open the change for any file"
+    },
+    {
+      "head": "Keyboard",
+      "text": "j k enter t and / to filter"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 900,
+      "y": 0,
+      "w": 700,
+      "h": 444
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.55,
+        "y": 0.1261,
+        "text": "Changes by this session",
+        "side": "left"
+      },
+      {
+        "n": 2,
+        "x": 0.55,
+        "y": 0.2815,
+        "text": "Each changed file",
+        "side": "left"
+      }
+    ]
+  }
+}
