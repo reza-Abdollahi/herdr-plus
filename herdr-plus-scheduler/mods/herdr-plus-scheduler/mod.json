@@ -1,0 +1,19 @@
+{
+  "place": "none",
+  "title": "Scheduler",
+  "overlay": { "kind": "dialog", "width": 0.7, "height": 0.88 },
+  "palette": [{ "title": "Scheduler", "command": "mod.open", "args": { "name": "herdr-plus-scheduler" }, "words": "schedule jobs automation runs history" }],
+  "version": "0.1.0",
+  "plus": {
+    "role": "panel",
+    "toolbar": {
+      "id": "scheduler",
+      "label": "Scheduler",
+      "icon": "calendar.svg",
+      "shortcut": "u",
+      "panel": "scheduler",
+      "align": "end",
+      "order": 90
+    }
+  }
+}

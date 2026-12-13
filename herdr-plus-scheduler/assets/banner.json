@@ -1,0 +1,52 @@
+{
+  "title": "Scheduler",
+  "kind": "panel",
+  "promise": "Timed prompts and small polling jobs.",
+  "icon": "mods/herdr-plus-scheduler/calendar.svg",
+  "facts": [
+    {
+      "head": "Agent prompts",
+      "text": "Run on a schedule you set"
+    },
+    {
+      "head": "JavaScript jobs",
+      "text": "Poll for new items and report"
+    },
+    {
+      "head": "Timeline",
+      "text": "See the next runs at a glance"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 900,
+      "y": 0,
+      "w": 700,
+      "h": 444
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.2929,
+        "y": 0.1914,
+        "text": "Timed prompts and jobs",
+        "side": "left"
+      },
+      {
+        "n": 2,
+        "x": 0.2929,
+        "y": 0.3649,
+        "text": "Next runs",
+        "side": "left"
+      },
+      {
+        "n": 3,
+        "x": 0.2929,
+        "y": 0.5743,
+        "text": "A scheduled prompt",
+        "side": "left"
+      }
+    ]
+  }
+}

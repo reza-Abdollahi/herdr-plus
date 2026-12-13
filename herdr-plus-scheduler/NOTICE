@@ -1,0 +1,8 @@
+Herdr Plus — herdr-plus-scheduler
+Copyright 2026 Reza Abdollahi
+
+This folder contains software derived from kimsuhan/herdr-scheduler.
+Upstream copyright: Copyright (c) 2026 Suhan Kim.
+Upstream licence: MIT. The original licence text is kept in LICENSE.
+
+The files were modified by Reza Abdollahi; every modified file carries a change notice and UPSTREAM.md lists the changes.
