@@ -1,0 +1,38 @@
+{
+  "title": "Usage Status",
+  "kind": "status",
+  "promise": "Agent counts and usage limits, in the status bar.",
+  "icon": "mods/herdr-plus-usage/gauge.svg",
+  "facts": [
+    {
+      "head": "Opt in",
+      "text": "Off until you switch it on"
+    },
+    {
+      "head": "Providers",
+      "text": "Usage limits for supported agents"
+    },
+    {
+      "head": "Counts",
+      "text": "Agents and window zoom"
+    }
+  ],
+  "shot": {
+    "file": "preview.png",
+    "crop": {
+      "x": 0,
+      "y": 391,
+      "w": 1000,
+      "h": 634
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.625,
+        "y": 0.9606,
+        "text": "Click to turn it on",
+        "side": "right"
+      }
+    ]
+  }
+}
