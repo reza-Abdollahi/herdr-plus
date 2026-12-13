@@ -11,6 +11,7 @@
   "version": "0.1.0",
   "palette": [{ "title": "Quick Open File", "command": "mod.open", "args": { "name": "herdr-plus-quick-open" }, "words": "quick open file folder search" }],
   "plus": {
+    "kit": ["ui-tokens.js"],
     "role": "panel",
     "requires": [
       "herdr-plus-files"

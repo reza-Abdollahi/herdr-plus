@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { SourceTextModule, SyntheticModule } from "node:vm";
 import * as chartModel from "../mods/herdr-plus-activity/chart-view.js";
 import * as activityModel from "../mods/herdr-plus-activity/model.js";
+import * as uiTokens from "../mods/herdr-plus-activity/_kit/ui-tokens.js";
 
 function element(kind) {
   const node = { kind, props: {}, items: [] };
@@ -56,6 +57,7 @@ const imports = {
   "herdr": herdr,
   "./chart-view.js": chartModel,
   "./model.js": activityModel,
+  "./_kit/ui-tokens.js": uiTokens,
 };
 
 const main = new SourceTextModule(readFileSync(new URL("../mods/herdr-plus-activity/main.js", import.meta.url), "utf8"));

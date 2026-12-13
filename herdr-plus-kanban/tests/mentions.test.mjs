@@ -143,6 +143,7 @@ async function loadModules(overrides = {}) {
   const fileSearch = await load("file-search.js");
   const mentions = await load("mentions.js");
   const main = await load("main.js");
+  const tokens = await load("_kit/ui-tokens.js");
   const link = (specifier) => {
     if (specifier === "herdr") return herdr;
     if (specifier === "gpui-kit") return gpuiKit;
@@ -151,6 +152,7 @@ async function loadModules(overrides = {}) {
     if (specifier === "./board.js") return board;
     if (specifier === "./file-search.js") return fileSearch;
     if (specifier === "./mentions.js") return mentions;
+    if (specifier === "./_kit/ui-tokens.js") return tokens;
     throw new Error(`Unexpected import: ${specifier}`);
   };
 

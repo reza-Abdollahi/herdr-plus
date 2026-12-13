@@ -4,6 +4,7 @@ import { h_flex, v_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, terminals, focused, run, openOverlay, closeOverlay, theme, window, shared, setShared, layout, layoutOptions, settings, nextCommand, checking, keys, props, appHome, readTextFile } from "herdr";
 import { TabReopener } from "./reopen.js";
 import { createNavigationHistory } from "./navigation.js";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 import { SIDEBAR, findNode as find, rememberWidth, toggleSidebar, syncSidebar } from "./sidebar.js";
 import {
   BUILTIN_BUTTONS,
@@ -335,13 +336,13 @@ export default class Tabs extends View {
       .children(tabs.map((tab, i) => {
         const lead = allPanes.find(p => p.tab === tab.id && p.program?.agent) ?? allPanes.find(p => p.tab === tab.id);
         const program = lead?.program;
-        return h_flex().id(`hidden-tab-${tab.id}`).h(31).px(8).gap(9).rounded(7).items_center().flex_none()
+        return h_flex().id(`hidden-tab-${tab.id}`).h(31).px(8).gap(9).rounded(RADIUS.sm).items_center().flex_none()
           .text_color(t.foreground).when(i === this.menuIndex, el => el.bg(t.selected)).hover(s => s.bg(t.hover)).cursor_pointer()
           .on_click(() => pick(tab))
           .child(div().size(14).flex_none().when(Boolean(program?.icon), el => el.child(program.tint ? svg(program.icon).size(14).text_color(t.muted) : image(program.icon).size(14))))
           .child(div().flex_1().min_w(0).truncate().child(label(tab, lead)))
           .when(tab.status === "working", el => el.child(svg("mods/herdr-plus-tabs/icons/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
-          .when(tab.status === "blocked" || tab.status === "done", el => el.child(div().size(6).rounded(3).flex_none().bg(t[tab.status])));
+          .when(tab.status === "blocked" || tab.status === "done", el => el.child(div().size(6).rounded(RADIUS.xs).flex_none().bg(t[tab.status])));
       }));
   }
 
@@ -496,9 +497,8 @@ export default class Tabs extends View {
       .child(h_flex().w_full().h(MENU_HEAD).px(10).flex_none().items_center().text_size(11).font_semibold().text_color(t.dim).child(group.label))
       .children(items.map((btn, i) => {
         const on = isPanelOpen(panel, body, btn.panelId);
-        return h_flex().id(`group-item-${btn.id}`).w_full().h(MENU_ROW).px(10).gap(8).flex_none().items_center().rounded(6)
+        return stroke(h_flex().id(`group-item-${btn.id}`).w_full().h(MENU_ROW).px(10).gap(8).flex_none().items_center().rounded(RADIUS.sm), t, i === selected)
           .cursor_pointer().text_size(13).text_color(t.foreground)
-          .border(1).border_color(i === selected ? t.accent : "#00000000")
           .when(on, el => el.bg(t.selected))
           .hover(s => s.bg(t.hover))
           .on_mouse_down("left", stop)
@@ -519,7 +519,7 @@ export default class Tabs extends View {
     const activeLayout = shared("layout"), bindings = keys() ?? [];
     const row = (btn) => {
       const visible = !hidden.has(btn.id);
-      return h_flex().id(`st-btn-${btn.id}`).w_full().h(MENU_ROW).px(10).gap(8).flex_none().items_center().rounded(6)
+      return h_flex().id(`st-btn-${btn.id}`).w_full().h(MENU_ROW).px(10).gap(8).flex_none().items_center().rounded(RADIUS.sm)
         .cursor_pointer().text_size(13).text_color(visible ? t.foreground : t.dim)
         .hover(s => s.bg(t.hover))
         .tooltip(visible ? `Hide ${btn.label} in bar` : `Show ${btn.label} in bar`)
@@ -536,8 +536,8 @@ export default class Tabs extends View {
       .child(h_flex().w_full().h(MENU_HEAD).px(10).flex_none().items_center().text_size(11).font_semibold().text_color(t.dim).child("Action buttons"))
       .children(currentRegistry().buttons.map(row))
       .child(
-        div().w_full().pt(4).mt(4).border_t(1).border_color(t.border).child(
-          h_flex().id("st-density").w_full().h(MENU_ROW).px(10).gap(8).flex_none().items_center().rounded(6)
+        div().w_full().pt(4).mt(4).border_t(1).border_color(strokeColor(t)).child(
+          h_flex().id("st-density").w_full().h(MENU_ROW).px(10).gap(8).flex_none().items_center().rounded(RADIUS.sm)
             .cursor_pointer().text_size(13).text_color(t.foreground)
             .hover(s => s.bg(t.hover))
             .tooltip(`Density: ${densityLabel(density)}. Click to switch to ${densityLabel(nextMode)}.`)
@@ -611,7 +611,7 @@ export default class Tabs extends View {
     const sheetColor = sheetColorFor(allPanes, selected, joined);
     const sheetInk = sheetColor && inkOn(sheetColor);
     const closeInk = sheetColor && mix(sheetColor, sheetInk, 0.78);
-    const button = (id, label, action) => div().id(id).size(26).flex_none().flex().items_center().justify_center().rounded(6).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
+    const button = (id, label, action) => div().id(id).size(26).flex_none().flex().items_center().justify_center().rounded(RADIUS.sm).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
       .on_mouse_down("left", stop).on_click(action).child(label);
     // Floats over the strip's padded end, so showing or hiding it never moves the tabs.
     const more = (side, hidden) => {
@@ -621,7 +621,7 @@ export default class Tabs extends View {
         .when(!joined, el => el.top(0).h_full())
         .when(side === "left", el => el.left(4))
         .when(side === "right", el => el.right(4))
-        .child(h_flex().id(`more-${side}`).h(22).px(7).items_center().rounded(11).text_size(11.5).font_medium()
+        .child(h_flex().id(`more-${side}`).h(22).px(7).items_center().rounded(11).text_size(11.5).font_medium() // design-ok: preserves the fully rounded 22 px pill
           .bg(t.raised).text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground))
           .accessibility_label(countLabel).tooltip(`${hidden.length} more`)
           .on_mouse_down("left", stop)
@@ -648,15 +648,15 @@ export default class Tabs extends View {
       const closeColor = programSheet ? closeInk : t.dim;
       const statusColor = status => (programSheet ? contrastColor(sheetColor, t[status], sheetInk) : t[status]);
       const tab = h_flex().id(`tab-${c.id}`).relative().h(joined ? 35 : 29).px(joined ? 13 : 10).gap(7)
-        .when(joined, el => el.rounded_t(9).when(c.active, node => node.font_medium()))
-        .when(!joined, el => el.rounded(7))
+        .when(joined, el => el.rounded_t(RADIUS.md).when(c.active, node => node.font_medium()))
+        .when(!joined, el => el.rounded(RADIUS.sm))
         .items_center().flex_none().text_size(12.8)
         .on_hover((on, cx) => {
           if (on) this.hoveredTab = c.id;
           else if (this.hoveredTab === c.id) this.hoveredTab = null;
           cx.notify();
         })
-        .when(!joined, el => el.border(1).border_color(c.active ? t.border : t.chrome))
+        .when(!joined, el => stroke(el, t))
         .bg(c.active ? activeBg : t.chrome).text_color(ink)
         .when(!programSheet, el => el.hover(s => s.bg(t.hover)))
         .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); this.pressed = i; if (e.click_count === 2) run("tab.rename", { id: c.id }); })
@@ -679,7 +679,7 @@ export default class Tabs extends View {
             .loop("left", { from: 0, to: -distance, period: Math.max(3000, distance * 80), easing: "ease-in-out" }))))
         .when(joined && c.zoomed, el => el.child(svg("mods/herdr-plus-tabs/icons/unzoom.svg").size(12).flex_none().text_color(programSheet ? sheetInk : t.accent)))
         .when(c.status === "working", el => el.child(svg("mods/herdr-plus-tabs/icons/spinner.svg").size(12).flex_none().text_color(statusColor("working")).spin(900)))
-        .when(c.status === "blocked" || c.status === "done", el => el.child(div().size(6).rounded(3).bg(statusColor(c.status))))
+        .when(c.status === "blocked" || c.status === "done", el => el.child(div().size(6).rounded(RADIUS.xs).bg(statusColor(c.status))))
         .when(c.active, el => el.child(div().id(`close-${c.id}`).text_color(closeColor).when(programSheet, el => el.hover(s => s.text_color(ink))).on_mouse_down("left", stop).on_click((_e, cx) => { cx.stop_propagation(); run("tab.close", { id: c.id }); }).child(svg("mods/herdr-plus-tabs/icons/close.svg").size(12))));
       const observeSize = el => el.on_size_change((size, cx) => {
         this.widths.set(c.id, size.width / (settings().zoom || 1));
@@ -719,7 +719,7 @@ export default class Tabs extends View {
         : btn.panelId ? isPanelOpen(panel, body, btn.panelId) : Boolean(btn.activeKey && shared(btn.activeKey));
       const id = btn.history || items ? `bar-${btn.id}` : btn.panelId ? `panel-${btn.panelId}` : `action-${btn.id}`;
       const binding = btn.history ? bindingFor(btn, bindings, activeLayout)?.keys : null;
-      return h_flex().id(id).h(26).px(iconOnly ? 6 : 8).gap(iconOnly ? 0 : 5).flex_none().items_center().rounded(6)
+      return h_flex().id(id).h(26).px(iconOnly ? 6 : 8).gap(iconOnly ? 0 : 5).flex_none().items_center().rounded(RADIUS.sm)
         .text_size(12).bg(on ? t.selected : t.chrome).text_color(btn.history && !canNavigate ? t.dim : on ? t.foreground : t.muted)
         .when(!btn.history || canNavigate, el => el.hover(s => s.bg(t.hover)))
         .on_mouse_down("left", stop)
@@ -737,7 +737,7 @@ export default class Tabs extends View {
     const densityModeText = density === "auto"
       ? `Auto (${iconOnly ? "compact" : "normal"} now)`
       : densityLabel(density);
-    const densityButton = div().id("density-btn").size(26).flex_none().flex().items_center().justify_center().rounded(6)
+    const densityButton = div().id("density-btn").size(26).flex_none().flex().items_center().justify_center().rounded(RADIUS.sm)
       .cursor_pointer()
       .tooltip(`Density: ${densityModeText}. Click to switch to ${densityLabel(nextMode)}.`)
       .bg(iconOnly ? t.selected : t.chrome).text_color(iconOnly ? t.foreground : t.muted)
@@ -745,7 +745,7 @@ export default class Tabs extends View {
       .on_mouse_down("left", stop)
       .on_click((_e, cx) => { cx.stop_propagation(); setShared(KEY_DENSITY, nextMode); })
       .child(svg("mods/herdr-plus-tabs/density.svg").size(14));
-    const settingsButton = div().id("bar-settings-btn").size(26).flex_none().flex().items_center().justify_center().rounded(6)
+    const settingsButton = div().id("bar-settings-btn").size(26).flex_none().flex().items_center().justify_center().rounded(RADIUS.sm)
       .cursor_pointer()
       .tooltip("Bar settings")
       .bg(t.chrome).text_color(t.muted)
@@ -764,7 +764,7 @@ export default class Tabs extends View {
         .child(button("maximize", w.platform === "windows" ? svg(`mods/herdr-plus-tabs/${w.maximized ? "win-restore" : "win-max"}.svg`).size(16) : "□", () => run("window.maximize")))
         .child(button("close-window", w.platform === "windows" ? svg("mods/herdr-plus-tabs/win-close.svg").size(16) : svg("mods/herdr-plus-tabs/icons/close.svg").size(13), () => run("window.close"))));
     return h_flex().id("herdr-tabs-root").size_full().min_w(0).px(BAR_PADDING).pl(lightsPadding).gap(BAR_GAP).items_center().bg(t.chrome)
-      .when(!joined, el => el.border_b(1).border_color(t.border))
+      .when(!joined, el => el.border_b(1).border_color(strokeColor(t)))
       .on_size_change((size, cx) => {
         this.barH = size.height;
         const width = Math.round(size.width);

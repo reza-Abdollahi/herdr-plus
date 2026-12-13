@@ -85,7 +85,7 @@ async function fixture() {
     },
   };
   await main.link((name) => {
-    if (name === "./model.js" || name === "./progress.js") return module(name);
+    if (name === "./model.js" || name === "./progress.js" || name === "./_kit/ui-tokens.js") return module(name);
     const exports = imports[name];
     return new SyntheticModule(Object.keys(exports), function () {
       for (const [key, value] of Object.entries(exports)) this.setExport(key, value);

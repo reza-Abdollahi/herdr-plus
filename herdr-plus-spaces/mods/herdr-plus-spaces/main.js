@@ -5,6 +5,7 @@
 // switch, right-click for its menu, drag to reorder.
 
 import { View, div, svg, image } from "gpui-kit";
+import { RADIUS, stroke } from "./_kit/ui-tokens.js";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, layoutOptions, keys } from "herdr";
 
@@ -92,7 +93,7 @@ function letterMark(name, fill, size = 18, text = 10.5) {
   const ink = typeof fill === "string" && /^#[0-9a-f]{6}$/i.test(fill)
     && !Object.values(MARK).includes(fill) && luminance(fill) > 0.18
     ? "#1b1b1b" : "#ffffff";
-  return h_flex().size(size).flex_none().rounded(5).bg(fill)
+  return h_flex().size(size).flex_none().rounded(RADIUS.sm).bg(fill)
     .items_center().justify_center().text_size(text).font_bold()
     .text_color(ink)
     .child(spaceAvatar(name));
@@ -426,9 +427,9 @@ export default class Spaces extends View {
       const login = machine?.state === "needs_login" ? `hc machine login ${m}` : null;
       const folded = this.folded.has(m);
       const icon = svg(`mods/herdr-plus-spaces/icons/${m ? "server" : "monitor"}.svg`).size(13).flex_none();
-      const badge = div().absolute().right(-3).bottom(-2).size(6).rounded(3).border_1().border_color(t.chrome).bg(connected ? t.ansi2 : t.dim);
+      const badge = stroke(div().absolute().right(-3).bottom(-2).size(6).rounded(RADIUS.xs), t).bg(connected ? t.ansi2 : t.dim);
       const head = h_flex().id(`machine-${m ?? "local"}`).h(26).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().text_size(11).text_color(t.dim)
-        .when(collapsed, el => el.mt(4).w(RAIL_CELL).justify_center().rounded(6).tooltip(login ? `${m} needs a login: run ${login}. Click for Copy.` : m ? `${m} · ${connected ? "connected" : (machine?.state ?? "asleep").replace(/_/g, " ")}` : "This computer"))
+        .when(collapsed, el => el.mt(4).w(RAIL_CELL).justify_center().rounded(RADIUS.sm).tooltip(login ? `${m} needs a login: run ${login}. Click for Copy.` : m ? `${m} · ${connected ? "connected" : (machine?.state ?? "asleep").replace(/_/g, " ")}` : "This computer"))
         .cursor_pointer().hover(s => s.bg(t.hover))
         .on_click((_e, cx) => {
           if (collapsed && login) { run("app.settings", { section: "machines" }); return; }
@@ -450,15 +451,15 @@ export default class Spaces extends View {
               .tooltip(repair?.error || "This machine was rebuilt or replaced. Click to connect to the new one.")
               .on_click((_e, cx) => { cx.stop_propagation(); this.reconnect(machine, cx); })
               .child(repair?.busy ? "Connecting…" : "Connect"))))
-          .when(connected, el => el.child(div().id(`machine-add-${m ?? "local"}`).flex_none().px(4).rounded(4).hover(s => s.bg(t.hover).text_color(t.foreground))
+          .when(connected, el => el.child(div().id(`machine-add-${m ?? "local"}`).flex_none().px(4).rounded(RADIUS.sm).hover(s => s.bg(t.hover).text_color(t.foreground))
             .on_click((_e, cx) => { cx.stop_propagation(); run("space.new", { machine: m ?? "" }); }).child("+")))
-          .child(div().size(6).rounded(3).flex_none().bg(connected ? t.ansi2 : t.dim))
+          .child(div().size(6).rounded(RADIUS.xs).flex_none().bg(connected ? t.ansi2 : t.dim))
           .child(svg(`mods/herdr-plus-spaces/icons/chevron-${folded ? "right" : "down"}.svg`).size(11).flex_none()));
-      const empty = h_flex().id(`machine-new-${m ?? "local"}`).h(28).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().rounded(7)
+      const empty = h_flex().id(`machine-new-${m ?? "local"}`).h(28).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().rounded(RADIUS.sm)
         .text_size(12).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
         .on_click(() => run("space.new", { machine: m ?? "" }))
-        .when(collapsed, el => el.w(RAIL_CELL).rounded(6).justify_center().tooltip(`New space on ${m ?? "this computer"}`)
-          .child(h_flex().size(18).rounded(5).border_1().border_color(t.dim).items_center().justify_center()
+        .when(collapsed, el => el.w(RAIL_CELL).rounded(RADIUS.sm).justify_center().tooltip(`New space on ${m ?? "this computer"}`)
+          .child(stroke(h_flex().size(18).rounded(RADIUS.sm), t, "muted").items_center().justify_center()
             .child(svg("mods/herdr-plus-spaces/icons/plus.svg").size(10))))
         .when(!collapsed, el => el.child(svg("mods/herdr-plus-spaces/icons/plus.svg").size(12)).child("New space there"));
       if (!collapsed && rebuilt) { before += 1; return [head]; }
@@ -467,7 +468,7 @@ export default class Spaces extends View {
         .child(div().text_size(11).text_color(t.blocked).child("needs a login: run"))
         .child(h_flex().gap(5).items_center()
           .child(div().flex_1().min_w(0).truncate().tooltip(login).text_size(11).text_color(t.muted).child(login))
-          .child(div().id(`machine-login-copy-${m}`).flex_none().px(5).py(2).rounded(4)
+          .child(div().id(`machine-login-copy-${m}`).flex_none().px(5).py(2).rounded(RADIUS.sm)
             .text_size(11).text_color(t.foreground).bg(t.raised).cursor_pointer().hover(s => s.bg(t.hover))
             .on_click((_e, cx) => { cx.stop_propagation(); cx.write_to_clipboard(login); this.copiedLogin = login; cx.notify(); })
             .child(this.copiedLogin === login ? "Copied" : "Copy")))] : [];
@@ -525,7 +526,7 @@ export default class Spaces extends View {
       .h(rowHeight({ tree }))
       .flex_none()
       .justify_center()
-      .rounded(8)
+      .rounded(RADIUS.sm)
       .when(on, (el) => el.bg(t.selected))
       .when(!on, (el) => el.hover((s) => s.bg(t.hover)))
       .when(this.pressed === w.id && this.over !== w.id, (el) => el.opacity(0.5))
@@ -566,7 +567,7 @@ export default class Spaces extends View {
           .when(Boolean(tree), el => el.pl(22).child(svg("mods/herdr-plus-spaces/icons/branch.svg").size(13).flex_none().text_color(t.dim)))
           .when(!tree && letters, el => el.child(letterMark(w.name, fill, 18, 10.5)))
           .when(!tree && !letters, el => el.child(h_flex().w(15).flex_none().items_center().justify_center()
-            .child(emoji ? div().text_size(13).child(emoji) : div().size(9).rounded(3).bg(fill))))
+            .child(emoji ? div().text_size(13).child(emoji) : div().size(9).rounded(RADIUS.xs).bg(fill))))
           .child(div().flex_initial().min_w(SIDE_MIN).max_w(150).truncate().tooltip(w.name).text_color(t.foreground).child(displayName))
           .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1())
           .child(div().flex_none().text_size(10.5).text_color(t.muted)
@@ -586,7 +587,7 @@ export default class Spaces extends View {
       ? letterMark(w.name, fill, mac ? 16 : 14, mac ? 9.5 : 8.5)
       : emoji
         ? div().text_size(mac ? 13 : 11).flex_none().child(emoji)
-        : div().size(mac ? 10 : 8).flex_none().rounded(3).bg(fill).opacity(w.active ? 1 : 0.75);
+        : div().size(mac ? 10 : 8).flex_none().rounded(RADIUS.xs).bg(fill).opacity(w.active ? 1 : 0.75);
     return railCell(h_flex()
       .id(`space-${w.id}`)
       .relative()
@@ -594,7 +595,7 @@ export default class Spaces extends View {
       .h(26)
       .px(4)
       .gap(mac ? 4 : 2)
-      .rounded(6)
+      .rounded(RADIUS.sm)
       .justify_center()
       .items_center()
       .tooltip(i < 9 ? `${w.name} · Ctrl+${i + 1}` : `${w.name} · Space ${i + 1}`)
@@ -614,10 +615,10 @@ export default class Spaces extends View {
     const key = parts.pop();
     const modifiers = Object.entries(labels).filter(([part]) => parts.includes(part)).map(([, symbol]) => symbol);
     const hint = key && parts.every(part => labels[part]) ? [...new Set(modifiers), key.toUpperCase()].join("") : shortcut;
-    return h_flex().flex_none().px(8).child(h_flex().id("sheet-search").h(28).flex_1().min_w(0).items_center().px(9).gap(8).rounded(7)
+    return h_flex().flex_none().px(8).child(h_flex().id("sheet-search").h(28).flex_1().min_w(0).items_center().px(9).gap(8).rounded(RADIUS.sm)
       .bg(t.hover).text_color(t.dim).hover(s => s.bg(t.selected).text_color(t.foreground)).cursor_pointer()
       .accessibility_label("Search or run").on_click(() => run("app.palette"))
-      .child(image("frame/welcome/herdr.png").size(16).rounded(4).flex_none())
+      .child(image("frame/welcome/herdr.png").size(16).rounded(RADIUS.sm).flex_none())
       .child(div().flex_1().min_w(0).truncate().text_size(12.5).child("Search or run"))
       .when(Boolean(hint) && width >= 210, el => el.child(div().flex_none().text_size(11).child(hint))));
   }
@@ -670,7 +671,7 @@ export default class Spaces extends View {
       .child(h_flex().h(31).pl(16).pr(10).items_center().justify_between().text_size(11.5).text_color(t.dim)
         .when(collapsed, el => el.pl(0).pr(0).justify_center())
         .when(!collapsed, el => el.child("Spaces"))
-        .child(div().id("space-new").size(26).flex_none().flex().items_center().justify_center().rounded(6).hover(s => s.bg(t.hover).text_color(t.foreground))
+        .child(div().id("space-new").size(26).flex_none().flex().items_center().justify_center().rounded(RADIUS.sm).hover(s => s.bg(t.hover).text_color(t.foreground))
           .on_click(() => run("space.new")).child(svg("mods/herdr-plus-spaces/icons/plus.svg").size(14))))
       .child(v_flex().flex_1().min_h(0).px(collapsed ? 0 : 8).pb(14).overflow_y_scrollbar().mode("always").track_scroll(this.scroll)
         // A block above (another mod's) growing, or the window resizing, shrinks this list and can push the active space out.

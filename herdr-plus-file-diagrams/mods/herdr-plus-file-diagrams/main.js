@@ -3,6 +3,7 @@
 // - Tab mode (default): started from command palette (unselected) or Better Files (preselected).
 
 import { View, div, image, svg } from "gpui-kit";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 import { v_flex, h_flex } from "gpui-base";
 import {
   appHome, checking, closeOverlay, exec, focused, openOverlay, panes, pickFiles, props,
@@ -36,10 +37,10 @@ function parseJsonLine(res, fallbackError) {
 
 function button(t, id, label, onPress, { tip = null, accent = false, primary = false, disabled = false, icon = null } = {}) {
   return div()
-    .id(id).flex_none().px(8).py(3).rounded(5).text_size(11.5)
+    .id(id).flex_none().px(8).py(3).rounded(RADIUS.sm).text_size(11.5)
     .when(!disabled, (e) => e.cursor_pointer())
     .when(accent && !disabled, (e) => e.bg(t.accent).text_color(t.accent_foreground))
-    .when(!accent || disabled, (e) => e.border_1().border_color(t.border).text_color(disabled ? t.dim : t.foreground))
+    .when(!accent || disabled, (e) => stroke(e, t).text_color(disabled ? t.dim : t.foreground))
     .when(!disabled, (e) => e
       .hover((s) => primary && accent ? s.bg(t.accent).text_color(t.accent_foreground) : s.bg(t.raised).text_color(t.foreground))
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
@@ -366,7 +367,7 @@ export default class FileDiagrams extends View {
         : "Select a local UTF-8 file to explain with a Mermaid diagram";
     const ready = canGenerate(this.state);
     return h_flex()
-      .flex_none().px(12).py(8).gap(8).items_center().border_b_1().border_color(t.border)
+      .flex_none().px(12).py(8).gap(8).items_center().border_b_1().border_color(strokeColor(t))
       .child(v_flex().flex_1().min_w(0)
         .child(div().id("fd-header-title").text_size(13).font_semibold().truncate().child(title))
         .child(div().id("fd-header-path").text_size(11).text_color(t.muted).truncate().child(sub)))
@@ -390,7 +391,7 @@ export default class FileDiagrams extends View {
 
   disclosurePanel(t) {
     const { modelState } = this.state;
-    const box = v_flex().id("fd-disclosure").gap(5).p(9).rounded(6).border_1().border_color(t.border).bg(t.surface);
+    const box = stroke(v_flex().id("fd-disclosure").gap(5).p(9).rounded(RADIUS.md), t).bg(t.surface);
     if (modelState.status === "loading") {
       return box.child(note(t, "Checking configured OpenCode model…"));
     }
@@ -561,7 +562,7 @@ export default class FileDiagrams extends View {
     const height = Math.min(d.height * Math.min(0.6, (width - 8) / d.width) + 8, Math.max(220, (this.height || 780) * 0.65));
     out.child(this.zoomControls(t)).child(note(t, ZOOM_TIP));
     out.child(div().id("fd-image").w_full().flex_none()
-      .child(this.zoomSurface("fd-zoom-surface", d, { width, height }, 4).h(height).rounded(6).bg(t.raised)
+      .child(this.zoomSurface("fd-zoom-surface", d, { width, height }, 4).h(height).rounded(RADIUS.md).bg(t.raised)
         .on_size_change((size, cx) => this.measureCanvas(size, cx))));
     out.child(h_flex().gap(6).flex_wrap()
       .when(this.isFocusedFileMode() && Boolean(d.image), (el) => el.child(
@@ -584,7 +585,7 @@ export default class FileDiagrams extends View {
   renderDiagramViewer(t) {
     const frame = this.canvas ?? { width: 720, height: 480 };
     return this.overlayRoot(v_flex().id("fd-viewer").size_full().bg(t.background).text_color(t.foreground)
-      .child(h_flex().flex_none().px(10).py(6).gap(6).items_center().border_b_1().border_color(t.border)
+      .child(h_flex().flex_none().px(10).py(6).gap(6).items_center().border_b_1().border_color(strokeColor(t))
         .child(div().flex_1().min_w(0).truncate().text_size(13).child(this.p.title ?? "Diagram"))
         .child(this.zoomControls(t))
         .child(button(t, "fd-viewer-close", "Close", () => closeOverlay(this.p.overlay))))

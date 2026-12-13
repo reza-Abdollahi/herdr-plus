@@ -7,6 +7,7 @@
   "overlay": { "kind": "dialog", "width": 0.92, "height": 0.88 },
   "palette": [{ "title": "Files", "command": "mod.open", "args": { "name": "herdr-plus-files" }, "words": "files folders browse preview search" }],
   "plus": {
+    "kit": ["ui-tokens.js"],
     "role": "panel",
     "toolbar": {
       "id": "files",

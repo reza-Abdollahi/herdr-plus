@@ -7,6 +7,7 @@
 
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex, TextareaState, Textarea } from "gpui-base";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 import {
   agents, appHome, checking, closeOverlay, exec, focused, layout, openOverlay, props,
   readTextFile, run, settings, spaces, terminals, theme, window, writeTextFile,
@@ -223,9 +224,9 @@ const LIMITS = {
 
 function button(t, id, label, onPress, { tip = null, accent = false, primary = false, icon = null } = {}) {
   return div()
-    .id(id).flex_none().px(8).py(3).rounded(5).text_size(11.5).cursor_pointer()
+    .id(id).flex_none().px(8).py(3).rounded(RADIUS.sm).text_size(11.5).cursor_pointer()
     .when(accent, (e) => e.bg(t.accent).text_color(t.accent_foreground))
-    .when(!accent, (e) => e.border_1().border_color(t.border).text_color(t.foreground))
+    .when(!accent, (e) => stroke(e, t).text_color(t.foreground))
     .hover((s) => primary && accent ? s.bg(t.accent).text_color(t.accent_foreground) : s.bg(t.raised).text_color(t.foreground))
     .when(Boolean(tip), (e) => e.tooltip(tip))
     .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
@@ -1113,7 +1114,7 @@ export default class AgentDiagrams extends View {
     const wholeSession = r?.selection?.scope === "session";
     const liveView = isLiveView(this.state.viewMode);
     return v_flex()
-      .id("ad-header").flex_none().px(10).py(6).gap(6).border_b_1().border_color(t.border)
+      .id("ad-header").flex_none().px(10).py(6).gap(6).border_b_1().border_color(strokeColor(t))
       .child(h_flex().id("ad-header-top").w_full().gap(6).items_center()
         .child(v_flex().flex_1().min_w(0)
           .child(div().text_size(12.5).truncate().child(name))
@@ -1140,7 +1141,7 @@ export default class AgentDiagrams extends View {
         .when(!this.p.overlay, (e) => e.child(button(t, "ad-expand", "Open full size", () => this.openFullSize(),
           { icon: "external-link", tip: "Open full size" })))
         .when(Boolean(this.p.overlay), (e) => e.child(button(t, "ad-close", "Close", () => closeOverlay(this.p.overlay)))))
-      .when(Boolean(c), (e) => e.child(h_flex().id("ad-mode-group").w_full().flex_wrap().gap(4).p(2).rounded(5).border_1().border_color(t.border)
+      .when(Boolean(c), (e) => e.child(stroke(h_flex().id("ad-mode-group").w_full().flex_wrap().gap(4).p(2).rounded(RADIUS.md), t)
         .child(this.modeButton(t, "explain", "Explain", wholeSession ? "Draw what the session says" : "Draw what the answer says", busy))
         .child(this.modeButton(t, "process", "Process", wholeSession ? "Draw how the agent worked across the session" : "Draw how the agent worked: steps, sub-agents, handovers", busy))
         .child(this.liveModeButton(t, "live"))
@@ -1165,7 +1166,7 @@ export default class AgentDiagrams extends View {
     const count = sessions?.length;
     const busy = loading || Boolean(archiveAction);
     const label = count === undefined ? (error ? "Archived sessions: unavailable" : "Archived sessions: checking…") : `Archived sessions: ${count}`;
-    const root = v_flex().gap(6).p(7).rounded(6).border_1().border_color(t.border)
+    const root = stroke(v_flex().gap(6).p(7).rounded(RADIUS.md), t)
       .child(h_flex().gap(6).items_center().justify_between().flex_wrap()
         .child(note(t, label))
         .child(button(t, "ad-archive-manage", this.showArchives ? "Hide archive" : "Manage archive", (cx) => {
@@ -1268,9 +1269,9 @@ export default class AgentDiagrams extends View {
       ? `${presentation.label} · ${liveState ?? "Live"}`
       : (liveState ? `${presentation.label} · ${liveState}` : presentation.label);
 
-    out.child(v_flex().id("ad-live-summary").gap(5).p(9).rounded(6).bg(t.raised).border_1().border_color(t.border)
+    out.child(stroke(v_flex().id("ad-live-summary").gap(5).p(9).rounded(RADIUS.md).bg(t.raised), t)
       .child(h_flex().gap(7).items_center()
-        .child(div().w(7).h(7).rounded(4).bg(statusColor))
+        .child(div().w(7).h(7).rounded(RADIUS.sm).bg(statusColor))
         .child(div().font_semibold().text_color(statusColor).child(`Agent ${status}`))
         .child(div().flex_1())
         .child(div().text_size(10.5).text_color(t.dim).child(statusPill)))
@@ -1280,7 +1281,7 @@ export default class AgentDiagrams extends View {
       .when(!focus && !blocker, (el) => el.child(div().text_color(t.muted).child(entry ? "Waiting for meaningful new activity" : "Connecting to the active session…")))
       .when(Boolean(entry?.lastUpdatedAt), (el) => el.child(div().text_size(10.5).text_color(t.dim).child(`Diagram updated ${ago(entry.lastUpdatedAt)}`))));
 
-    const costBox = v_flex().id("ad-live-cost").gap(3).p(8).rounded(6).border_1().border_color(t.border)
+    const costBox = stroke(v_flex().id("ad-live-cost").gap(3).p(8).rounded(RADIUS.md), t)
       .child(h_flex().justify_between().gap(8)
         .child(div().text_color(t.muted).child(`${cfg.label} · ${store.historyTrimmed ? "Cumulative retained cost" : "Cumulative generation cost"}`))
         .child(div().font_semibold().child(progressCostLabel(total, costLabel))))
@@ -1312,7 +1313,7 @@ export default class AgentDiagrams extends View {
       out.child(loadingNote(t, graph ? "Applying new session activity…" : mode === "live-process" ? "Building detailed process graph…" : "Summarizing the current session…"));
     }
     if (error) {
-      out.child(v_flex().gap(5).p(8).rounded(6).border_1().border_color(t.blocked)
+      out.child(stroke(v_flex().gap(5).p(8).rounded(RADIUS.md), t, "error")
         .child(note(t, error, t.blocked))
         .child(button(t, "ad-live-retry", "Retry / catch up", (cx) => {
           this.refreshLive(cx, true, mode);
@@ -1321,7 +1322,7 @@ export default class AgentDiagrams extends View {
     }
     const candidates = source?.candidates ?? [];
     if (candidates.length) {
-      const choose = v_flex().id("ad-live-candidates").gap(5).p(8).rounded(6).border_1().border_color(t.border)
+      const choose = stroke(v_flex().id("ad-live-candidates").gap(5).p(8).rounded(RADIUS.md), t)
         .child(note(t, "Choose the verified session to follow:", t.muted));
       for (const [index, candidate] of candidates.entries()) {
         choose.child(h_flex().gap(6).items_center()
@@ -1348,7 +1349,7 @@ export default class AgentDiagrams extends View {
       const rendering = this.sameMermaidScope(lr?.inFlight, renderCtx, { exactGraph: false });
       if (rendering) out.child(loadingNote(t, "Rendering Mermaid diagram…", "ad-live-render-loading"));
       if (displayError) {
-        const errBox = v_flex().id("ad-live-render-error").gap(5).p(8).rounded(6).border_1().border_color(t.blocked)
+        const errBox = stroke(v_flex().id("ad-live-render-error").gap(5).p(8).rounded(RADIUS.md), t, "error")
           .child(note(t, displayError.message, t.blocked));
         const actions = h_flex().gap(6).flex_wrap()
           .child(button(t, "ad-live-render-retry", "Retry render", (cx) => {
@@ -1398,8 +1399,7 @@ export default class AgentDiagrams extends View {
       }[node.kind] || t.accent;
       const statusLabel = open ? "open" : node.status ?? "unknown";
       const related = links.filter((edge) => edge.to === node.id && edge.from !== nodes[index - 1]?.id);
-      out.child(v_flex().id(`ad-live-node-${node.id}`).gap(4).p(8).rounded(6).bg(t.raised)
-        .border_1().border_color(node.id === graph.currentNode ? t.accent : t.border)
+      out.child(stroke(v_flex().id(`ad-live-node-${node.id}`).gap(4).p(8).rounded(RADIUS.md).bg(t.raised), t, node.id === graph.currentNode)
         .child(h_flex().gap(6).items_center()
           .child(div().text_size(9.5).font_semibold().text_color(kindColor).child(kindLabel.toUpperCase()))
           .when(node.id === graph.currentNode, (el) => el.child(div().text_size(9.5).text_color(t.accent).child("CURRENT")))
@@ -1417,7 +1417,7 @@ export default class AgentDiagrams extends View {
 
   modeButton(t, mode, label, tip, busy) {
     const selected = !isLiveView(this.state.viewMode) && this.state.mode === mode;
-    return div().id(`ad-mode-${mode}`).flex_none().px(8).py(3).rounded(4).text_size(11.5).cursor_pointer()
+    return div().id(`ad-mode-${mode}`).flex_none().px(8).py(3).rounded(RADIUS.sm).text_size(11.5).cursor_pointer()
       .when(selected, (e) => e.bg(t.raised).text_color(t.foreground).font_semibold())
       .when(!selected, (e) => e.text_color(t.muted))
       .hover((s) => s.bg(t.raised).text_color(t.foreground))
@@ -1442,7 +1442,7 @@ export default class AgentDiagrams extends View {
   liveModeButton(t, mode = "live") {
     const cfg = LIVE_PRESENTATIONS[mode];
     const selected = this.state.viewMode === mode;
-    return div().id(`ad-mode-${mode}`).flex_none().px(8).py(3).rounded(4).text_size(11.5).cursor_pointer()
+    return div().id(`ad-mode-${mode}`).flex_none().px(8).py(3).rounded(RADIUS.sm).text_size(11.5).cursor_pointer()
       .when(selected, (e) => e.bg(t.raised).text_color(t.foreground).font_semibold())
       .when(!selected, (e) => e.text_color(t.muted))
       .hover((s) => s.bg(t.raised).text_color(t.foreground))
@@ -1591,7 +1591,7 @@ export default class AgentDiagrams extends View {
 
   confirm(t, c, r) {
     const list = r.candidates ?? [];
-    const box = v_flex().gap(6).p(8).rounded(6).border_1().border_color(t.border)
+    const box = stroke(v_flex().gap(6).p(8).rounded(RADIUS.md), t)
       .child(note(t, list.length ? "Choose the session to use, or paste its answer below:" : "No sessions are available. Paste the answer below:", t.foreground));
     for (const [i, s] of list.entries()) {
       box.child(h_flex().gap(6).items_center()
@@ -1734,7 +1734,7 @@ export default class AgentDiagrams extends View {
     const height = Math.min(d.height * Math.min(0.5, (width - 8) / d.width) + 8, Math.max(160, (this.height || 780) * 0.65));
     out.child(this.zoomControls(t)).child(note(t, ZOOM_TIP));
     out.child(div().id("ad-image").w_full().flex_none()
-      .child(this.zoomSurface("ad-zoom-surface", d, { width, height }, 4).h(height).rounded(6).bg(t.raised)
+      .child(this.zoomSurface("ad-zoom-surface", d, { width, height }, 4).h(height).rounded(RADIUS.md).bg(t.raised)
         .on_size_change((size, cx) => this.measureCanvas(size, cx))));
     if (!live) out.child(this.generationDetails(t, d));
     out.child(h_flex().gap(6).flex_wrap()
@@ -1758,7 +1758,7 @@ export default class AgentDiagrams extends View {
   }
 
   source(t, text) {
-    return v_flex().p(8).rounded(6).bg(t.raised).text_size(11).font_family("monospace").selectable(true)
+    return v_flex().p(8).rounded(RADIUS.md).bg(t.raised).text_size(11).font_family("monospace").selectable(true)
       .children(String(text).split("\n").map((l) => div().child(l || " ")));
   }
 
@@ -1766,7 +1766,7 @@ export default class AgentDiagrams extends View {
     const p = this.p;
     const frame = this.canvas ?? { width: 720, height: 480 };
     return this.overlayRoot(v_flex().id("ad-viewer").size_full().bg(t.background).text_color(t.foreground)
-      .child(h_flex().flex_none().px(10).py(6).gap(6).items_center().border_b_1().border_color(t.border)
+      .child(h_flex().flex_none().px(10).py(6).gap(6).items_center().border_b_1().border_color(strokeColor(t))
         .child(div().flex_1().truncate().text_size(13).child(p.title ?? "Diagram"))
         .child(this.zoomControls(t))
         .child(button(t, "adv-close", "Close", () => closeOverlay(p.overlay))))

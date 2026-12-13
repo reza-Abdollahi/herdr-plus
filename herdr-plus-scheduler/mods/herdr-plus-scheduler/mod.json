@@ -5,6 +5,7 @@
   "palette": [{ "title": "Scheduler", "command": "mod.open", "args": { "name": "herdr-plus-scheduler" }, "words": "schedule jobs automation runs history" }],
   "version": "0.1.0",
   "plus": {
+    "kit": ["ui-tokens.js"],
     "role": "panel",
     "toolbar": {
       "id": "scheduler",

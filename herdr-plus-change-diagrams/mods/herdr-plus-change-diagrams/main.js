@@ -3,14 +3,15 @@ import { h_flex, v_flex, Input, InputState } from "gpui-base";
 import { appHome, checking, closeOverlay, exec, focused, openOverlay, panes, props,
   readTextFile, settings, spaces, terminals, theme, writeTextFile } from "herdr";
 import { gitEvidence, sessionEvidence, tabSession } from "./source.js";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 
 const MOD = "herdr-plus-change-diagrams";
 const SOURCES = { session: "Session edits", working: "Git working tree", commit: "Git history" };
 const host = { appHome, exec, readTextFile };
 
 function button(t, id, label, action, active = false) {
-  return div().id(id).flex_none().px(8).py(5).rounded(5).border_1()
-    .border_color(active ? t.accent : t.border).bg(active ? t.selected : t.surface)
+  return stroke(div().id(id).flex_none().px(8).py(5).rounded(RADIUS.sm), t, active)
+    .bg(active ? t.selected : t.surface)
     .text_color(action ? t.foreground : t.dim)
     .when(Boolean(action), (el) => el.cursor_pointer().hover((s) => s.bg(t.hover))
       .on_click((_e, cx) => action(cx))).child(label);
@@ -154,7 +155,7 @@ export default class ChangeDiagrams extends View {
 
   comparison(t, job) {
     const data = job.comparison;
-    const out = v_flex().min_w(0).gap(6).p(9).rounded(6).border_1().border_color(t.border).bg(t.surface)
+    const out = stroke(v_flex().min_w(0).gap(6).p(9).rounded(RADIUS.md), t).bg(t.surface)
       .child(div().font_semibold().child(data.source))
       .child(note(t, data.scope))
       .child(div().child(`Before: ${data.before}`))
@@ -186,7 +187,7 @@ export default class ChangeDiagrams extends View {
         this.width = width;
         cx.notify();
       })
-      .child(h_flex().flex_none().px(12).py(8).gap(6).items_center().border_b_1().border_color(t.border)
+      .child(h_flex().flex_none().px(12).py(8).gap(6).items_center().border_b_1().border_color(strokeColor(t))
         .child(div().flex_1().font_semibold().child("Change Diagrams"))
         .when(Boolean(this.launch.overlay), (el) => el.child(button(t, "cd-close", "Close", () => closeOverlay(this.launch.overlay)))))
       .child(v_flex().id("cd-body").min_w(0).min_h(0).flex_1().overflow_y_scrollbar().p(12).gap(9)
@@ -201,8 +202,8 @@ export default class ChangeDiagrams extends View {
         .child(note(t, this.source === "session" ? "Recorded Edits can include files outside Git."
           : this.source === "commit" ? "Compare a commit to its first parent. Enter a SHA, tag, or branch."
             : "Compare the tracked working tree, including staged and unstaged changes."))
-        .when(this.source === "commit", (el) => el.child(Input.new(this.ref).h(30).w_full().border_1().border_color(t.border).rounded(5)))
-        .child(Input.new(this.filter).h(30).w_full().border_1().border_color(t.border).rounded(5))
+        .when(this.source === "commit", (el) => el.child(stroke(Input.new(this.ref).h(30).w_full(), t).rounded(RADIUS.sm)))
+        .child(stroke(Input.new(this.filter).h(30).w_full(), t).rounded(RADIUS.sm))
         .child(h_flex().child(button(t, "cd-review", "Load changes", job?.step ? null : (cx) => this.review(cx))))
         .when(Boolean(job?.step), (el) => el.child(note(t, job.step)))
         .when(Boolean(job?.error), (el) => el.child(div().text_color(t.ansi1).child(job.error)))

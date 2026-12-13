@@ -8,6 +8,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 import { appHome, panes, props, run, theme, home, layout, layoutOptions, exec, hc, notify, nextCommand, readTextFile, shared, setShared, checking, window, spaces, terminals, openOverlay, closeOverlay } from "herdr";
 
 // The tab bar names a tab Herdr named after its live agent title, and keeps a
@@ -627,7 +628,7 @@ export default class Pane extends View {
     return div()
       .id(id)
       .p(3)
-      .rounded(4)
+      .rounded(RADIUS.sm)
       .text_color(t.dim)
       .hover((s) => s.bg(t.hover).text_color(t.foreground))
       .on_click((_e, cx) => {
@@ -642,7 +643,7 @@ export default class Pane extends View {
     return div()
       .id(`ph-side-${pane}`)
       .p(3)
-      .rounded(4)
+      .rounded(RADIUS.sm)
       .text_color(this.openingSide ? t.accent : t.dim)
       .tooltip(this.openingSide ? "Opening side chat…" : "Open side chat (⌘⌥S)")
       .hover((s) => s.bg(t.hover).text_color(t.foreground))
@@ -694,7 +695,7 @@ export default class Pane extends View {
     return div()
       .id(`ph-move-${p.pane}`)
       .p(3)
-      .rounded(4)
+      .rounded(RADIUS.sm)
       .text_color(t.dim)
       .tooltip("Move to tab…")
       .hover((s) => s.bg(t.hover).text_color(t.foreground))
@@ -710,7 +711,7 @@ export default class Pane extends View {
     return div()
       .id(id)
       .p(3)
-      .rounded(4)
+      .rounded(RADIUS.sm)
       .text_color(pinned ? t.accent : t.dim)
       .tooltip(pinned ? "Unpin pane" : "Pin pane to right side")
       .hover((s) => s.bg(t.hover).text_color(t.foreground))
@@ -736,10 +737,9 @@ export default class Pane extends View {
     };
     const row = (i, icon, label, hint, enabled = true) => {
       const on = i === selected && enabled;
-      return h_flex().id(`pane-move-${i}`).h(31).px(9).gap(9).flex_none().items_center().rounded(7)
+      return stroke(h_flex().id(`pane-move-${i}`).h(31).px(9).gap(9).flex_none().items_center().rounded(RADIUS.sm), t, on)
         .text_color(enabled ? t.foreground : t.dim).cursor_pointer()
         .tooltip(label)
-        .border(1).border_color(on ? t.accent : "#00000000")
         .when(on, (el) => el.bg(t.selected))
         .when(enabled, (el) => el.hover((s) => s.bg(t.hover)))
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
@@ -896,15 +896,15 @@ export default class Pane extends View {
       .when(!background && !joined, el => el
         .when(bottom, e => e.border_t(1))
         .when(!bottom, e => e.border_b(1))
-        .border_color(t.border))
+        .border_color(strokeColor(t)))
       .text_size(12)
       .on_hover((hovered, cx) => { this.hovered = hovered; cx.notify(); })
       .on_click(() => { if (p.terminal) run("pane.focus", { terminal: p.terminal }); else if (p.pane) run("pane.focus", { pane: p.pane }); })
       .when(Boolean(pic), (el) => el.child(pic))
-      .when(pinnedMode, el => el.child(div().flex_none().px(6).h(18).flex().items_center().rounded(5).bg(t.accent + "20").text_size(10.5).font_semibold().text_color(t.accent).child("Pinned")))
+      .when(pinnedMode, el => el.child(div().flex_none().px(6).h(18).flex().items_center().rounded(RADIUS.sm).bg(t.accent + "20").text_size(10.5).font_semibold().text_color(t.accent).child("Pinned")))
       .when(Boolean(p.terminal) && name !== p.terminal, (el) => el.child(div().flex_none().text_color(t.dim).child(p.terminal)))
       .child(div().flex_none().truncate().max_w(260).tooltip(this.fullTitle(name, this.machineOf(p.terminal), cx)).font_medium().text_color(p.focused || background || pinnedMode ? t.foreground : t.muted).child(name))
-      .when(!pinnedMode && p.zoomed, el => el.child(h_flex().id(`ph-zoomed-${pane}`).flex_none().h(20).px(7).gap(5).items_center().rounded(6)
+      .when(!pinnedMode && p.zoomed, el => el.child(h_flex().id(`ph-zoomed-${pane}`).flex_none().h(20).px(7).gap(5).items_center().rounded(RADIUS.sm)
         .bg(t.accent + "24").text_size(11).font_medium().text_color(t.accent).cursor_pointer()
         .hover(s => s.bg(t.accent + "38")).tooltip("Show all panes")
         .on_click((_e, cx) => { cx.stop_propagation(); run("pane.zoom", { pane }); })
@@ -912,8 +912,8 @@ export default class Pane extends View {
         .child(`Zoomed · ${all.filter(o => o.tab === p.tab).length} panes`)))
       .child(div().flex_1().truncate().tooltip(dirLabel).text_color(t.dim).child(dirLabel))
       .when(st === "working", el => el.child(svg("mods/herdr-plus-pane/icons/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
-      .when(st === "blocked", el => el.child(div().flex_none().px(6).h(18).flex().items_center().rounded(5).bg(t.blocked + "26").text_size(10.5).font_semibold().text_color(t.blocked).child("Needs you")))
-      .when(st === "done", el => el.child(div().size(7).flex_none().rounded(4).bg(t.done)))
+      .when(st === "blocked", el => el.child(div().flex_none().px(6).h(18).flex().items_center().rounded(RADIUS.sm).bg(t.blocked + "26").text_size(10.5).font_semibold().text_color(t.blocked).child("Needs you")))
+      .when(st === "done", el => el.child(div().size(7).flex_none().rounded(RADIUS.sm).bg(t.done)))
       .when(Boolean(p.terminal) && (this.hovered || pinnedMode || isPinned), el => el.child(this.pinButton(t, p, pinnedMode || isPinned)))
       .when(this.hovered, el => el
         .when(canSide, e => e.child(this.sideButton(t, p)))

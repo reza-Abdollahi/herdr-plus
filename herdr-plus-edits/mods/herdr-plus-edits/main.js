@@ -6,6 +6,7 @@
 // - mode "keys": keymap reference dialog opened via `?`.
 
 import { View, div } from "gpui-kit";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 import { v_flex, h_flex, InputState, TextView } from "gpui-base";
 import {
   appHome,
@@ -972,15 +973,13 @@ export default class SessionChanges extends View {
       { caps: ["/"], label: "filter" },
     ];
 
-    return v_flex()
+    return stroke(v_flex()
       .id("session-changes")
       .size_full()
       .min_h(0)
-      .rounded(10)
+      .rounded(RADIUS.md)
       .overflow_hidden()
-      .bg(t.background)
-      .border_1()
-      .border_color(focused ? t.accent : t.border)
+      .bg(t.background), t, focused)
       .text_color(t.foreground)
       .text_size(13)
       .track_focus(this.handle)
@@ -1410,7 +1409,7 @@ export default class SessionChanges extends View {
               .px(14)
               .py(5)
               .border_b(1)
-              .border_color(t.border)
+              .border_color(strokeColor(t))
               .bg(t.raised)
               .text_size(11.5)
               .text_color(t.blocked)

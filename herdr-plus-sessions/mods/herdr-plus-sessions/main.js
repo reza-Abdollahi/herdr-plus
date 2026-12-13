@@ -1,5 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Scrollbar } from "gpui-base";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 import { appHome, checking, closeOverlay, exec, focused, home, layout, machines, nextCommand, notify, openOverlay, panes, props, readTextFile, run, setShared, settings, shared, spaces, terminals, theme, window } from "herdr";
 import { applySearchResponse, buildStarredByMachine, filterSessions, finishSearchBatch, mergeAllSessions, parseSearchQuery, resetSearchState, sessionKey } from "./search-logic.js";
 import { WORKSPACE_KEY, WorkspaceSnapshots, restoreWorkspace } from "./workspace.js";
@@ -644,20 +645,18 @@ export default class Sessions extends View {
       return div()
         .id("sessions-refresh-loading")
         .size(18)
-        .rounded(9)
+        .rounded(9) // design-ok: 18 px refresh indicator must remain circular
         .bg(t.accent)
         .flex()
         .items_center()
         .justify_center()
         .child(svg("mods/herdr-plus-sessions/icons/spinner.svg").size(14).text_color(t.accent_foreground).spin(900));
     }
-    return div()
+    return stroke(div()
       .id(`sessions-refresh-countdown-${this.pollCycle}`)
       .size(18)
       .relative()
-      .rounded(9)
-      .border_1()
-      .border_color(t.accent)
+      .rounded(9), t, "active") // design-ok: 18 px refresh indicator must remain circular
       .overflow_hidden()
       .when(Boolean(this.pollTask), (el) => el.child(
         div()
@@ -667,7 +666,7 @@ export default class Sessions extends View {
           .bottom(0)
           .w_full()
           .h(this.countdownStarted ? 18 : 0)
-          .rounded(9)
+          .rounded(9) // design-ok: refresh fill must match its circular indicator
           .bg(t.accent)
           .transition("height", { duration: this.countdownDuration, easing: "linear" })
       ));
@@ -704,7 +703,7 @@ export default class Sessions extends View {
         .h(30)
         .px(8)
         .gap(9)
-        .rounded(7)
+        .rounded(RADIUS.sm)
         .items_center()
         .text_color(t.foreground)
         .hover((el) => el.bg(t.hover))
@@ -721,19 +720,17 @@ export default class Sessions extends View {
 
   compactProviderFilter(t, provider) {
     const selected = PROVIDERS[provider];
-    return h_flex()
+    return stroke(h_flex()
       .id("f-provider-menu")
       .h(22)
       .px(6)
       .gap(4)
       .items_center()
       .flex_none()
-      .rounded(6)
+      .rounded(RADIUS.sm)
       .cursor_pointer()
       .tooltip(`Filter by provider: ${selected?.label ?? "All"}`)
-      .bg(t.raised)
-      .border_1()
-      .border_color(t.border)
+      .bg(t.raised), t)
       .hover((el) => el.bg(t.hover))
       .on_click(() => openOverlay({
         mod: "herdr-plus-sessions",
@@ -754,9 +751,9 @@ export default class Sessions extends View {
       return svg("mods/herdr-plus-sessions/icons/spinner.svg").size(12).flex_none().text_color(t.working).spin(900);
     }
     if (st === "blocked" || st === "done") {
-      return div().size(7).flex_none().rounded(4).bg(t[st]);
+      return div().size(7).flex_none().rounded(RADIUS.sm).bg(t[st]);
     }
-    return div().size(7).flex_none().rounded(4).bg(t.ansi2 ?? t.accent);
+    return div().size(7).flex_none().rounded(RADIUS.sm).bg(t.ansi2 ?? t.accent);
   }
 
   render(cx) {
@@ -854,34 +851,30 @@ export default class Sessions extends View {
       else groups.push({ key: dk, label: dayLabel(s.created_ms, todayKey, yesterdayKey), items: [s] });
     }
 
-    const iconChip = (id, prov, active, onClick) => h_flex()
+    const iconChip = (id, prov, active, onClick) => stroke(h_flex()
       .id(id)
       .h(22)
       .px(6)
       .items_center()
       .justify_center()
-      .rounded(6)
+      .rounded(RADIUS.sm)
       .cursor_pointer()
       .tooltip(prov.label)
-      .bg(active ? t.selected : t.raised)
-      .border_1()
-      .border_color(active ? t.accent : t.border)
+      .bg(active ? t.selected : t.raised), t, active)
       .hover((el) => el.bg(t.hover))
       .on_click(onClick)
       .child(providerIcon(prov, 13, active ? t.foreground : t.muted));
 
-    const chip = (id, label, active, onClick) => div()
+    const chip = (id, label, active, onClick) => stroke(div()
       .id(id)
       .h(22)
       .px(7)
       .flex()
       .items_center()
-      .rounded(6)
+      .rounded(RADIUS.sm)
       .text_size(11)
       .cursor_pointer()
-      .bg(active ? t.selected : t.raised)
-      .border_1()
-      .border_color(active ? t.accent : t.border)
+      .bg(active ? t.selected : t.raised), t, active)
       .text_color(active ? t.foreground : t.muted)
       .hover((el) => el.bg(t.hover))
       .on_click(onClick)
@@ -923,7 +916,7 @@ export default class Sessions extends View {
             .py(6)
             .gap(8)
             .items_start()
-            .rounded(7)
+            .rounded(RADIUS.sm)
             .cursor_pointer()
             .tooltip(tip)
             .when(isFocused, (el) => el.bg(t.selected))
@@ -971,7 +964,7 @@ export default class Sessions extends View {
                       div()
                         .id(`star-${key}`)
                         .p(2)
-                        .rounded(4)
+                        .rounded(RADIUS.sm)
                         .flex_none()
                         .cursor_pointer()
                         .text_color(starred ? (t.ansi3 ?? t.blocked) : t.dim)
@@ -1013,7 +1006,7 @@ export default class Sessions extends View {
       }
     }
 
-    return v_flex()
+    return stroke(v_flex()
       .id("sessions")
       .size_full()
       .min_h(0)
@@ -1022,11 +1015,9 @@ export default class Sessions extends View {
         this.panelWidth = width;
         cx.notify();
       })
-      .rounded(10)
+      .rounded(RADIUS.md)
       .overflow_hidden()
-      .bg(t.background)
-      .border_1()
-      .border_color(t.border)
+      .bg(t.background), t)
       .text_color(t.foreground)
       .text_size(13)
       .track_focus(this.handle)
@@ -1052,15 +1043,13 @@ export default class Sessions extends View {
           .gap(8)
           .items_center()
           .border_b(1)
-          .border_color(t.border)
+          .border_color(strokeColor(t))
           .child(div().font_semibold().child("Sessions"))
           .child(
-            div()
+            stroke(div()
               .px(6)
               .py(1)
-              .rounded(4)
-              .border_1()
-              .border_color(t.border)
+              .rounded(RADIUS.sm), t)
               .text_size(10.5)
               .text_color(t.muted)
               .child(`${filtered.length}`)
@@ -1071,7 +1060,7 @@ export default class Sessions extends View {
               .id("sessions-restore")
               .px(8)
               .py(4)
-              .rounded(6)
+              .rounded(RADIUS.sm)
               .text_size(11)
               .text_color(workspace?.at ? t.accent : t.dim)
               .when(Boolean(workspace?.at) && !this.restoring, (el) => el.cursor_pointer().hover((s) => s.bg(t.hover)))
@@ -1086,7 +1075,7 @@ export default class Sessions extends View {
               .id("sessions-refresh")
               .px(6)
               .py(3)
-              .rounded(6)
+              .rounded(RADIUS.sm)
               .cursor_pointer()
               .text_size(12)
               .text_color(t.dim)
@@ -1103,17 +1092,15 @@ export default class Sessions extends View {
           .py(8)
           .gap(7)
           .border_b(1)
-          .border_color(t.border)
+          .border_color(strokeColor(t))
           .child(
-            h_flex()
+            stroke(h_flex()
               .id("sessions-search-box")
               .h(30)
               .px(9)
               .gap(6)
               .items_center()
-              .rounded(7)
-              .border_1()
-              .border_color(this.typing ? t.accent : t.border)
+              .rounded(RADIUS.sm), t, this.typing)
               .cursor_text()
               .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
               .child(svg("mods/herdr-plus-sessions/icons/search.svg").size(13).flex_none().text_color(t.dim))
@@ -1126,7 +1113,7 @@ export default class Sessions extends View {
                   div()
                     .id("sessions-clear")
                     .px(4)
-                    .rounded(4)
+                    .rounded(RADIUS.sm)
                     .cursor_pointer()
                     .text_size(12)
                     .text_color(t.dim)
@@ -1141,19 +1128,17 @@ export default class Sessions extends View {
                 )
               )
               .child(
-                h_flex()
+                stroke(h_flex()
                   .id("sessions-extended-search")
                   .h(20)
                   .px(6)
                   .gap(4)
                   .items_center()
-                  .rounded(5)
+                  .rounded(RADIUS.sm)
                   .flex_none()
                   .cursor_pointer()
                   .tooltip(this.extendedSearch ? "Extended search: searching inside session contents" : "Extended search: also search inside session contents")
-                  .bg(this.extendedSearch ? t.selected : t.raised)
-                  .border_1()
-                  .border_color(this.extendedSearch ? t.accent : t.border)
+                  .bg(this.extendedSearch ? t.selected : t.raised), t, this.extendedSearch)
                   .text_color(this.extendedSearch ? t.foreground : t.muted)
                   .text_size(10.5)
                   .hover((el) => el.bg(t.hover))
@@ -1200,19 +1185,17 @@ export default class Sessions extends View {
                   .items_center()
                   .flex_none()
               .child(
-                h_flex()
+                stroke(h_flex()
                   .id("f-starred")
                   .h(22)
                   .px(6)
                   .gap(4)
                   .items_center()
-                  .rounded(6)
+                  .rounded(RADIUS.sm)
                   .text_size(11)
                   .cursor_pointer()
                   .tooltip("Starred sessions")
-                  .bg(this.onlyStarred ? t.selected : t.raised)
-                  .border_1()
-                  .border_color(this.onlyStarred ? t.accent : t.border)
+                  .bg(this.onlyStarred ? t.selected : t.raised), t, this.onlyStarred)
                   .text_color(this.onlyStarred ? t.foreground : t.muted)
                   .hover((el) => el.bg(t.hover))
                   .on_click((_e, cx) => { this.onlyStarred = !this.onlyStarred; cx.notify(); })
@@ -1220,18 +1203,16 @@ export default class Sessions extends View {
                   .when(starredCount > 0, (el) => el.child(`${starredCount}`))
               )
               .child(
-                h_flex()
+                stroke(h_flex()
                   .id("f-space")
                   .h(22)
                   .px(6)
                   .items_center()
                   .justify_center()
-                  .rounded(6)
+                  .rounded(RADIUS.sm)
                   .cursor_pointer()
                   .tooltip("Only sessions in the active space")
-                  .bg(this.onlySpace ? t.selected : t.raised)
-                  .border_1()
-                  .border_color(this.onlySpace ? t.accent : t.border)
+                  .bg(this.onlySpace ? t.selected : t.raised), t, this.onlySpace)
                   .hover((el) => el.bg(t.hover))
                   .on_click((_e, cx) => { this.onlySpace = !this.onlySpace; cx.notify(); })
                   .child(svg("mods/herdr-plus-sessions/icons/folder.svg").size(13).text_color(this.onlySpace ? t.foreground : t.muted))

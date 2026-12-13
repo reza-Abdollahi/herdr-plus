@@ -4,7 +4,7 @@
   "title": "Usage Status",
   "description": "Status-bar gauge for Claude, Copilot, Codex, OpenCode Go, OpenRouter, and Antigravity usage limits",
   "place": "none",
-  "plus": { "role": "chrome" },
+  "plus": { "kit": ["ui-tokens.js"], "role": "chrome" },
   "cloned_from": {
     "name": "workspace-status",
     "version": "0.1.12"

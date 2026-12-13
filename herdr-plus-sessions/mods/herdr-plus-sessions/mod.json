@@ -6,6 +6,7 @@
   "palette": [{ "title": "Sessions", "command": "mod.open", "args": { "name": "herdr-plus-sessions" }, "words": "agent sessions history workspace restore" }],
   "version": "0.1.0",
   "plus": {
+    "kit": ["ui-tokens.js"],
     "role": "panel",
     "toolbar": {
       "id": "sessions",

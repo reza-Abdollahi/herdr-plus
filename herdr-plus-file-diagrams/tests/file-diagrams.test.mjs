@@ -118,6 +118,7 @@ async function loadFileDiagramsView({
   };
   await main.link((name) => {
     if (name === "./model.js") return mod("model.js");
+    if (name === "./_kit/ui-tokens.js") return mod("_kit/ui-tokens.js");
     const exports = imports[name];
     return new SyntheticModule(Object.keys(exports), function () {
       for (const [k, v] of Object.entries(exports)) this.setExport(k, v);
@@ -168,6 +169,7 @@ async function loadBetterFilesContextMenu({ activeSpaceId = "sp_active", menuSpa
     "./ui.js": { TEXT: { tab: 12.8 } },
   };
   await mainMod.link((name) => {
+    if (name === "../_kit/ui-tokens.js") return new SourceTextModule(fs.readFileSync(path.join(MODS_DIR, "herdr-plus-files", "_kit", "ui-tokens.js"), "utf8"), { context });
     const exports = imports[name];
     return new SyntheticModule(Object.keys(exports), function () {
       for (const [k, v] of Object.entries(exports)) this.setExport(k, v);

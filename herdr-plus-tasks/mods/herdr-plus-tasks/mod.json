@@ -5,6 +5,7 @@
   "palette": [{ "title": "Tasks", "command": "mod.open", "args": { "name": "herdr-plus-tasks" }, "words": "agent session tasks checklist plans" }],
   "version": "0.1.0",
   "plus": {
+    "kit": ["ui-tokens.js"],
     "role": "panel",
     "requires": [
       "herdr-plus-prompts"

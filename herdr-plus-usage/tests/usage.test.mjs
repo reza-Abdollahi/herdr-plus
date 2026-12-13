@@ -24,7 +24,10 @@ async function setup(enabled) {
     "fs/promises": { exists: async () => false },
   };
   const source = new SourceTextModule(readFileSync(new URL("../mods/herdr-plus-usage/main.js", import.meta.url), "utf8"));
-  await source.link((id) => new SyntheticModule(Object.keys(modules[id]), function () { for (const [k, v] of Object.entries(modules[id])) this.setExport(k, v); }));
+  await source.link((id) => {
+    if (id === "./_kit/ui-tokens.js") return new SourceTextModule(readFileSync(new URL("../mods/herdr-plus-usage/_kit/ui-tokens.js", import.meta.url), "utf8"));
+    return new SyntheticModule(Object.keys(modules[id]), function () { for (const [k, v] of Object.entries(modules[id])) this.setExport(k, v); });
+  });
   await source.evaluate();
   const view = new source.namespace.default();
   return { view, cx, calls, state };

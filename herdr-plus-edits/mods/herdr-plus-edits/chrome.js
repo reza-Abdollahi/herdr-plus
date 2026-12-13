@@ -3,6 +3,7 @@
 
 import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex, Input } from "gpui-base";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 import { LETTER_COLOR } from "./model.js";
 
 const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
@@ -34,7 +35,7 @@ export function iconButton(t, id, iconPath, tip, onPress, { size = 22, glyph = n
     .flex()
     .items_center()
     .justify_center()
-    .rounded(6)
+    .rounded(RADIUS.sm)
     .cursor_pointer()
     .text_color(t.muted)
     .hover((s) => s.bg(t.raised).text_color(t.foreground))
@@ -57,11 +58,11 @@ export function pill(t, text, { accent = false, warn = false, id, tooltip = null
     .flex_none()
     .px(6)
     .py(1)
-    .rounded(5)
+    .rounded(RADIUS.sm)
     .text_size(10.5)
     .when(accent, (e) => e.bg(t.accent).text_color(t.accent_foreground))
-    .when(!accent && warn, (e) => e.border_1().border_color(t.blocked).text_color(t.blocked))
-    .when(!accent && !warn, (e) => e.border_1().border_color(t.border).text_color(t.muted))
+    .when(!accent && warn, (e) => stroke(e, t, "error").text_color(t.blocked))
+    .when(!accent && !warn, (e) => stroke(e, t).text_color(t.muted))
     .when(Boolean(tooltip), (e) => e.tooltip(tooltip))
     .child(text);
   if (!onPress) return p;
@@ -124,7 +125,7 @@ function bar(t) {
     .gap(7)
     .items_center()
     .border_b(1)
-    .border_color(t.border);
+    .border_color(strokeColor(t));
 }
 
 export function filesHeader(t, h) {
@@ -173,17 +174,15 @@ export function searchBar(t, { inputState, query, typing, onClear }) {
     .px(10)
     .py(7)
     .border_b(1)
-    .border_color(t.border)
+    .border_color(strokeColor(t))
     .child(
-      h_flex()
+      stroke(h_flex()
         .id("sc-search-box")
         .h(28)
         .px(9)
         .gap(6)
         .items_center()
-        .rounded(7)
-        .border_1()
-        .border_color(typing ? t.accent : t.border)
+        .rounded(RADIUS.sm), t, typing)
         .cursor_text()
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
         .child(svg("mods/herdr-plus-edits/icons/search.svg").size(13).flex_none().text_color(t.dim))
@@ -193,7 +192,7 @@ export function searchBar(t, { inputState, query, typing, onClear }) {
             div()
               .id("sc-search-clear")
               .px(4)
-              .rounded(4)
+              .rounded(RADIUS.sm)
               .cursor_pointer()
               .text_size(12)
               .text_color(t.dim)
@@ -217,7 +216,7 @@ export function renderListRow(row, ctx) {
     .pr(8)
     .gap(7)
     .items_center()
-    .rounded(7)
+    .rounded(RADIUS.sm)
     .cursor_pointer()
     .when(on, (e) => e.bg(ctx.focused ? t.selected : t.hover))
     .when(!on, (e) => e.hover((s) => s.bg(t.hover)))
@@ -244,7 +243,7 @@ export function renderListRow(row, ctx) {
           .flex_none()
           .px(5)
           .py(0.5)
-          .rounded(4)
+          .rounded(RADIUS.sm)
           .bg(t.raised)
           .text_size(10)
           .text_color(t.muted)
@@ -253,13 +252,11 @@ export function renderListRow(row, ctx) {
     )
     .when(Boolean(f.subagent), (e) =>
       e.child(
-        div()
+        stroke(div()
           .flex_none()
           .px(4)
           .py(0.5)
-          .rounded(4)
-          .border_1()
-          .border_color(t.border)
+          .rounded(RADIUS.sm), t)
           .text_size(9.5)
           .text_color(t.dim)
           .child("sub"),
@@ -276,20 +273,18 @@ function segmented(t, preview, onPick, compact) {
       .h(20)
       .flex()
       .items_center()
-      .rounded(5)
+      .rounded(RADIUS.sm)
       .text_size(11)
       .cursor_pointer()
       .when(on, (e) => e.bg(t.raised).text_color(t.foreground))
       .when(!on, (e) => e.text_color(t.muted).hover((s) => s.text_color(t.foreground)))
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
       .on_click((_e, cx) => onPick(value, cx));
-  return h_flex()
+  return stroke(h_flex()
     .flex_none()
     .p(1)
     .gap(1)
-    .rounded(6)
-    .border_1()
-    .border_color(t.border)
+    .rounded(RADIUS.md), t)
     .tooltip("Diff or Preview (m)")
     .child(seg("Diff", !preview, false).child(compact ? svg(`${GV_ICONS}/diff.svg`).size(13).text_color(!preview ? t.foreground : t.muted) : "Diff"))
     .child(seg("Preview", preview, true).child(compact ? svg(`${GV_ICONS}/eye.svg`).size(13).text_color(preview ? t.foreground : t.muted) : "Preview"));
@@ -453,7 +448,7 @@ const MONO = "JetBrains Mono";
 const symbolic = (k) => k.length > 1 && capText(k).length === 1;
 
 export function keycap(t, k, { size = 10.5 } = {}) {
-  return div()
+  return stroke(div()
     .flex_none()
     .min_w(16)
     .h(16)
@@ -461,9 +456,7 @@ export function keycap(t, k, { size = 10.5 } = {}) {
     .flex()
     .items_center()
     .justify_center()
-    .rounded(4)
-    .border_1()
-    .border_color(t.border)
+    .rounded(RADIUS.sm), t)
     .bg(t.raised)
     .when(!symbolic(k), (e) => e.font_family(MONO))
     .text_size(symbolic(k) ? size + 1 : size)
@@ -499,7 +492,7 @@ export function footer(t, { flash, chips = [], width = 0, onKeys, id = "sc-keys-
     .gap(12)
     .items_center()
     .border_t(1)
-    .border_color(t.border)
+    .border_color(strokeColor(t))
     .text_size(11)
     .child(
       flash
@@ -511,7 +504,7 @@ export function footer(t, { flash, chips = [], width = 0, onKeys, id = "sc-keys-
         .id(id)
         .flex_none()
         .cursor_pointer()
-        .rounded(4)
+        .rounded(RADIUS.sm)
         .hover((s) => s.bg(t.hover))
         .tooltip("All keys (?)")
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())

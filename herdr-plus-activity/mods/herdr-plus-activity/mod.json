@@ -17,6 +17,7 @@
   ],
   "version": "0.1.0",
   "plus": {
+    "kit": ["ui-tokens.js"],
     "role": "panel",
     "requires": [
       "herdr-plus-edits",

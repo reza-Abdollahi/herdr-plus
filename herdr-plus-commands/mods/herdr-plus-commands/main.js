@@ -8,6 +8,7 @@
 // - mode "keys": keymap reference dialog opened via `?`.
 
 import { View, div, svg } from "gpui-kit";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 import { v_flex, h_flex, Editor, EditorState, InputState } from "gpui-base";
 import {
   appHome,
@@ -1660,15 +1661,13 @@ export default class SessionCommands extends View {
       { caps: ["/"], label: "filter" },
     ];
 
-    return v_flex()
+    return stroke(v_flex()
       .id("session-commands")
       .size_full()
       .min_h(0)
-      .rounded(10)
+      .rounded(RADIUS.md)
       .overflow_hidden()
-      .bg(t.background)
-      .border_1()
-      .border_color(focusedNow ? t.accent : t.border)
+      .bg(t.background), t, focusedNow)
       .text_color(t.foreground)
       .text_size(13)
       .track_focus(this.handle)
@@ -2155,7 +2154,7 @@ export default class SessionCommands extends View {
             .w_full()
             .overflow_hidden()
             .border_b(1)
-            .border_color(t.border)
+            .border_color(strokeColor(t))
             .when(Boolean(this.cmdEditor), (e) => e.child(Editor.new(this.cmdEditor).size_full()))
             .when(!this.cmdEditor, (e) =>
               e.px(14).py(8).font_family(settings().font_family ?? "JetBrains Mono").text_size(12).child(cur.command ?? ""),
@@ -2167,7 +2166,7 @@ export default class SessionCommands extends View {
               .id("cmd-explanation")
               .flex_none()
               .border_b(1)
-              .border_color(t.border)
+              .border_color(strokeColor(t))
               .child(
                 sectionHeader(t, "cmd-sec-explanation", "EXPLANATION", {
                   subtitle: explanation.state === "ready" ? "Haiku · archived" : null,
@@ -2226,7 +2225,7 @@ export default class SessionCommands extends View {
               .px(14)
               .py(6)
               .border_b(1)
-              .border_color(t.border)
+              .border_color(strokeColor(t))
               .bg(`${t.ansi1}18`)
               .font_family(settings().font_family ?? "JetBrains Mono")
               .text_size(12)
@@ -2267,7 +2266,7 @@ export default class SessionCommands extends View {
       .min_h(0)
       .bg(t.background)
       .when(this.mode === "layout-detail", (el) =>
-        el.rounded(10).overflow_hidden().border_1().border_color(t.border),
+        stroke(el.rounded(RADIUS.md).overflow_hidden(), t),
       )
       .text_color(t.foreground)
       .text_size(13)

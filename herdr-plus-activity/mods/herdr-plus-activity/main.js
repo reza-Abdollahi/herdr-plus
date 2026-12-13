@@ -1,5 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 import {
   appHome, checking, closeOverlay, exec, focused, layout, openOverlay, panes, props,
   readTextFile, run, setShared, settings, shared, spaces, terminals, theme, window,
@@ -69,8 +70,7 @@ async function extract({ candidates, preferredTerminal, machine, groupBy }) {
 }
 
 function button(id, title, action, t, active = false) {
-  return div().id(id).px(7).py(4).rounded(5).bg(active ? t.selected : t.raised).text_color(t.foreground)
-    .border(1).border_color(active ? t.accent : t.border)
+  return stroke(div().id(id).px(7).py(4).rounded(RADIUS.sm).bg(active ? t.selected : t.raised).text_color(t.foreground), t, active)
     .hover((el) => el.bg(t.hover)).cursor_pointer().on_click(action).child(title);
 }
 
@@ -349,7 +349,7 @@ export default class SessionFileActivity extends View {
       stopDrag(cx);
       change(zoomChart(currentView(), factor, size, anchor, minZoom), cx);
     };
-    const viewport = div().id("treemap-viewport").relative().w_full().overflow_hidden().rounded(6).bg(t.raised)
+    const viewport = div().id("treemap-viewport").relative().w_full().overflow_hidden().rounded(RADIUS.md).bg(t.raised)
       .when(!this.diagramOnly, (el) => el.h(height).flex_shrink_0())
       .when(this.diagramOnly, (el) => el.flex_1().min_h(0).on_size_change((size, cx) => this.measureViewport(size, cx)))
       .when(canPan && !this.drag, (el) => el.cursor_grab())
@@ -394,7 +394,7 @@ export default class SessionFileActivity extends View {
     // so there's no image to stretch or to flash during a zoom/reload.
     for (const tile of visibleTiles(this.chart.regions ?? [], { scale, x, y }, size)) {
       const node = div().id(`treemap-tile-${tile.id}`).absolute().left(tile.x).top(tile.y).w(tile.w).h(tile.h)
-        .bg(tile.fill).border(1).border_color(tile.stroke).overflow_hidden();
+        .bg(tile.fill).border(1).border_color(tile.stroke).overflow_hidden(); // design-ok: treemap tile outlines are chart artwork
       if (tile.label) {
         node.tooltip(tile.label);
         // Keep the label visible even if part of its tile has been panned offscreen.
@@ -444,7 +444,7 @@ export default class SessionFileActivity extends View {
 
   renderDiagram(t) {
     return v_flex().id("activity-diagram").size_full().min_w(0).bg(t.surface).text_color(t.foreground).text_size(12)
-      .child(h_flex().p(10).gap(4).border_b(1).border_color(t.border).items_center().flex_shrink_0()
+      .child(h_flex().p(10).gap(4).border_b(1).border_color(strokeColor(t)).items_center().flex_shrink_0()
         .child(div().min_w(0).flex_1().truncate().font_semibold().child("File Activity Treemap"))
         .child(button("close", "Close", () => closeOverlay(this.overlay), t)))
       .child(v_flex().p(10).flex_1().min_h(0).child(this.chart ? this.renderChart(t)
@@ -474,7 +474,7 @@ export default class SessionFileActivity extends View {
         this.openFullSize();
       }, t).tooltip("Open full size"));
     }
-    root.child(h_flex().p(10).gap(4).border_b(1).border_color(t.border).justify_between().items_center()
+    root.child(h_flex().p(10).gap(4).border_b(1).border_color(strokeColor(t)).justify_between().items_center()
       .child(div().min_w(0).truncate().font_semibold().child("File Activity")).child(actions));
 
     const body = v_flex().id("activity-body").flex_1().min_h(0).overflow_y_scrollbar().p(10).gap(9);
@@ -507,7 +507,7 @@ export default class SessionFileActivity extends View {
         if (measured > 0 && measured !== this.innerWidth) { this.resizeChart(measured); cx.notify(); }
       });
     canvas.child(v_flex().gap(3).children(GROUPS.map(({ id, label, fill }) => h_flex().gap(6).items_center()
-      .child(div().size(8).rounded(2).bg(fill)).child(`${label} · ${this.counts[id]}`))));
+      .child(div().size(8).rounded(RADIUS.sm).bg(fill)).child(`${label} · ${this.counts[id]}`))));
     if (grouped === "projects" && !this.projectChart) canvas.child(message("No project metadata matches these tiles. Showing folders."));
     canvas.child(message(`Tile size = recorded reads + edits${this.files.length > MAP_LIMIT ? ` · top ${MAP_LIMIT} files` : ""}`));
     if (this.chart) canvas.child(this.renderChart(t));
@@ -522,9 +522,9 @@ export default class SessionFileActivity extends View {
       const { category, label, reads, edits } = file;
       const { fill, label: status } = groups[category];
       body.child(h_flex().id(`activity-file-${i}`).gap(6).items_center().min_w(0).tooltip(file.path)
-        .cursor_pointer().rounded(4).hover((el) => el.bg(t.hover))
+        .cursor_pointer().rounded(RADIUS.sm).hover((el) => el.bg(t.hover))
         .on_click(() => this.openFile(file))
-        .child(div().size(7).rounded(2).bg(fill).flex_shrink_0())
+        .child(div().size(7).rounded(RADIUS.sm).bg(fill).flex_shrink_0())
         .child(div().min_w(0).flex_1().truncate().child(label))
         .child(div().flex_shrink_0().text_color(t.muted).child(`${category === "deleted" ? `${status} · ` : ""}${reads}R · ${edits}E`)));
     }

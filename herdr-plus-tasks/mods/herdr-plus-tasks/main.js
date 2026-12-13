@@ -1,6 +1,7 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, appHome, checking, exec, focused, hc, layout, props, readTextFile, spaces, terminals, theme, window } from "herdr";
+import { RADIUS, strokeColor } from "./_kit/ui-tokens.js";
 
 const MOD = "herdr-plus-tasks";
 const REFRESH_MS = 3000;
@@ -340,7 +341,7 @@ export default class AgentTasks extends View {
       .min_h(0)
       .bg(t.chrome)
       .border_t(1)
-      .border_color(t.border)
+      .border_color(strokeColor(t))
       .text_size(12)
       .child(
         h_flex().id("at-header").h(32).flex_none().px(12).gap(8).items_center()
@@ -364,8 +365,8 @@ export default class AgentTasks extends View {
             )
             .when(summary.total > 0, (wrap) =>
               wrap.child(
-                div().id("at-progress-track").w_full().h(6).rounded(3).bg(t.raised).overflow_hidden()
-                  .child(div().id("at-progress-fill").h_full().w(`${summary.percent}%`).rounded(3).bg(summary.total > 0 && summary.remaining === 0 ? t.done : t.accent)),
+                div().id("at-progress-track").w_full().h(6).rounded(RADIUS.xs).bg(t.raised).overflow_hidden()
+                  .child(div().id("at-progress-fill").h_full().w(`${summary.percent}%`).rounded(RADIUS.xs).bg(summary.total > 0 && summary.remaining === 0 ? t.done : t.accent)),
               ),
             ),
         ),
@@ -384,7 +385,7 @@ export default class AgentTasks extends View {
                 .px(8)
                 .py(5)
                 .gap(7)
-                .rounded(6)
+                .rounded(RADIUS.sm)
                 .flex_none()
                 .items_start()
                 .bg(t.surface)

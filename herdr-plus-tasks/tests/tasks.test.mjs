@@ -124,6 +124,7 @@ async function loadTasksHarness(options = {}) {
 
   const mod = new SourceTextModule(source);
   await mod.link((specifier) => {
+    if (specifier === "./_kit/ui-tokens.js") return new SourceTextModule(readFileSync(new URL("../mods/herdr-plus-tasks/_kit/ui-tokens.js", import.meta.url), "utf8"));
     if (specifier === "gpui-kit") return gpuiKit;
     if (specifier === "gpui-base") return gpuiBase;
     if (specifier === "herdr") return herdrMod;

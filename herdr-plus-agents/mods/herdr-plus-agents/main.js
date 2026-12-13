@@ -4,6 +4,7 @@
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { agents, terminals, panes, focused, spaces, run, theme, shared, setAgentOrder, openOverlay, closeOverlay, props, window, layout, layoutOptions, nextCommand, checking, hc, notify } from "herdr";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -272,7 +273,7 @@ export default class Agents extends View {
         .h(31)
         .px(8)
         .gap(9)
-        .rounded(7)
+        .rounded(RADIUS.sm)
         .items_center()
         .text_color(t.foreground)
         .hover((el) => el.bg(t.hover))
@@ -357,7 +358,7 @@ export default class Agents extends View {
       .id(`sub-${k.address}`)
       .pl(indent)
       .pr(8)
-      .rounded(8)
+      .rounded(RADIUS.sm)
       .h(26)
       .flex_none()
       .gap(0)
@@ -367,8 +368,8 @@ export default class Agents extends View {
       .hover((s) => s.bg(t.hover))
       .on_click(() => (this.listed.has(k.address) ? run("pane.focus", { terminal: k.address }) : this.peek(k.address)))
       .children(s.lines.map(l => div().self_start().mt(-4).w(9).h(17).mr(4).flex_none()
-        .when(Boolean(l), el => el.border_l(1.5).border_color(t.input))
-        .when(l === "└" || l === "├", el => el.border_b(1.5).rounded_bl(6))))
+        .when(Boolean(l), el => el.border_l(1).border_color(strokeColor(t, "field")))
+        .when(l === "└" || l === "├", el => el.border_b(1).rounded_bl(RADIUS.md))))
       .when(Boolean(pic), el => el.child(div().mr(8).child(pic)))
       .child(div().flex_1().truncate().tooltip(nm).text_color(on ? t.foreground : t.muted).child(nm))
       .child(this.status(t, { status: st }, compact, k.address));
@@ -381,19 +382,19 @@ export default class Agents extends View {
     if (a.status === "working") {
       indicator = svg("mods/herdr-plus-agents/icons/spinner.svg").size(12).mx(1).flex_none().text_color(t.working).spin(900);
     } else if (a.status === "blocked" && compact) {
-      indicator = div().size(14).flex_none().rounded(4).bg(t.blocked + "26").text_size(10.5).font_bold().text_color(t.blocked).flex().items_center().justify_center().child("!");
+      indicator = div().size(14).flex_none().rounded(RADIUS.sm).bg(t.blocked + "26").text_size(10.5).font_bold().text_color(t.blocked).flex().items_center().justify_center().child("!");
     } else if (a.status === "blocked") {
-      indicator = div().flex_none().px(6).h(18).rounded(5).bg(t.blocked + "26").text_size(10.5).font_semibold().text_color(t.blocked).flex().items_center().child("Needs you");
+      indicator = div().flex_none().px(6).h(18).rounded(RADIUS.sm).bg(t.blocked + "26").text_size(10.5).font_semibold().text_color(t.blocked).flex().items_center().child("Needs you");
     } else if (a.status === "idle") {
-      indicator = div().size(7).mx(3).flex_none().rounded(4).border(1.5).border_color(t.idle ?? t.dim);
+      indicator = stroke(div().size(7).mx(3).flex_none().rounded(RADIUS.sm), t, "muted");
     } else {
-      indicator = div().size(7).mx(3).flex_none().rounded(4).bg(a.status === "done" ? color : t.dim + "00");
+      indicator = div().size(7).mx(3).flex_none().rounded(RADIUS.sm).bg(a.status === "done" ? color : t.dim + "00");
     }
     if (address == null) return indicator;
     return div()
       .id(`status-${address}`)
       .flex_none()
-      .rounded(5)
+      .rounded(RADIUS.sm)
       .cursor_pointer()
       .hover((el) => el.bg(t.hover))
       .tooltip("Mark unread")
@@ -571,12 +572,12 @@ export default class Agents extends View {
               div()
                 .flex_1()
                 .w_full()
-                .border_l(1.5)
-                .border_t(1.5)
-                .border_b(1.5)
-                .rounded_tl(6)
-                .rounded_bl(6)
-                .border_color(t.input),
+                .border_l(1)
+                .border_t(1)
+                .border_b(1)
+                .rounded_tl(RADIUS.md)
+                .rounded_bl(RADIUS.md)
+                .border_color(strokeColor(t, "field")),
             ),
         )
         .child(v_flex().flex_1().min_w(0).children(body));
@@ -596,7 +597,7 @@ export default class Agents extends View {
         .gap(3)
         .flex()
         .items_center()
-        .rounded(4)
+        .rounded(RADIUS.sm)
         .text_size(11)
         .text_color(open ? t.dim : (t[top] ?? t.dim))
         .when(!forced, (el) => el
@@ -643,7 +644,7 @@ export default class Agents extends View {
           .h(26)
           .mx(6)
           .px(2)
-          .rounded(6)
+          .rounded(RADIUS.sm)
           .flex_none()
           .items_center()
           .gap(4)
@@ -661,7 +662,7 @@ export default class Agents extends View {
         .id(`pin-${a.address}`)
         .flex_none()
         .p(2)
-        .rounded(4)
+        .rounded(RADIUS.sm)
         .text_color(t.dim)
         .cursor_pointer()
         .hover((s) => s.bg(t.hover).text_color(t.foreground))
@@ -684,7 +685,7 @@ export default class Agents extends View {
         .pr(8)
         .h(30)
         .flex_none()
-        .rounded(8)
+        .rounded(RADIUS.sm)
         .items_center()
         .gap(9)
         .when(a.focused, (el) => el.bg(t.selected))
@@ -753,7 +754,7 @@ export default class Agents extends View {
       .min_h(0)
       .bg(t.chrome)
       .border_t(1)
-      .border_color(t.border)
+      .border_color(strokeColor(t))
       .text_size(13)
       .when(!collapsed, (el) =>
         el.child(

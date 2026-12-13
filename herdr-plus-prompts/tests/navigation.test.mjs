@@ -43,6 +43,7 @@ async function viewHarness({ fakeHc, execCalls = [], live = false } = {}) {
     },
   });
   await module.link((name) => {
+    if (name === "./_kit/ui-tokens.js") return new SourceTextModule(readFileSync(new URL("../mods/herdr-plus-prompts/_kit/ui-tokens.js", import.meta.url), "utf8"));
     const values = mocks[name];
     return new SyntheticModule(Object.keys(values), function () {
       for (const [key, value] of Object.entries(values)) this.setExport(key, value);

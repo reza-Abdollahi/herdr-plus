@@ -6,6 +6,7 @@ import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex, Popover, Textarea, TextView } from "gpui-base";
 import { theme, settings } from "herdr";
 import { fileIcon, isLight } from "../files/file-icons.js";
+import { RADIUS, stroke, strokeColor } from "../_kit/ui-tokens.js";
 
 // Plain px: Herdr scales a mod's sizes by zoom itself.
 export const TEXT = { badge: 10, caption: 11, small: 12, tab: 12.8, body: 13 };
@@ -29,7 +30,7 @@ export function FileIcon({ icons, path, dir = false, open = false, color, t, siz
 // A sidebar panel's frame.
 export function Panel({ id }) {
   const t = theme();
-  return v_flex()
+  return stroke(v_flex()
     .id(id)
     .size_full()
     .min_w(0)
@@ -38,25 +39,21 @@ export function Panel({ id }) {
     .bg(t.background)
     .text_color(t.foreground)
     .text_size(TEXT.body)
-    .rounded(10)
-    .border_1()
-    .border_color(t.border);
+    .rounded(RADIUS.md), t);
 }
 
 export function PanelHeader() {
   const t = theme();
-  return h_flex().h(42).flex_none().px(14).gap(8).items_center().border_b(1).border_color(t.border);
+  return h_flex().h(42).flex_none().px(14).gap(8).items_center().border_b(1).border_color(strokeColor(t));
 }
 
 export function Badge(text) {
   const t = theme();
-  return div()
+  return stroke(div()
     .flex_none()
     .px(5)
     .py(1)
-    .rounded(4)
-    .border_1()
-    .border_color(t.border)
+    .rounded(RADIUS.sm), t)
     .text_size(TEXT.badge)
     .text_color(t.muted)
     .child(String(text));
@@ -79,7 +76,7 @@ export function IconButton({
     .flex()
     .items_center()
     .justify_center()
-    .rounded(6)
+    .rounded(RADIUS.sm)
     .text_color(t.dim)
     .accessibility_label(label)
     .tooltip(label)
@@ -106,7 +103,7 @@ export function TextButton({ id, icon, label, onClick, disabled = false, active 
     .px(6)
     .gap(4)
     .items_center()
-    .rounded(4)
+    .rounded(RADIUS.sm)
     .text_size(TEXT.caption)
     .text_color(solid ? t.solid_foreground : active ? t.foreground : t.dim)
     .when(solid, (el) => el.bg(t.solid))
@@ -136,7 +133,7 @@ export function Button({ id, icon, label, onClick, primary = false, disabled = f
     .gap(7)
     .items_center()
     .justify_center()
-    .rounded(8)
+    .rounded(RADIUS.sm)
     .text_size(TEXT.small)
     .bg(solid ? t.solid : t.raised)
     .text_color(solid ? t.solid_foreground : disabled ? t.dim : t.foreground)
@@ -154,16 +151,14 @@ export function Button({ id, icon, label, onClick, primary = false, disabled = f
 // The same, as the trigger of a menu.
 export function MenuButton({ id, label }) {
   const t = theme();
-  return h_flex()
+  return stroke(h_flex()
     .id(id)
     .h(26)
     .flex_none()
     .px(8)
     .gap(5)
     .items_center()
-    .rounded(6)
-    .border_1()
-    .border_color(t.border)
+    .rounded(RADIUS.sm), t)
     .text_size(TEXT.small)
     .cursor_pointer()
     .accessibility_label(label)
@@ -201,15 +196,13 @@ export const Markdown = (id, text) =>
 
 export function TextBox({ id, state, label, height = 96 }) {
   const t = theme();
-  return Textarea.new(state)
+  return stroke(Textarea.new(state)
     .id(id)
     .w_full()
     .h(height)
     .px(10)
     .py(7)
-    .rounded(8)
-    .border_1()
-    .border_color(t.border)
+    .rounded(RADIUS.md), t)
     .bg(t.input)
     .text_size(TEXT.small)
     .text_color(t.foreground)
@@ -218,16 +211,14 @@ export function TextBox({ id, state, label, height = 96 }) {
 
 function MenuBody({ id, width, focus, children, onKey }) {
   const t = theme();
-  return v_flex()
+  return stroke(v_flex()
     .id(`${id}-menu`)
     .w(width)
     .max_h(300)
     .overflow_y_scrollbar()
     .p(5)
     .gap(1)
-    .rounded(7)
-    .border_1()
-    .border_color(t.border)
+    .rounded(RADIUS.md), t)
     .bg(t.popover)
     .text_color(t.foreground)
     .track_focus(focus)
@@ -260,16 +251,14 @@ export function Select({
   const enabled = choices.filter((c) => !c.disabled);
   const button =
     trigger ??
-    h_flex()
+    stroke(h_flex()
       .id(`${id}-trigger`)
       .h(small ? 26 : 32)
       .flex_none()
       .px(small ? 8 : 10)
       .gap(6)
       .items_center()
-      .rounded(small ? 6 : 8)
-      .border_1()
-      .border_color(t.border)
+      .rounded(RADIUS.sm), t)
       .text_size(TEXT.small)
       .cursor_pointer()
       .hover((s) => s.bg(t.hover))
@@ -306,7 +295,7 @@ export function Select({
       .py(5)
       .gap(1)
       .justify_center()
-      .rounded(7)
+      .rounded(RADIUS.sm)
       .text_size(TEXT.tab)
       .text_color(choice.disabled ? t.dim : t.foreground)
       .role("list_box_option")

@@ -5,6 +5,7 @@
   "palette": [{ "title": "Prompts", "command": "mod.open", "args": { "name": "herdr-plus-prompts" }, "words": "agent session prompts history messages" }],
   "version": "0.1.0",
   "plus": {
+    "kit": ["ui-tokens.js"],
     "role": "panel",
     "toolbar": {
       "id": "agent-prompts",

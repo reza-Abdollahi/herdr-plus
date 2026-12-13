@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { RADIUS, stroke, strokeColor } from "../mods/herdr-plus-quick-open/_kit/ui-tokens.js";
 
 test("Tab and Enter navigate folders; Enter on a file opens the viewer", async () => {
   let handler;
@@ -28,11 +29,11 @@ test("Tab and Enter navigate folders; Enter on a file opens the viewer", async (
     checking: () => isChecking, closeOverlay: (id) => calls.push(id), exec: async () => {},
     props: () => ({ overlay: "overlay" }), run: (...args) => commands.push(args),
     spaces: () => [{ id: spaceId, machine: null, folder: "/workspace", active: true }],
-    theme: () => new Proxy({}, { get: () => "color" }), SEARCH: "",
+    theme: () => new Proxy({}, { get: () => "color" }), SEARCH: "", RADIUS, stroke, strokeColor,
   };
   const source = readFileSync(new URL("../mods/herdr-plus-quick-open/main.js", import.meta.url), "utf8")
     .replace(/^import .*;\n/gm, "")
-    .replace('const basename', 'const { View, div, svg, v_flex, h_flex, InputState, Input, ScrollHandle, checking, closeOverlay, exec, props, run, spaces, theme, SEARCH } = globalThis.quickOpenTest;\nconst basename');
+    .replace('const basename', 'const { View, div, svg, v_flex, h_flex, InputState, Input, ScrollHandle, checking, closeOverlay, exec, props, run, spaces, theme, SEARCH, RADIUS, stroke, strokeColor } = globalThis.quickOpenTest;\nconst basename');
   const { default: QuickOpen, filenameParts, QueryMemory } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
   assert.deepEqual(filenameParts("support.agent.md", [[0, 7], [13, 16]]), [
     { text: "support", matched: true }, { text: ".agent", matched: false }, { text: ".md", matched: true },

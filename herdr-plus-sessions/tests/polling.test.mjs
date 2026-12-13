@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import { RADIUS, stroke, strokeColor } from "../mods/herdr-plus-sessions/_kit/ui-tokens.js";
 
 function fixture() {
   const state = { checking: false, window: { visible: true, active: true }, space: "space-a", layout: { content: { mod: "herdr-plus-sessions" } } };
@@ -27,6 +28,7 @@ function fixture() {
     .replace("export default class Sessions", "globalThis.Sessions = class Sessions");
   const context = vm.createContext({
     View: class {},
+    RADIUS, stroke, strokeColor,
     checking: () => state.checking,
     window: () => state.window,
     layout: () => state.layout,

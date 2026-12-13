@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import * as model from "../mods/herdr-plus-files/files/model.js";
+import { RADIUS, stroke, strokeColor } from "../mods/herdr-plus-files/_kit/ui-tokens.js";
 
 // Exercise the real viewer methods with the native UI/scroll handles replaced by fakes.
 const source = readFileSync(new URL("../mods/herdr-plus-files/views/viewer.js", import.meta.url), "utf8")
   .replace(/import\s+[\s\S]*?\s+from\s+["'][^"']+["'];\s*/g, "")
   .replace("export const viewerMethods =", "globalThis.viewerMethods =");
-const context = { ...model };
+const context = { ...model, RADIUS, stroke, strokeColor };
 vm.runInNewContext(source, context);
 const methods = context.viewerMethods;
 assert.equal(model.relativeToRoot("/repo/src/a file.md", "/repo"), "src/a file.md");

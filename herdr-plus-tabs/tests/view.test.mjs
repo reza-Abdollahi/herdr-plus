@@ -9,6 +9,7 @@ import {
 } from "../mods/herdr-plus-tabs/button-settings.js";
 import { realRegistry, realSignature, findNode, realLayout } from "./_registry.mjs";
 import { collectBlocks, registrySignature } from "../mods/herdr-plus-tabs/registry.js";
+import { RADIUS } from "../mods/herdr-plus-tabs/_kit/ui-tokens.js";
 
 const registryButtons = realRegistry().buttons;
 const agent = registryButtons.find((btn) => btn.id === "group-agent");
@@ -356,6 +357,7 @@ async function loadHerdrTabs(options = {}) {
   const mainSource = readFileSync(new URL("../mods/herdr-plus-tabs/main.js", import.meta.url), "utf8");
   const mainMod = new SourceTextModule(mainSource);
   await mainMod.link((specifier) => {
+    if (specifier === "./_kit/ui-tokens.js") return new SourceTextModule(readFileSync(new URL("../mods/herdr-plus-tabs/_kit/ui-tokens.js", import.meta.url), "utf8"));
     if (specifier === "gpui-kit") return gpuiKit;
     if (specifier === "gpui-base") return gpuiBase;
     if (specifier === "herdr") return herdrMod;
@@ -1061,7 +1063,7 @@ test("joined_panes active tab adopts program_background contrast, falls back cle
   assert.equal("items_center" in findById(tree, "tab-scroll").props, false);
   assert.equal("overflow_x_scroll" in findById(tree, "tab-scroll").props, true);
   assert.equal("overflow_x_scrollbar" in findById(tree, "tab-scroll").props, false);
-  assert.equal(tab.props.rounded_t, 9);
+  assert.equal(tab.props.rounded_t, RADIUS.md);
   assert.equal(tab.props.rounded, undefined);
   assert.equal(tab.props.border, undefined);
   assert.equal(tab.props.bg, "#101820");
@@ -1084,7 +1086,7 @@ test("joined_panes active tab adopts program_background contrast, falls back cle
   assert.equal(tab.props.bg, "#1b1d24");
   assert.equal(tab.props.text_color, "#f0f2f5");
 
-  // Return to custom appearance -> bottom border on bar, centered rounded-7 bordered raised tab
+  // Return to custom appearance -> bottom border on bar, centered bordered raised tab
   joined = false;
   paneBg = "#101820";
   tree = bar.render(cx);
@@ -1094,7 +1096,7 @@ test("joined_panes active tab adopts program_background contrast, falls back cle
   assert.equal("items_end" in findById(tree, "tab-scroll").props, false);
   assert.equal("overflow_x_scroll" in findById(tree, "tab-scroll").props, true);
   assert.equal("overflow_x_scrollbar" in findById(tree, "tab-scroll").props, false);
-  assert.equal(tab.props.rounded, 7);
+  assert.equal(tab.props.rounded, RADIUS.sm);
   assert.equal(tab.props.rounded_t, undefined);
   assert.equal(tab.props.border, 1);
   assert.equal(tab.props.bg, "#333742");

@@ -3,6 +3,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { h_flex, v_flex, Popover } from "gpui-base";
 import { spaces, agents, theme, run, window, keys, exec, appHome, settings, shared, setShared } from "herdr";
 import * as fs from "fs/promises";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 
 // Claude moves fastest (5-hour window), Copilot changes per request, and
 // OpenCode Go is a monthly allowance. Poll each at its own pace.
@@ -221,7 +222,7 @@ export default class UsageStatus extends View {
     const key = this.keyLabel("mod.open:mod-manager");
     const n = this.modUpdates ?? 0;
     const label = n ? `Mods · ${n} update${n === 1 ? "" : "s"}` : "Mods";
-    return h_flex().id("mods-button").px(2).py(2).gap(3).rounded(4).items_center().cursor_pointer().hover((el) => el.bg(t.hover))
+    return h_flex().id("mods-button").px(2).py(2).gap(3).rounded(RADIUS.sm).items_center().cursor_pointer().hover((el) => el.bg(t.hover))
       .tooltip(key ? `${label}  ${key}` : label)
       .on_click(() => run("mod.open", { name: "mod-manager" }))
       .child(svg("mods/herdr-plus-usage/puzzle.svg").size(13).flex_none().text_color(n ? t.accent : t.muted))
@@ -384,7 +385,7 @@ export default class UsageStatus extends View {
     const tooltip = peak === null
       ? loading ? "Loading usage limits" : "No usage data yet"
       : this.usageSummary();
-    return h_flex().id("usage-meter").px(2).py(2).rounded(4).items_center().cursor_pointer().hover((el) => el.bg(t.hover))
+    return h_flex().id("usage-meter").px(2).py(2).rounded(RADIUS.sm).items_center().cursor_pointer().hover((el) => el.bg(t.hover))
       .tooltip(tooltip)
       .child(svg("mods/herdr-plus-usage/gauge.svg").size(14).flex_none().text_color(color));
   }
@@ -392,7 +393,7 @@ export default class UsageStatus extends View {
   /** Panel-header control that re-runs every provider and spins until the fetches settle. */
   refreshButton(t) {
     const loading = this.isLoading();
-    return h_flex().id("usage-refresh").p(3).rounded(4).items_center().cursor_pointer().hover((el) => el.bg(t.hover))
+    return h_flex().id("usage-refresh").p(3).rounded(RADIUS.sm).items_center().cursor_pointer().hover((el) => el.bg(t.hover))
       .tooltip(loading ? "Refreshing usage…" : "Refresh usage")
       .accessibility_label(loading ? "Refreshing usage limits" : "Refresh usage limits")
       .role("button")
@@ -406,7 +407,7 @@ export default class UsageStatus extends View {
     const percent = Math.round(clamp(percentValue ?? 0, 0, 100));
     return h_flex().gap(8).items_center()
       .child(div().w(58).text_color(t.muted).child(label))
-      .child(h_flex().w(62).h(4).rounded(2).bg(t.border).overflow_hidden().flex_none()
+      .child(h_flex().w(62).h(4).rounded(RADIUS.xs).bg(t.border).overflow_hidden().flex_none()
         .child(div().h_full().w(`${percent}%`).bg(usageColor(t, percent))))
       .child(div().w(34).text_color(usageTextColor(t, percent)).child(`${percent}%`))
       .when(Boolean(note), el => el.child(div().flex_1().truncate().text_size(10.5).text_color(t.dim).child(note)));
@@ -569,8 +570,8 @@ export default class UsageStatus extends View {
       this.openrouterDetails(t),
       this.opencodeDetails(t),
     ].filter(Boolean);
-    return v_flex().w(360).max_h(600).overflow_y_scrollbar().p(12).gap(9)
-      .bg(t.popover).border_1().border_color(t.border).rounded(9).shadow_lg()
+    return stroke(v_flex().w(360).max_h(600).overflow_y_scrollbar().p(12).gap(9)
+      .bg(t.popover), t).rounded(RADIUS.md).shadow_lg()
       .text_size(11.5).text_color(t.muted)
       .child(h_flex().gap(8).items_center()
         .child(div().flex_1().text_size(12).text_color(t.foreground).child("Usage limits"))
@@ -600,10 +601,10 @@ export default class UsageStatus extends View {
       .anchor("bottom_left")
       .trigger(button)
       .content(this.detailsPanel(t));
-    return h_flex().size_full().px(14).gap(16).items_center().bg(t.chrome).border_t(1).border_color(t.border).text_size(11.8).text_color(t.muted)
+    return h_flex().size_full().px(14).gap(16).items_center().bg(t.chrome).border_t(1).border_color(strokeColor(t)).text_size(11.8).text_color(t.muted)
       .child(label(space?.machine ? "server" : "monitor", space?.machine ?? "This computer"))
       .when(Boolean(space?.branch), el => el.child(label("branch", space.branch)))
-      .child(h_flex().gap(6).items_center().child(div().size(6).rounded(3).bg(t.dim)).child(`${list.length} agents`)
+      .child(h_flex().gap(6).items_center().child(div().size(6).rounded(RADIUS.xs).bg(t.dim)).child(`${list.length} agents`)
         .when(needs > 0, el => el.child(div().text_color(t.blocked).child(`· ${needs} needs you`))))
       .when(Boolean(this.modsButton(t)), el => el.child(this.modsButton(t)))
       .when(Boolean(usage), el => el.child(usage))

@@ -5,6 +5,7 @@
   "palette": [{ "title": "Diagrams", "command": "mod.open", "args": { "name": "herdr-plus-diagrams" }, "words": "agent session diagrams mermaid architecture" }],
   "version": "0.1.0",
   "plus": {
+    "kit": ["ui-tokens.js"],
     "role": "panel",
     "toolbar": {
       "id": "diagrams",

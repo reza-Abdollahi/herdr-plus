@@ -10,6 +10,7 @@
   "version": "0.1.0",
   "palette": [{ "title": "Kanban", "command": "mod.open", "args": { "name": "herdr-plus-kanban" }, "words": "agent board kanban tasks cards" }],
   "plus": {
+    "kit": ["ui-tokens.js"],
     "role": "panel",
     "toolbar": {
       "id": "kanban",

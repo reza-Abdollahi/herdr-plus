@@ -27,6 +27,7 @@ import { viewerEntries } from "../actions/open.js";
 import { foundEditors } from "../actions/outside.js";
 import { fileIcon, isLight } from "../files/file-icons.js";
 import { TEXT, FileIcon, Markdown, Message, MenuButton, TextButton, codeFont, codeSize } from "./ui.js";
+import { RADIUS, stroke, strokeColor } from "../_kit/ui-tokens.js";
 
 const CHAR_WIDTH = 0.62; // Of the code font's size, to size the sideways scroll.
 const LINE_COLUMNS = 6; // The number column and a margin, in the same units.
@@ -755,8 +756,8 @@ export const viewerMethods = {
           this.closeFileSearch(cx);
         }
       })
-      .child(Input.new(this.searchInput).id("viewer-find-input").w(145).h(22).px(6).rounded(4)
-        .border_1().border_color(t.border).bg(t.input).text_size(TEXT.caption).text_color(t.foreground)
+      .child(stroke(Input.new(this.searchInput).id("viewer-find-input").w(145).h(22).px(6).rounded(RADIUS.sm), t)
+        .bg(t.input).text_size(TEXT.caption).text_color(t.foreground)
         .accessibility_label("Find in file"))
       .child(div().text_size(TEXT.caption).text_color(t.dim).child(status))
       .child(TextButton({ id: "viewer-find-prev", label: "↑", disabled: !count, onClick: (cx) => this.stepFileSearch(-1, cx) }))
@@ -923,7 +924,7 @@ export const viewerMethods = {
       .px(10)
       .py(3)
       .border_b(1)
-      .border_color(t.border)
+      .border_color(strokeColor(t))
       .text_size(TEXT.caption)
       .child(row("viewer-absolute-path", "Absolute path", this.file.path, "Absolute path"))
       .child(row("viewer-relative-path", base.label, relative, `Root: ${base.root ?? "unknown"}`));
@@ -960,7 +961,7 @@ export const viewerMethods = {
           .gap(8)
           .items_center()
           .border_b(1)
-          .border_color(t.border)
+          .border_color(strokeColor(t))
           .text_size(TEXT.small)
           .child(
             FileIcon({ icons: this.fileIcons, path: this.file.path, color: t.dim, t }),
@@ -1009,7 +1010,7 @@ export const viewerMethods = {
           .top(56)
           .right(18)
           .p(3)
-          .rounded(7)
+          .rounded(RADIUS.md)
           .bg(`${t.background.slice(0, 7)}E6`)
           .child(this.viewerActions()),
       );

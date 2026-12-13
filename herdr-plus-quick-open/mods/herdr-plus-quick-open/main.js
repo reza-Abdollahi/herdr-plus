@@ -2,6 +2,7 @@ import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, ScrollHandle } from "gpui-base";
 import { checking, closeOverlay, exec, props, run, spaces, theme } from "herdr";
 import { SEARCH } from "./search.js";
+import { RADIUS, stroke } from "./_kit/ui-tokens.js";
 
 const basename = (path) => path.split("/").pop() || path;
 const parent = (path) => path.slice(0, path.lastIndexOf("/")) || "/";
@@ -157,14 +158,14 @@ export default class QuickOpen extends View {
         }
       })
       .child(h_flex().items_center().child(div().flex_1().font_semibold().text_size(15).text_color(t.foreground).child("Open file"))
-        .child(div().id("quick-open-close").px(6).py(2).rounded(5).text_color(t.dim).cursor_pointer().on_click(() => closeOverlay(props().overlay)).child("Esc")))
-      .child(h_flex().h(36).flex_none().px(10).gap(8).items_center().rounded(9).border_1().border_color(t.accent).bg(t.background)
+        .child(div().id("quick-open-close").px(6).py(2).rounded(RADIUS.sm).text_color(t.dim).cursor_pointer().on_click(() => closeOverlay(props().overlay)).child("Esc")))
+      .child(stroke(h_flex().h(36).flex_none().px(10).gap(8).items_center().rounded(RADIUS.md), t, "active").bg(t.background)
         .child(svg("mods/herdr-plus-quick-open/icons/search.svg").size(15).text_color(t.dim))
         .child(Input.new(this.input).flex_1().h_full().text_size(13).text_color(t.foreground)))
       .child(div().text_size(11).text_color(t.dim).truncate().child(`Space folder: ${this.folder || "~"}${this.machine ? ` · ${this.machine}` : ""}`))
       .when(Boolean(message), (el) => el.child(div().py(10).text_color(t.muted).child(message)))
       .when(this.items.length > 0, (el) => el.child(v_flex().id("quick-open-results").h(Math.min(360, this.items.length * 38)).overflow_y_scrollbar().track_scroll(this.scroll)
-        .children(this.items.map((item, i) => h_flex().id(`quick-open-${i}`).h(38).flex_none().px(10).gap(10).items_center().rounded(6).cursor_pointer()
+        .children(this.items.map((item, i) => h_flex().id(`quick-open-${i}`).h(38).flex_none().px(10).gap(10).items_center().rounded(RADIUS.sm).cursor_pointer()
           .when(i === this.index, (row) => row.bg(t.hover)).hover((row) => row.bg(t.hover))
           .on_click((_e, cx) => this.activate(item, cx))
           .child(svg(item.folder ? "mods/herdr-plus-quick-open/icons/folder.svg" : "mods/herdr-plus-quick-open/icons/file.svg").size(14).flex_none().text_color(item.folder ? t.accent : t.dim))

@@ -8,6 +8,7 @@ import { viewerEntries } from "../actions/open.js";
 import { foundEditors } from "../actions/outside.js";
 import { agentName } from "../actions/agents.js";
 import { TEXT, Badge, Button, Chevron, FileIcon, Icon, markColor, IconButton, Message, Panel, PanelHeader, StatusLetter, TextBox } from "./ui.js";
+import { RADIUS, strokeColor } from "../_kit/ui-tokens.js";
 
 const INDENT = 14;
 const FOLDER_LABEL = 28;
@@ -72,7 +73,7 @@ export const treeMethods = {
       .gap(6)
       .min_w(0)
       .items_center()
-      .rounded(7)
+      .rounded(RADIUS.sm)
       .text_size(TEXT.small)
       .cursor_pointer()
       .tooltip(name)
@@ -98,7 +99,7 @@ export const treeMethods = {
       )
       .when(Boolean(change), (el) => el.child(StatusLetter(change.mark)))
       .when(dir && holdsChange(this.marks, path), (el) =>
-        el.child(div().size(6).flex_none().rounded(3).bg(t.ansi3)),
+        el.child(div().size(6).flex_none().rounded(RADIUS.xs).bg(t.ansi3)),
       );
   },
 
@@ -126,7 +127,7 @@ export const treeMethods = {
         .flex()
         .items_center()
         .justify_center()
-        .rounded(6)
+        .rounded(RADIUS.sm)
         .text_color(t.dim)
         .cursor_pointer()
         .accessibility_label("Open this folder")
@@ -154,7 +155,7 @@ export const treeMethods = {
       .p(10)
       .gap(8)
       .border_t(1)
-      .border_color(t.border)
+      .border_color(strokeColor(t))
       .child(
         div()
           .truncate()

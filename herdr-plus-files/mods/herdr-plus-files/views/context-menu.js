@@ -6,6 +6,7 @@ import { closeOverlay, props, run, shared, spaces, theme } from "herdr";
 import { foundEditors } from "../actions/outside.js";
 import { agentName } from "../actions/agents.js";
 import { TEXT } from "./ui.js";
+import { RADIUS, stroke } from "../_kit/ui-tokens.js";
 
 export const contextMenuMethods = {
   explainWithDiagram(target, explicitSpace) {
@@ -89,15 +90,13 @@ export const contextMenuMethods = {
   menuView() {
     const t = theme();
     const target = props()?.target ?? this.menuTarget;
-    const view = v_flex()
+    const view = stroke(v_flex()
       .id("files-menu")
       .w_full()
       .max_h(520)
       .overflow_y_scrollbar()
       .p(4)
-      .rounded(7)
-      .border_1()
-      .border_color(t.border)
+      .rounded(RADIUS.md), t)
       .bg(t.popover)
       .text_color(t.foreground)
       .text_size(TEXT.tab);
@@ -112,7 +111,7 @@ export const contextMenuMethods = {
             .px(8)
             .flex()
             .items_center()
-            .rounded(5)
+            .rounded(RADIUS.sm)
             .cursor_pointer()
             .hover((s) => s.bg(t.hover))
             .on_click((_e, cx) => {

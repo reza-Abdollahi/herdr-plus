@@ -1,6 +1,7 @@
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, appHome, checking, exec, focused, hc, readTextFile, run, spaces, terminals, theme, window } from "herdr";
+import { RADIUS, strokeColor } from "./_kit/ui-tokens.js";
 
 const MOD = "herdr-plus-prompts";
 const REFRESH_MS = 3000;
@@ -256,7 +257,7 @@ export default class AgentPrompts extends View {
       .min_h(0)
       .bg(t.chrome)
       .border_t(1)
-      .border_color(t.border)
+      .border_color(strokeColor(t))
       .text_size(12)
       .child(h_flex().id("ap-header").h(32).flex_none().px(12).gap(8).items_center()
         .child(div().flex_1().font_medium().text_color(t.dim).child("Prompts"))
@@ -272,7 +273,7 @@ export default class AgentPrompts extends View {
           .px(6)
           .py(4)
           .gap(7)
-          .rounded(6)
+          .rounded(RADIUS.sm)
           .items_start()
           .cursor_pointer()
           .when(this.jumping, (el) => el.text_color(t.dim))

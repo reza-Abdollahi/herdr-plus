@@ -3,6 +3,7 @@
 
 import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex, Input } from "gpui-base";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 import {
   commandFirstLine,
   formatBytes,
@@ -41,7 +42,7 @@ export function iconButton(t, id, iconPath, tip, onPress, { size = 22, glyph = n
     .flex()
     .items_center()
     .justify_center()
-    .rounded(6)
+    .rounded(RADIUS.sm)
     .cursor_pointer()
     .when(active, (e) => e.bg(t.selected).text_color(t.foreground))
     .when(!active, (e) => e.text_color(t.muted).hover((s) => s.bg(t.raised).text_color(t.foreground)))
@@ -59,13 +60,13 @@ export function pill(t, text, { accent = false, warn = false, err = false, ok = 
     .flex_none()
     .px(6)
     .py(1)
-    .rounded(5)
+    .rounded(RADIUS.sm)
     .text_size(10.5)
     .when(accent, (e) => e.bg(t.accent).text_color(t.accent_foreground))
-    .when(!accent && err, (e) => e.border_1().border_color(t.ansi1).text_color(t.ansi1))
-    .when(!accent && !err && warn, (e) => e.border_1().border_color(t.blocked).text_color(t.blocked))
-    .when(!accent && !err && !warn && ok, (e) => e.border_1().border_color(t.ansi2).text_color(t.ansi2))
-    .when(!accent && !err && !warn && !ok, (e) => e.border_1().border_color(t.border).text_color(t.muted))
+    .when(!accent && err, (e) => stroke(e, t, "error").text_color(t.ansi1))
+    .when(!accent && !err && warn, (e) => stroke(e, t, "error").text_color(t.blocked))
+    .when(!accent && !err && !warn && ok, (e) => stroke(e, t, "active").text_color(t.ansi2))
+    .when(!accent && !err && !warn && !ok, (e) => stroke(e, t).text_color(t.muted))
     .when(Boolean(tooltip), (e) => e.tooltip(tooltip))
     .child(text);
   if (!onPress) return p;
@@ -94,7 +95,7 @@ function bar(t) {
     .gap(7)
     .items_center()
     .border_b(1)
-    .border_color(t.border);
+    .border_color(strokeColor(t));
 }
 
 export function commandsHeader(t, h) {
@@ -156,17 +157,15 @@ export function searchBar(t, { inputState, query, typing, onClear }) {
     .px(10)
     .py(7)
     .border_b(1)
-    .border_color(t.border)
+    .border_color(strokeColor(t))
     .child(
-      h_flex()
+      stroke(h_flex()
         .id("cmd-search-box")
         .h(28)
         .px(9)
         .gap(6)
         .items_center()
-        .rounded(7)
-        .border_1()
-        .border_color(typing ? t.accent : t.border)
+        .rounded(RADIUS.sm), t, typing)
         .cursor_text()
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
         .child(svg("mods/herdr-plus-commands/icons/search.svg").size(13).flex_none().text_color(t.dim))
@@ -176,7 +175,7 @@ export function searchBar(t, { inputState, query, typing, onClear }) {
             div()
               .id("cmd-search-clear")
               .px(4)
-              .rounded(4)
+              .rounded(RADIUS.sm)
               .cursor_pointer()
               .text_size(12)
               .text_color(t.dim)
@@ -219,7 +218,7 @@ export function renderCommandRow(row, ctx) {
     .py(5)
     .gap(2)
     .justify_center()
-    .rounded(7)
+    .rounded(RADIUS.sm)
     .cursor_pointer()
     .tooltip(tipParts.join("\n"))
     .when(on, (e) => e.bg(ctx.focused ? t.selected : t.hover))
@@ -268,13 +267,11 @@ export function renderCommandRow(row, ctx) {
         )
         .when(Boolean(cmd.isSubagent), (e) =>
           e.child(
-            div()
+            stroke(div()
               .flex_none()
               .px(4)
               .py(0.5)
-              .rounded(4)
-              .border_1()
-              .border_color(t.border)
+              .rounded(RADIUS.sm), t)
               .text_size(9.5)
               .text_color(t.dim)
               .child("sub"),
@@ -286,7 +283,7 @@ export function renderCommandRow(row, ctx) {
               .flex_none()
               .px(4)
               .py(0.5)
-              .rounded(4)
+              .rounded(RADIUS.sm)
               .bg(`${t.ansi1}22`)
               .text_size(10)
               .text_color(t.ansi1)
@@ -388,15 +385,13 @@ export function detailHeader(t, view, { loading, onPrev, onNext, canPrev, canNex
 }
 
 function infoItem(t, id, label, value, { tooltip = null, mono = false, onPress = null, color = null } = {}) {
-  const el = h_flex()
+  const el = stroke(h_flex()
     .flex_none()
     .px(7)
     .py(2)
     .gap(5)
     .items_center()
-    .rounded(5)
-    .border_1()
-    .border_color(t.border)
+    .rounded(RADIUS.sm), t)
     .bg(t.background)
     .text_size(11)
     .when(Boolean(tooltip), (x) => x.tooltip(tooltip))
@@ -413,7 +408,7 @@ function infoItem(t, id, label, value, { tooltip = null, mono = false, onPress =
   return el
     .id(id)
     .cursor_pointer()
-    .hover((s) => s.bg(t.hover).border_color(t.input ?? t.border))
+    .hover((s) => s.bg(t.hover).border_color(strokeColor(t, "field")))
     .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
     .on_click((_e, cx) => {
       cx.stop_propagation();
@@ -435,15 +430,13 @@ export function metadataStrip(t, view, { onCopyCwd, onCopyCallId, onOpenPath }) 
 
   const items = [];
   items.push(
-    h_flex()
+    stroke(h_flex()
       .flex_none()
       .px(7)
       .py(2)
       .gap(5)
       .items_center()
-      .rounded(5)
-      .border_1()
-      .border_color(t.border)
+      .rounded(RADIUS.sm), t)
       .bg(t.background)
       .text_size(11)
       .tooltip(`${prov?.label ?? view.provider}: ${view.sessionTitle || view.sessionId}`)
@@ -522,7 +515,7 @@ export function metadataStrip(t, view, { onCopyCwd, onCopyCallId, onOpenPath }) 
     .gap(6)
     .bg(t.surface)
     .border_b(1)
-    .border_color(t.border)
+    .border_color(strokeColor(t))
     .children(items);
 }
 
@@ -536,7 +529,7 @@ export function sectionHeader(t, id, title, { subtitle = null, warn = null, acti
     .items_center()
     .bg(t.raised)
     .border_b(1)
-    .border_color(t.border)
+    .border_color(strokeColor(t))
     .child(div().text_size(11).font_semibold().text_color(t.muted).child(title))
     .when(Boolean(subtitle), (e) => e.child(div().text_size(11).text_color(t.dim).child(subtitle)))
     .when(Boolean(warn), (e) => e.child(pill(t, warn, { warn: true })))
@@ -545,14 +538,12 @@ export function sectionHeader(t, id, title, { subtitle = null, warn = null, acti
 }
 
 export function actionPill(t, id, label, tip, onPress, { active = false } = {}) {
-  return div()
+  return stroke(div()
     .id(id)
     .flex_none()
     .px(7)
     .py(1.5)
-    .rounded(5)
-    .border_1()
-    .border_color(active ? t.accent : t.border)
+    .rounded(RADIUS.sm), t, active)
     .when(active, (e) => e.bg(t.selected).text_color(t.foreground))
     .when(!active, (e) => e.bg(t.background).text_color(t.muted).hover((s) => s.bg(t.hover).text_color(t.foreground)))
     .text_size(11)
@@ -588,7 +579,7 @@ const capText = (k) => SYMBOL[k] ?? k;
 
 export function keycap(t, k, { size = 10.5 } = {}) {
   const sym = k.length > 1 && capText(k).length === 1;
-  return div()
+  return stroke(div()
     .flex_none()
     .min_w(16)
     .h(16)
@@ -596,9 +587,7 @@ export function keycap(t, k, { size = 10.5 } = {}) {
     .flex()
     .items_center()
     .justify_center()
-    .rounded(4)
-    .border_1()
-    .border_color(t.border)
+    .rounded(RADIUS.sm), t)
     .bg(t.raised)
     .when(!sym, (e) => e.font_family(MONO))
     .text_size(sym ? size + 1 : size)
@@ -634,7 +623,7 @@ export function footer(t, { flash, chips = [], width = 0, onKeys, id = "cmd-keys
     .gap(12)
     .items_center()
     .border_t(1)
-    .border_color(t.border)
+    .border_color(strokeColor(t))
     .text_size(11)
     .child(
       flash
@@ -646,7 +635,7 @@ export function footer(t, { flash, chips = [], width = 0, onKeys, id = "cmd-keys
         .id(id)
         .flex_none()
         .cursor_pointer()
-        .rounded(4)
+        .rounded(RADIUS.sm)
         .hover((s) => s.bg(t.hover))
         .tooltip("All keys (?)")
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())

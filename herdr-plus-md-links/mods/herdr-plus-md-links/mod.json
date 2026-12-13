@@ -9,6 +9,7 @@
   ],
   "version": "0.1.0",
   "plus": {
+    "kit": ["ui-tokens.js"],
     "role": "handler",
     "requires": [
       "herdr-plus-files"

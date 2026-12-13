@@ -88,6 +88,7 @@ async function loadAgents(options = {}) {
 
   const mod = new SourceTextModule(readFileSync(new URL("../mods/herdr-plus-agents/main.js", import.meta.url), "utf8"));
   await mod.link((specifier) => {
+    if (specifier === "./_kit/ui-tokens.js") return new SourceTextModule(readFileSync(new URL("../mods/herdr-plus-agents/_kit/ui-tokens.js", import.meta.url), "utf8"));
     if (specifier === "gpui-kit") return gpuiKit;
     if (specifier === "gpui-base") return gpuiBase;
     if (specifier === "herdr") return herdrMod;

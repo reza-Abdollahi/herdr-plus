@@ -4,6 +4,7 @@
 // shows each one's history.
 
 import { View, div, svg, image } from "gpui-kit";
+import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 import { v_flex, h_flex, InputState, Input, TextareaState, Textarea } from "gpui-base";
 import { hc, run, theme, settings, checking, setShared, spaces, pickFolder, props, appHome, home, knownAgents } from "herdr";
 import { load, tick, start, state, busy, running, setPaused, check, save, remove, roundsOf, historyDays, historyDay, current, setOverride, tidy, checkoutPath, drawing, shared, terminals } from "./engine.js";
@@ -100,7 +101,7 @@ export default class Scheduler extends View {
     const runs = rows.slice(0, n).reverse();
     return h_flex().gap(2).items_end().flex_none()
       .children(Array.from({ length: n - runs.length }, () => div().w(3).h(3).rounded_full().bg(t.border)))
-      .children(runs.map((r) => div().w(3).h(10).rounded(1.5).bg(tone[state(r)] ?? t.dim)));
+      .children(runs.map((r) => div().w(3).h(10).rounded(RADIUS.xs).bg(tone[state(r)] ?? t.dim)));
   }
 
   // A run's terminal if it is still there: a background one is peeked at, a pane is gone to.
@@ -271,30 +272,30 @@ export default class Scheduler extends View {
   // folder, where it finds the mod and Herdr's own guide for writing one), copy the prompt, or read it.
   askCard(t, g, id, text, { title, note, tab, done }) {
     const mono = settings().font_family ?? "JetBrains Mono", agent = g.agents?.find((a) => a.key === g.agent);
-    const quiet = (key, label, onClick) => div().id(`${id}-${key}`).px(8).py(4).rounded(6).text_size(11.5).text_color(t.muted).cursor_pointer()
+    const quiet = (key, label, onClick) => div().id(`${id}-${key}`).px(8).py(4).rounded(RADIUS.sm).text_size(11.5).text_color(t.muted).cursor_pointer()
       .hover((st) => st.bg(t.hover).text_color(t.foreground)).on_click((_e, cx) => { onClick(cx); cx.notify(); }).child(L(label));
-    return v_flex().p(12).gap(10).rounded(10).bg(t.raised)
+    return v_flex().p(12).gap(10).rounded(RADIUS.md).bg(t.raised)
       .child(v_flex().gap(3)
         .child(div().text_size(13).font_medium().child(L(title)))
         .child(div().text_size(11.5).text_color(t.muted).child(L(note))))
       .when(Boolean(g.agents?.length), (el) => el
         .child(h_flex().flex_wrap().gap(6).children(g.agents.map((a) => {
           const on = a.key === g.agent;
-          return h_flex().id(`${id}-agent-${a.key}`).h(28).px(9).gap(6).items_center().rounded(7).text_size(12).cursor_pointer()
+          return h_flex().id(`${id}-agent-${a.key}`).h(28).px(9).gap(6).items_center().rounded(RADIUS.sm).text_size(12).cursor_pointer()
             .bg(on ? t.selected : t.background).text_color(on ? t.foreground : t.muted)
-            .border_1().border_color(on ? t.accent : t.border).hover((st) => st.bg(t.hover))
+            .when(true, (el) => stroke(el, t, on)).hover((st) => st.bg(t.hover))
             .on_click((_e, cx) => { g.agent = a.key; cx.notify(); })
             .when(Boolean(a.icon), (e) => e.child(a.tint ? svg(a.icon).size(14) : image(a.icon).w(14).h(14)))
             .child(a.name);
         })))
-        .child(h_flex().id(`${id}-send`).h(32).items_center().justify_center().rounded(8).text_size(12.5).font_medium().cursor_pointer()
+        .child(h_flex().id(`${id}-send`).h(32).items_center().justify_center().rounded(RADIUS.sm).text_size(12.5).font_medium().cursor_pointer()
           .bg(t.solid).text_color(t.solid_foreground).hover((st) => st.opacity(0.88))
           .on_click((_e, cx) => { run("tab.new", { name: tab, folder: appHome(), argv: agent.run, task: text }); done(); cx.notify(); })
           .child(L("Start in a new tab"))))
       .child(h_flex().gap(2)
         .child(quiet("copy", g.copied ? "Copied" : "Copy prompt", (cx) => { cx.write_to_clipboard(text); g.copied = true; }))
         .child(quiet("show", g.shown ? "Hide prompt" : "Show prompt", () => { g.shown = !g.shown; })))
-      .when(Boolean(g.shown), (el) => el.child(div().id(`${id}-prompt`).h(220).p(8).rounded(7).bg(t.background).overflow_y_scrollbar()
+      .when(Boolean(g.shown), (el) => el.child(div().id(`${id}-prompt`).h(220).p(8).rounded(RADIUS.sm).bg(t.background).overflow_y_scrollbar()
         .font_family(mono).text_size(11).text_color(t.muted).child(text)));
   }
 
@@ -305,7 +306,7 @@ export default class Scheduler extends View {
     const title = (s) => div().text_size(13).font_medium().child(L(s));
     const note = (s) => div().text_size(11.5).text_color(t.muted).child(L(s));
     // What a script does, as three steps in a row.
-    const step = (n, head, sub) => v_flex().flex_1().min_w(0).p(8).gap(3).rounded(8).border_1().border_color(t.border)
+    const step = (n, head, sub) => v_flex().flex_1().min_w(0).p(8).gap(3).rounded(RADIUS.md).when(true, (el) => stroke(el, t))
       .child(h_flex().gap(6).items_center()
         .child(div().size(16).flex_none().flex().items_center().justify_center().rounded_full().bg(t.raised).text_size(10).text_color(t.muted).child(String(n)))
         .child(div().truncate().text_size(12).font_medium().child(L(head))))
@@ -320,7 +321,7 @@ export default class Scheduler extends View {
       .child(this.askCard(t, g, "guide", text, { title: "Have an agent write it", tab: L("New script"), done: () => { this.guide = null; },
         note: "The prompt explains how scripts work and makes the agent ask you what to build." }))
       // The other way: the example file, by hand.
-      .child(v_flex().p(12).gap(8).rounded(10).border_1().border_color(t.border)
+      .child(v_flex().p(12).gap(8).rounded(RADIUS.md).when(true, (el) => stroke(el, t))
         .child(v_flex().gap(3)
           .child(title("Write it by hand"))
           .child(note("Copy the example into the jobs folder and edit it. Its comments explain the format, and saving the file adds it here.")))
@@ -350,22 +351,22 @@ export default class Scheduler extends View {
   // (no `back`) a footer with Settings, Add schedule and Add script, drawn like the rows at the foot of Herdr's sidebar.
   card(t, title, body, back) {
     const tag = !back && shared("herdr-plus-scheduler.checkUpdates") === true && available(shared("herdr-plus-scheduler.update"));
-    return v_flex().id("scheduler").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background)
-      .border_1().border_color(t.border).text_color(t.foreground).text_size(13)
-      .child(h_flex().h(42).flex_none().px(14).gap(8).items_center().border_b(1).border_color(t.border)
+    return v_flex().id("scheduler").size_full().min_h(0).rounded(RADIUS.md).overflow_hidden().bg(t.background)
+      .when(true, (el) => stroke(el, t)).text_color(t.foreground).text_size(13)
+      .child(h_flex().h(42).flex_none().px(14).gap(8).items_center().border_b(1).border_color(strokeColor(t))
         .when(Boolean(back), (el) => el.child(this.button("back", "‹", t, back)))
         .child(div().flex_1().min_w(0).truncate().font_semibold().child(title))
         .when(!back && Boolean(this.bots), (el) => el
           .child(div().text_size(11).text_color(t.dim).child(L(this.bots.length === 1 ? "{0} schedule" : "{0} schedules", this.bots.length))))
-        .when(Boolean(tag), (el) => el.child(h_flex().id("scheduler-update").h(22).px(8).flex_none().items_center().rounded(6).text_size(11.5)
-          .cursor_pointer().bg(t.selected).border_1().border_color(t.accent).hover((s) => s.bg(t.hover))
+        .when(Boolean(tag), (el) => el.child(h_flex().id("scheduler-update").h(22).px(8).flex_none().items_center().rounded(RADIUS.sm).text_size(11.5)
+          .cursor_pointer().bg(t.selected).when(true, (el) => stroke(el, t, "active")).hover((s) => s.bg(t.hover))
           .on_click((_e, cx) => { this.update = this.asking(cx); cx.notify(); }).child(L("Update to {0}", tag)))))
       .child(div().id("scheduler-body").flex_1().min_h(0).overflow_y_scrollbar().child(body))
       .when(!back, (el) => {
-        const row = (id, icon, label, color, onClick) => h_flex().id(id).h(28).px(8).gap(9).items_center().rounded(8)
+        const row = (id, icon, label, color, onClick) => h_flex().id(id).h(28).px(8).gap(9).items_center().rounded(RADIUS.sm)
           .text_color(color).hover((s) => s.bg(t.hover).text_color(t.foreground)).cursor_pointer()
           .on_click((_e, cx) => onClick(cx)).child(svg(`mods/herdr-plus-scheduler/${icon}.svg`).size(14)).child(L(label));
-        return el.child(v_flex().flex_none().px(8).pt(4).pb(8).border_t(1).border_color(t.border)
+        return el.child(v_flex().flex_none().px(8).pt(4).pb(8).border_t(1).border_color(strokeColor(t))
           .child(row("scheduler-settings", "settings", "Settings", t.muted, (cx) => { this.settings = true; cx.notify(); }))
           .child(row("scheduler-add", "plus", "Add schedule", t.dim, (cx) => this.edit(null, cx)))
           .child(row("scheduler-add-script", "script", "Add script", t.dim, (cx) => this.addScript(cx))));
@@ -375,9 +376,9 @@ export default class Scheduler extends View {
   pills(id, options, value, t, pick, rest = t.raised) {
     return h_flex().flex_wrap().gap(5).children(options.map(([v, label]) => {
       const on = Array.isArray(value) ? value.includes(v) : v === value;
-      return h_flex().id(`${id}-${v}`).h(24).px(8).items_center().rounded(6).text_size(12).cursor_pointer()
+      return h_flex().id(`${id}-${v}`).h(24).px(8).items_center().rounded(RADIUS.sm).text_size(12).cursor_pointer()
         .bg(on ? t.selected : rest).text_color(on ? t.foreground : t.muted)
-        .border_1().border_color(on ? t.accent : t.border).hover((s) => s.bg(t.hover))
+        .when(true, (el) => stroke(el, t, on)).hover((s) => s.bg(t.hover))
         .on_click((_e, cx) => { pick(v); if (this.form) this.form.problem = null; cx.notify(); }).child(label);
     }));
   }
@@ -388,7 +389,7 @@ export default class Scheduler extends View {
     const f = this.form, problem = this.problem(), bg = t.background;
     const label = (text) => div().text_size(11).font_semibold().text_color(t.dim).child(L(text));
     const named = (options) => options.map(([v, text]) => [v, L(text)]);
-    const input = (id, state) => div().id(id).h(30).px(9).flex().items_center().rounded(7).border_1().border_color(t.input).bg(bg)
+    const input = (id, state) => div().id(id).h(30).px(9).flex().items_center().rounded(RADIUS.sm).when(true, (el) => stroke(el, t, "field")).bg(bg)
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).child(Input.new(state).h_full().w_full().text_size(12));
     const field = (text, control) => v_flex().gap(4).child(label(text)).child(control);
     const hint = (text) => div().text_size(11).text_color(t.muted).child(L(text));
@@ -398,7 +399,7 @@ export default class Scheduler extends View {
         if (dir) state.set_value(dir);
         cx.notify();
       })));
-    const card = (n, title) => v_flex().p(12).gap(10).rounded(10).bg(t.raised)
+    const card = (n, title) => v_flex().p(12).gap(10).rounded(RADIUS.md).bg(t.raised)
       .child(h_flex().gap(7).items_center()
         .child(div().size(16).flex_none().flex().items_center().justify_center().rounded_full().bg(bg).text_size(10).text_color(t.muted).child(String(n)))
         .child(div().text_size(13).font_medium().child(L(title))));
@@ -408,7 +409,7 @@ export default class Scheduler extends View {
     return v_flex().p(14).gap(10)
       .when(!f.code, (el) => el.child(card(1, "What")
         .child(field("Name", input("f-name", f.name)))
-        .child(field("Prompt", div().id("f-prompt").p(8).rounded(7).border_1().border_color(t.input).bg(bg)
+        .child(field("Prompt", div().id("f-prompt").p(8).rounded(RADIUS.sm).when(true, (el) => stroke(el, t, "field")).bg(bg)
           .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).child(Textarea.new(f.prompt).w_full().text_size(12))))
         .child(field("About", input("f-about", f.about)))))
       .when(f.code, (el) => el.child(card(1, "What").child(field("About", input("f-about", f.about)))))
@@ -425,9 +426,9 @@ export default class Scheduler extends View {
         .child(v_flex().gap(6).child(label("Agent"))
           .when(Boolean(f.agents?.length), (e) => e.child(h_flex().flex_wrap().gap(6).children(f.agents.map((a) => {
             const on = !f.custom && a.key === f.pick;
-            return h_flex().id(`f-agent-${a.key}`).h(28).px(9).gap(6).items_center().rounded(7).text_size(12).cursor_pointer()
+            return h_flex().id(`f-agent-${a.key}`).h(28).px(9).gap(6).items_center().rounded(RADIUS.sm).text_size(12).cursor_pointer()
               .bg(on ? t.selected : bg).text_color(on ? t.foreground : t.muted)
-              .border_1().border_color(on ? t.accent : t.border).hover((st) => st.bg(t.hover))
+              .when(true, (el) => stroke(el, t, on)).hover((st) => st.bg(t.hover))
               .on_click((_e, cx) => { f.pick = a.key; f.custom = false; this.compose(); cx.notify(); })
               .when(Boolean(a.icon), (x) => x.child(a.tint ? svg(a.icon).size(14) : image(a.icon).w(14).h(14)))
               .child(a.name);
@@ -438,7 +439,7 @@ export default class Scheduler extends View {
             .child(h_flex().gap(8).items_center().child(label("Model")).child(div().w(150).child(input("f-model", f.model))))
             .child(h_flex().gap(6).items_center()
               .child(div().flex_1().min_w(0).truncate().font_family(settings().font_family ?? "JetBrains Mono").text_size(11).text_color(t.muted).child(f.agent.value()))
-              .child(div().id("f-agent-edit").size(22).flex_none().flex().items_center().justify_center().rounded(6).cursor_pointer()
+              .child(div().id("f-agent-edit").size(22).flex_none().flex().items_center().justify_center().rounded(RADIUS.sm).cursor_pointer()
                 .text_color(t.dim).hover((st) => st.bg(t.hover).text_color(t.foreground)).tooltip(L("Edit the command"))
                 .on_click((_e, cx) => { f.custom = true; cx.notify(); }).child(svg("mods/herdr-plus-scheduler/pencil.svg").size(12)))))
           .when(Boolean(f.custom), (e) => e.child(input("f-agent", f.agent))))
@@ -469,7 +470,7 @@ export default class Scheduler extends View {
         .when(f.code && f.over, (el) => el.child(this.button("f-reset", L("Reset to the file"), t, (cx) => { setOverride(f.original, null); this.form = null; cx.notify(); })))
         .child(div().flex_1())
         .child(this.button("f-cancel", L("Cancel"), t, (cx) => { this.form = null; cx.notify(); }))
-        .child(h_flex().id("f-save").h(28).px(16).items_center().justify_center().rounded(7).text_size(12).font_medium().cursor_pointer()
+        .child(h_flex().id("f-save").h(28).px(16).items_center().justify_center().rounded(RADIUS.sm).text_size(12).font_medium().cursor_pointer()
           .bg(t.solid).text_color(t.solid_foreground).hover((st) => st.opacity(0.88))
           .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
           .on_click((_e, cx) => {
@@ -485,9 +486,9 @@ export default class Scheduler extends View {
   }
 
   button(id, label, t, onClick, solid) {
-    return h_flex().id(id).h(24).px(8).flex_none().items_center().justify_center().rounded(7).text_size(12)
+    return h_flex().id(id).h(24).px(8).flex_none().items_center().justify_center().rounded(RADIUS.sm).text_size(12)
       .bg(solid ? t.solid : t.raised).text_color(solid ? t.solid_foreground : t.foreground)
-      .border_1().border_color(solid ? t.solid : t.border).cursor_pointer().hover((s) => s.opacity(0.85))
+      .when(true, (el) => stroke(el, { ...t, border: solid ? t.solid : t.border })).cursor_pointer().hover((s) => s.opacity(0.85))
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click((_e, cx) => onClick(cx)).child(label);
   }
 
@@ -519,7 +520,7 @@ export default class Scheduler extends View {
     const bad = (r) => ["failed", "missed", "interrupted"].includes(state(r));
     const open = (name) => (_e, cx) => { this.open = name; this.output = null; cx.notify(); };
     const line = (i) => div().flex_1().h(1).bg(i < NOW ? t.border : t.input);
-    return v_flex().px(14).pt(12).pb(10).gap(5).border_b(1).border_color(t.border)
+    return v_flex().px(14).pt(12).pb(10).gap(5).border_b(1).border_color(strokeColor(t))
       .child(h_flex().gap(6).text_size(10.5).text_color(t.dim)
         .child(div().font_semibold().child(L("Timeline")))
         .child(div().flex_1())
@@ -533,9 +534,9 @@ export default class Scheduler extends View {
           .bg(ran.some(bad) ? t.ansi1 : t.ansi2)
           .tooltip(ran.map((r) => `${hm(new Date(r.at))} ${r.bot} ${L(state(r))}`).join(", "))
           .on_click(open(ran[0].bot))).child(line(-1)))
-        .when(i === NOW, (el) => el.child(div().w(2).h(14).flex_none().rounded(1).bg(t.foreground)).child(line(i)))
+        .when(i === NOW, (el) => el.child(div().w(2).h(14).flex_none().rounded(RADIUS.xs).bg(t.foreground)).child(line(i)))
         .when(runs.length > 0, (el) => el.child(div().id(`tl-${i}`).size(8).flex_none().rounded_full().cursor_pointer()
-          .border_1().border_color(t.accent).bg(i === first ? t.accent : t.background)
+          .when(true, (el) => stroke(el, t, "active")).bg(i === first ? t.accent : t.background)
           .tooltip(runs.map(([b, at]) => `${hm(new Date(at))} ${b.name}`).join(", "))
           .on_click(open(runs[0][0].name))).child(line(i))))))
       .child(h_flex().text_size(10).text_color(t.dim).children([0, 6, 12, 18, 24].map((i) =>
@@ -572,8 +573,8 @@ export default class Scheduler extends View {
     const at = !b.error && next(b.schedule, Date.now()), mono = settings().font_family ?? "JetBrains Mono";
     const wrong = b.error ?? ((s === "failed" || s === "skipped") && last.note);
     const meta = wrong ? L(wrong) : L(describe(b.schedule)), paused = Boolean((shared("herdr-plus-scheduler.paused") ?? {})[b.name]);
-    return h_flex().id(`bot-${b.name}`).mx(8).pl(10).pr(8).py(7).gap(10).items_center().rounded(8).cursor_pointer()
-      .border_l(2).border_color(word ? color : t.background).when(Boolean(word), (el) => el.bg(t.raised)).hover((st) => st.bg(t.hover))
+    return h_flex().id(`bot-${b.name}`).mx(8).pl(10).pr(8).py(7).gap(10).items_center().rounded(RADIUS.sm).cursor_pointer()
+      .border_l(1).border_color(strokeColor({ ...t, border: word ? color : t.background })).when(Boolean(word), (el) => el.bg(t.raised)).hover((st) => st.bg(t.hover))
       .on_hover((on, cx) => { if (on) this.hovered = b.name; else if (this.hovered === b.name) this.hovered = null; cx.notify(); })
       .on_click((_e, cx) => { this.open = b.name; this.output = null; cx.notify(); })
       .child(v_flex().flex_1().min_w(0).gap(2)
@@ -590,13 +591,13 @@ export default class Scheduler extends View {
         // the page: on the row pointed at, and always on a paused one (in `accent`, where it resumes).
         // Its room stays when hidden, so ▶ doesn't move under the pointer.
         .child(v_flex().flex_none()
-          .child(div().id(`run-${b.name}`).w(24).h(20).flex().items_center().justify_center().rounded(6).text_size(10)
+          .child(div().id(`run-${b.name}`).w(24).h(20).flex().items_center().justify_center().rounded(RADIUS.sm).text_size(10)
             .text_color(t.dim).on_mouse_down("left", (_e, cx) => cx.stop_propagation())
             .when(running(b.name), (el) => el.text_size(13).text_color(t.working).frames(SPIN, 90))
             .when(!running(b.name), (el) => el.cursor_pointer().hover((st) => st.bg(t.raised).text_color(t.foreground))
               .on_click((_e, cx) => this.go(b, "manual", cx)).child("▶")))
           .child(this.hovered === b.name || paused
-            ? div().id(`pause-${b.name}`).w(24).h(18).flex().items_center().justify_center().rounded(6).text_size(10).cursor_pointer()
+            ? div().id(`pause-${b.name}`).w(24).h(18).flex().items_center().justify_center().rounded(RADIUS.sm).text_size(10).cursor_pointer()
               .text_color(paused ? t.accent : t.dim).hover((st) => st.bg(t.raised).text_color(paused ? t.accent : t.foreground))
               .tooltip(L(paused ? "Resume" : "Pause")).on_mouse_down("left", (_e, cx) => cx.stop_propagation())
               .on_click(() => setPaused(b.name, !paused)).child("Ⅱ")
@@ -609,9 +610,9 @@ export default class Scheduler extends View {
     // A file that is plain data can go through the form; of a script the form changes the schedule only.
     const plain = b.raw && typeof b.raw === "object" && !Object.values(b.raw).some((v) => typeof v === "function");
     const mono = settings().font_family ?? "JetBrains Mono";
-    const box = () => v_flex().p(12).gap(8).rounded(10).bg(t.raised);
+    const box = () => v_flex().p(12).gap(8).rounded(RADIUS.md).bg(t.raised);
     const cap = (text) => div().text_size(11).font_semibold().text_color(t.dim).child(L(text));
-    const icon = (id, name, tip, onClick, color = t.muted) => h_flex().id(id).h(24).px(5).gap(5).flex_none().items_center().justify_center().rounded(6)
+    const icon = (id, name, tip, onClick, color = t.muted) => h_flex().id(id).h(24).px(5).gap(5).flex_none().items_center().justify_center().rounded(RADIUS.sm)
       .text_size(11.5).text_color(color).cursor_pointer().hover((st) => st.bg(t.hover).text_color(color === t.muted ? t.foreground : color))
       .tooltip(L(tip)).on_click((_e, cx) => onClick(cx)).child(svg(`mods/herdr-plus-scheduler/${name}.svg`).size(13));
     // Edit and delete, as icons at the card's top right. Delete asks once: the bin turns red and says so.
@@ -649,7 +650,7 @@ export default class Scheduler extends View {
             : div().font_family(mono).text_size(22).child(timer(next(b.schedule, Date.now()))))
           .child(div().text_size(11.5).text_color(t.muted)
             .child(b.catchUp ? L("{0}, catches up within {1}m", L(describe(b.schedule)), b.catchUp / 60_000) : L(describe(b.schedule)))))
-        .child(h_flex().id("d-run").h(32).gap(6).items_center().justify_center().rounded(8).text_size(12.5).font_medium()
+        .child(h_flex().id("d-run").h(32).gap(6).items_center().justify_center().rounded(RADIUS.sm).text_size(12.5).font_medium()
           .bg(t.solid).text_color(t.solid_foreground)
           .when(running(b.name), (el) => el.opacity(0.6).child(div().frames(SPIN, 90)).child(L("Running")))
           .when(!running(b.name), (el) => el.cursor_pointer().hover((st) => st.opacity(0.88))
@@ -661,7 +662,7 @@ export default class Scheduler extends View {
           .child(kv("Runs", L(b.raw.ended ? "code: poll, handle, ended" : "code: poll, handle")))
           .child(kv("Checked", round ? round.join(": ") : L("not since the last reload")))
         : box().child(cap("Prompt"))
-          .child(div().p(8).rounded(7).bg(t.background).text_size(12).text_color(t.muted).child(b.prompt))
+          .child(div().p(8).rounded(RADIUS.sm).bg(t.background).text_size(12).text_color(t.muted).child(b.prompt))
           .child(kv("Agent", b.agent.join(" ")))
           .child(kv("Where", place)))
       // How its runs went: the last ones as a strip (newest at the right), then each run and round,
@@ -672,7 +673,7 @@ export default class Scheduler extends View {
           .child(div().flex_1())
           .child(this.strip(this.runs(b.name, true), 16, t)))
         .children(this.entries(fold(this.runs(b.name)), t))
-        .child(h_flex().id("d-past").h(26).items_center().justify_center().rounded(7).text_size(11.5).text_color(t.muted).cursor_pointer()
+        .child(h_flex().id("d-past").h(26).items_center().justify_center().rounded(RADIUS.sm).text_size(11.5).text_color(t.muted).cursor_pointer()
           .hover((st) => st.bg(t.hover).text_color(t.foreground)).on_click((_e, cx) => this.openPast(b.name, cx)).child(L("All history"))));
   }
 
@@ -686,13 +687,13 @@ export default class Scheduler extends View {
       const saved = this.savedOutput(r);
       const what = r.status === "checked" ? (r.count > 1 ? L("{0} rounds, nothing new since {1}", r.count, hm(new Date(r.from))) : this.found(r))
         : [r.item, saved?.sessionID && `OpenCode ${saved.sessionID}`, r.note && L(r.note)].filter(Boolean).join(": ") || L(r.trigger);
-      return [h_flex().id(`h-${r.id}`).gap(8).px(6).py(5).rounded(6).items_center().cursor_pointer().hover((st) => st.bg(t.hover))
+      return [h_flex().id(`h-${r.id}`).gap(8).px(6).py(5).rounded(RADIUS.sm).items_center().cursor_pointer().hover((st) => st.bg(t.hover))
         .on_click((_e, cx) => this.show(r, cx))
         .child(div().size(6).flex_none().rounded_full().bg(tone[s] ?? t.dim))
         .child(div().w(64).flex_none().text_size(11.5).text_color(tone[s] ?? t.muted).child(L(s)))
         .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(t.muted).child(what))
         .child(div().flex_none().text_size(11).text_color(t.dim).child(ago(r.at))),
-      ...(this.output?.id === r.id ? [div().p(8).rounded(7).bg(t.background).text_size(11).text_color(t.muted)
+      ...(this.output?.id === r.id ? [div().p(8).rounded(RADIUS.sm).bg(t.background).text_size(11).text_color(t.muted)
         .font_family(mono).child(this.output.text)] : [])];
     });
   }
@@ -725,7 +726,7 @@ export default class Scheduler extends View {
         .child(div().text_size(12.5).font_medium().child(day ?? ""))
         .child(div().flex_1())
         .child(step("past-newer", "›", p.i - 1)))
-      .child(v_flex().p(12).gap(2).rounded(10).bg(t.raised)
+      .child(v_flex().p(12).gap(2).rounded(RADIUS.md).bg(t.raised)
         .children(p.rows ? this.entries(fold(p.rows), t) : [div().text_size(12).text_color(t.dim).child(L("Loading…"))]));
   }
 }

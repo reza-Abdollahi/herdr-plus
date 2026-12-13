@@ -20,7 +20,8 @@
       "order": 30
     },
     "kit": [
-      "scroller.js"
+      "scroller.js",
+      "ui-tokens.js"
     ]
   }
 }
