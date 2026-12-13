@@ -45,6 +45,24 @@ export function verify(root) {
       if (!exists(p) || !fs.readdirSync(p).some(x => regex.test(x))) errors.push(`${layout}: missing ${dir} snapshot`);
     }
   });
+  check('design', errors => {
+    // One look: radii and borders come from shared/kit/ui-tokens.js. A line may opt out with a `design-ok: <reason>` comment.
+    const rules = [
+      [/\.rounded\(\s*-?[0-9.]+\s*\)/, 'use RADIUS.xs|sm|md|lg from _kit/ui-tokens.js, not a number'],
+      [/\.border\(\s*(?!BORDER_WIDTH\b|1\s*\))[^)]*\)/, 'borders are 1 px: use stroke() from _kit/ui-tokens.js'],
+      [/border_color\(\s*["'`]/, 'use a theme colour through stroke(), not a literal colour'],
+    ];
+    for (const id of folders) {
+      const base = path.join(root, id, 'mods', id);
+      for (const rel of files(base)) {
+        if (!rel.endsWith('.js') || /(^|\/)(_kit|helper|node_modules)\//.test(rel.split(path.sep).join('/'))) continue;
+        fs.readFileSync(path.join(base, rel), 'utf8').split('\n').forEach((line, i) => {
+          if (/design-ok:/.test(line) || /^\s*\/\//.test(line)) return;
+          for (const [re, why] of rules) if (re.test(line)) errors.push(`${id}/${rel}:${i + 1}: ${why}`);
+        });
+      }
+    }
+  });
   check('images', errors => {
     for (const id of [...folders, layout]) {
       const dir = path.join(root, id);
