@@ -202,6 +202,10 @@
     "herdr-plus-md-links": {
       "oldId": "md-link-preview",
       "class": "D"
+    },
+    "herdr-plus-pin": {
+      "oldId": "pin-pane-placeholder",
+      "class": "D"
     }
   },
   "layout": {
@@ -232,7 +236,6 @@
     "gitview": "deferred: patched ChmaraX/herdr-gitview (MIT), commit unrecorded, ships a binary",
     "gitview-diff": "deferred: patched ChmaraX/herdr-gitview (MIT)",
     "worktree-hook": "deferred: origin kimsuhan/herdr-worktree-hook unverified",
-    "pin-pane-placeholder": "deferred",
     "(employer-specific code)": "kept in a separate private repository"
   }
 }

@@ -29,7 +29,7 @@ Standalone: replace Herdr's matching layout block with `"content": {"mod": "herd
 ## Watch out
 
 - This is a header, not a complete panel; a layout must place it in framed panes.
-- Pinning expects `work-body` and `panel` layout nodes and a `pin-pane-placeholder` mod. That companion is not declared in `plus.requires` or included here.
+- Pinning expects `work-body` and `panel` layout nodes and the `herdr-plus-pin` mod, which `plus.requires` declares. The pin and unpin steps run in that mod.
 - Side chat starts the configured agent and enters a parent reference as draft text. Review and submit it yourself. Agent permissions and network access come from that agent's own setup.
 - The manifest declares no shortcut; the build log describes a layout-specific `Cmd+Option+S` binding.
 

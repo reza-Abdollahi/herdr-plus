@@ -381,7 +381,7 @@ test("pin button docks terminal on right side and unpin removes dock", async () 
 
   // Unpin from docked header.
   const { view: dockView, runs: dockRuns, sharedState: dockState } = await loadPane({
-    panes: [{ pane: "ph1", terminal: null, mod: "pin-pane-placeholder", tab: "tb1" }],
+    panes: [{ pane: "ph1", terminal: null, mod: "herdr-plus-pin", tab: "tb1" }],
     spaces: [{ id: "sp1", active: true, tabs: [{ id: "tb1", active: true }] }],
     terminals: [{ address: "t1", state: "live", cwd: "/Users/test/repo" }],
     layout: () => layoutTree,
@@ -396,7 +396,7 @@ test("pin button docks terminal on right side and unpin removes dock", async () 
   assert.ok(unpin, "unpin button should render");
   unpin.handlers.on_click({}, cx);
   assert.equal(dockState["herdr.pinnedPane"].terminal, "t1");
-  assert.ok(dockRuns.some((r) => r.name === "pin-pane-placeholder.unpin"),
+  assert.ok(dockRuns.some((r) => r.name === "herdr-plus-pin.unpin"),
     "unpin should be handed to the persistent placeholder coordinator");
   assert.equal(dockRuns.some((r) => r.name === "pane.close"), false,
     "the dock header must not close a pane before the coordinator restores the terminal");
@@ -414,7 +414,7 @@ test("unpin routes to the pinned tab when another tab in the same space is shown
     phase: "pinned", pinId: "pin-same-space",
   } };
   const { view, runs } = await loadPane({
-    panes: [{ pane: "ph1", terminal: null, mod: "pin-pane-placeholder", tab: "tb1" }],
+    panes: [{ pane: "ph1", terminal: null, mod: "herdr-plus-pin", tab: "tb1" }],
     spaces,
     sharedState,
   });
@@ -428,13 +428,13 @@ test("unpin routes to the pinned tab when another tab in the same space is shown
 
   assert.deepEqual(runs, [{ name: "tab.select", args: { id: "tb1" } }]);
   assert.equal(timers.length, 1);
-  assert.equal(runs.some((run) => run.name === "pin-pane-placeholder.unpin"), false,
+  assert.equal(runs.some((run) => run.name === "herdr-plus-pin.unpin"), false,
     "do not message the placeholder until its tab is the shown tab");
 
   timers[0].fn(cx);
   assert.deepEqual(runs, [
     { name: "tab.select", args: { id: "tb1" } },
-    { name: "pin-pane-placeholder.unpin", args: undefined },
+    { name: "herdr-plus-pin.unpin", args: undefined },
   ]);
   assert.ok(timers[0].task.cancelled);
 });
@@ -452,7 +452,7 @@ test("unpin switches to the pinned space and tab before messaging its placeholde
     phase: "pinned", pinId: "pin-other-space",
   } };
   const { view, runs } = await loadPane({
-    panes: [{ pane: "ph1", terminal: null, mod: "pin-pane-placeholder", tab: "tb1" }],
+    panes: [{ pane: "ph1", terminal: null, mod: "herdr-plus-pin", tab: "tb1" }],
     spaces,
     sharedState,
   });
@@ -470,10 +470,10 @@ test("unpin switches to the pinned space and tab before messaging its placeholde
     { name: "space.select", args: { id: "sp1" } },
     { name: "tab.select", args: { id: "tb1" } },
   ]);
-  assert.equal(runs.some((run) => run.name === "pin-pane-placeholder.unpin"), false);
+  assert.equal(runs.some((run) => run.name === "herdr-plus-pin.unpin"), false);
 
   timers[0].fn(cx);
-  assert.deepEqual(runs.at(-1), { name: "pin-pane-placeholder.unpin", args: undefined });
+  assert.deepEqual(runs.at(-1), { name: "herdr-plus-pin.unpin", args: undefined });
   assert.ok(timers[0].task.cancelled);
 });
 
@@ -503,7 +503,7 @@ test("pin waits for the split placeholder instead of parking the source immediat
   assert.equal(runs.some((r) => r.name === "terminal.park"), false,
     "the source terminal must not be parked before the split has produced a placeholder");
 
-  panes.push({ pane: "ph1", terminal: null, mod: "pin-pane-placeholder", tab: "tb1" });
+  panes.push({ pane: "ph1", terminal: null, mod: "herdr-plus-pin", tab: "tb1" });
   timers[0].fn(cx);
   assert.equal(timers[0].task.cancelled, true, "the source header should hand off after the placeholder appears");
   assert.equal(runs.some((r) => r.name === "pane.close"), false,

@@ -2,7 +2,7 @@
 
 ![Herdr Plus](preview.png)
 
-A full-window layout for the Herdr desktop app: Herdr's default window plus a toolbar-driven stack of agent panels on the right. The person sees the usual sidebar and terminals, a tab bar with labelled buttons, and panels that open beside the terminals.
+The ultimate toolset for a serious engineer doing agentic development. Stop scrolling through long agent sessions: this full-window layout gives Herdr a panel stack for several coding agents at once. Search recent OpenCode, Copilot CLI, Claude Code and Antigravity sessions, open a side chat beside a running agent, and turn an answer, a file or a set of changes into a diagram. See the focused agent's commands, get any of them explained, and jump to an earlier prompt in one click.
 
 ## What you see
 

@@ -4,7 +4,8 @@
 
 First public extraction of the author's Herdr setup:
 
-- 20 mods and the `herdr-plus` layout, renamed to one convention (`herdr-plus-<feature>`).
+- 21 mods and the `herdr-plus` layout, renamed to one convention (`herdr-plus-<feature>`).
+- `herdr-plus-pin`: the companion of the pane header's pin button (placeholder, park and unpin). It was missing from the first public tree, so pinning did not work after an install. `herdr-plus-pane` now requires it.
 - Manifest-driven, extensible tab-bar toolbar (`plus.toolbar`), replacing a hardcoded button list.
 - Layout stored as an overlay on Herdr's shipped `main` layout (0.1.21), with a golden fixture.
 - Installer and uninstaller with a live-home guard and write audit; verify, scrub, sync-kit and rebase tooling.

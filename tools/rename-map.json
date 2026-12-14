@@ -23,7 +23,8 @@
     "change-diagrams": "herdr-plus-change-diagrams",
     "quick-open": "herdr-plus-quick-open",
     "kanban": "herdr-plus-kanban",
-    "md-link-preview": "herdr-plus-md-links"
+    "md-link-preview": "herdr-plus-md-links",
+    "pin-pane-placeholder": "herdr-plus-pin"
   },
   "sharedKeys": {
     "better-files.viewers": "herdr-plus.files.viewers",
@@ -51,8 +52,7 @@
     "gitview-sidebar",
     "gitview-tab",
     "gitview-tracing",
-    "worktree-hook",
-    "pin-pane-placeholder"
+    "worktree-hook"
   ],
   "excluded": [
     "redline",

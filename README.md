@@ -1,10 +1,30 @@
 # Herdr Plus
 
-A set of mods and a layout for the [Herdr](https://herdr.dev) desktop app that turn the default window into a workbench for directing coding agents: a tab bar with an extensible toolbar, session browsing across agent CLIs, file and diff tooling, diagrams of what an agent just did, a Kanban board and a scheduler.
+**The ultimate toolset for a serious engineer doing agentic development.** Herdr Plus is a layout and 21 mods for the [Herdr](https://herdr.dev) desktop app. They turn one window into a workbench for running several coding agents at once. Stop scrolling through long agent sessions: search recent sessions, open a side chat beside a running agent, turn an answer, a file or a set of changes into a diagram, and see every command an agent ran. The mods read the session files your agents already write, so the agents need no changes.
 
 Install the whole **`herdr-plus`** layout, or just the one mod you want. Every mod is a separate folder with its own README, recipe, tests and licence.
 
 > Status: first public release, tested on Herdr app 0.1.21 / core 0.1.23 (see [COMPAT.md](COMPAT.md)). Previews and banners: [docs/previews.md](docs/previews.md).
+
+## What you get
+
+- **Find recent sessions across agents.** One searchable list of OpenCode, Copilot CLI, Claude Code and Antigravity sessions from the last 30 days, with transcript search and sessions on connected machines. Click a row to return to its open pane or resume it in a new tab. ([herdr-plus-sessions](herdr-plus-sessions))
+- **Side chat for multi-agent work.** The pane header starts a second agent to the right of the current one (Copilot CLI, Claude Code or OpenCode). Its draft is pre-filled with a reference to the parent. The mod never submits that draft, so you review it first. (`⌘⌥S`, [herdr-plus-pane](herdr-plus-pane))
+- **Move a pane to another tab.** The pane header's move menu sends a running terminal to another tab. ([herdr-plus-pane](herdr-plus-pane))
+- **Pin a pane to the right.** The pane header's pin button docks one terminal on the right side. Its old pane shows a placeholder with an Unpin button. ([herdr-plus-pane](herdr-plus-pane), [herdr-plus-pin](herdr-plus-pin))
+- **Back and forward by where you have been.** Back and Forward replay the tabs, panes and spaces you visited (`⌘⌥⇧[` and `⌘⌥⇧]`). ([herdr-plus-tabs](herdr-plus-tabs))
+- **Diagrams instead of noise.** Explain and Process diagrams of an agent's answer or a whole session, a diagram of one file, and a before-and-after diagram of a set of changes. ([herdr-plus-diagrams](herdr-plus-diagrams), [herdr-plus-file-diagrams](herdr-plus-file-diagrams), [herdr-plus-change-diagrams](herdr-plus-change-diagrams))
+- **Every command, explained.** The shell commands the focused agent ran, with exit status, duration and an output preview. Show only failures, and ask for a one-sentence explanation of any command. ([herdr-plus-commands](herdr-plus-commands))
+- **Jump to your prompts.** Click one of them and the terminal scrolls to that prompt, with no manual scrolling. ([herdr-plus-prompts](herdr-plus-prompts))
+- **And more:** a cumulative diff for each file an agent changed, even outside Git ([herdr-plus-edits](herdr-plus-edits)); a Kanban board for agent work ([herdr-plus-kanban](herdr-plus-kanban)); a scheduler for timed agent prompts ([herdr-plus-scheduler](herdr-plus-scheduler)); a file browser and editor ([herdr-plus-files](herdr-plus-files)); agent usage limits in the status bar, opt-in ([herdr-plus-usage](herdr-plus-usage)).
+
+## Good to know
+
+- Tested on macOS only. Other systems are not tested yet.
+- The readers use `python3`. Explain and the diagrams use the OpenCode CLI. Diagrams and the File Activity chart render in a local Chrome, Chromium or Edge.
+- Listing sessions, prompts and commands makes no model request. Explain and the diagrams send only what you select (a command, an answer, a session, a file or a set of changes) to a model through the OpenCode CLI, and only when you click.
+- Antigravity is read by Sessions, Commands and Usage. The other session panels and side chat cover OpenCode, Copilot CLI and Claude Code.
+- Prompt jumps for Copilot CLI and Claude Code page through the terminal screen. This is best effort: two prompts that start with the same text can land on the later one.
 
 ## Install
 
@@ -40,6 +60,7 @@ The installer never overwrites a mod or layout that already exists (use `--force
 | [`herdr-plus`](herdr-plus) | The layout: sidebar, tab bar with toolbar, work area and a right panel stack | derived from Herdr's `main` layout |
 | [`herdr-plus-tabs`](herdr-plus-tabs) | Tab bar: toolbar (extensible), reopen closed tab, back and forward, tab overflow | clone of Herdr `tabs`, extended |
 | [`herdr-plus-pane`](herdr-plus-pane) | Pane header with terminal id, branch, zoom, side chat | clone of Herdr `pane` |
+| [`herdr-plus-pin`](herdr-plus-pin) | Placeholder and unpin for the pane header's pinned pane | original |
 | [`herdr-plus-spaces`](herdr-plus-spaces) | Spaces list with shortcut badges and tooltips | clone of Herdr `spaces` |
 | [`herdr-plus-agents`](herdr-plus-agents) | Agents list with keyboard navigation, unread marks | clone of Herdr `agents` |
 | [`herdr-plus-chrome`](herdr-plus-chrome) | Sidebar brand and footer controls | clone of Herdr `workspace-chrome` |

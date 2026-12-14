@@ -162,7 +162,7 @@ const PINNED_KEY = "herdr.pinnedPane";
 const PINNED_DOCK_ID = "pinned-dock";
 const PINNED_HEAD_ID = "pinned-pane-head";
 const PINNED_TERM_ID = "pinned-pane-term";
-const PIN_PLACEHOLDER_MOD = "pin-pane-placeholder";
+const PIN_PLACEHOLDER_MOD = "herdr-plus-pin";
 
 function findNode(node, id) {
   if (!node || typeof node !== "object") return null;
@@ -565,7 +565,7 @@ export default class Pane extends View {
     };
     const { space, tab } = locatePinnedTab();
     if (space?.active && tab?.active) {
-      run("pin-pane-placeholder.unpin");
+      run("herdr-plus-pin.unpin");
       return;
     }
     if (this.unpinRouting) return;
@@ -618,7 +618,7 @@ export default class Pane extends View {
       if (requestSelection()) {
         timer.cancel();
         this.unpinRouting = null;
-        run("pin-pane-placeholder.unpin");
+        run("herdr-plus-pin.unpin");
         cx.notify();
       }
     });

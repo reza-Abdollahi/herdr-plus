@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="224" viewBox="0 0 224 224">
+  <defs>
+    <pattern id="diagonal-stripes" width="39.597979746" height="39.597979746" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="20" height="39.597979746" fill="#9ca3af" fill-opacity="0.24" />
+    </pattern>
+  </defs>
+  <rect width="224" height="224" fill="url(#diagonal-stripes)" />
+</svg>

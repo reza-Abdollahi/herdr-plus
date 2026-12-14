@@ -24,7 +24,7 @@ Read ~/.config/herdr-app/AGENTS.md, then add this mod: https://github.com/reza-a
 
 Or, from a clone, run `node tools/install.mjs --home ~/.config/herdr-app --i-mean-live --only herdr-plus-pane`.
 
-Dependencies listed in `plus.requires`: none. The pin action also expects the `pin-pane-placeholder` companion mod, which is not listed as a required dependency in this manifest.
+Dependencies listed in `plus.requires`: `herdr-plus-pin` (installed transitively). It fills the old pane of a pinned terminal and does the unpin.
 
 For the complete layout, see [Herdr Plus](../herdr-plus/README.md).
 
@@ -47,7 +47,7 @@ No mod-specific settings. Header styling reads the layout's `joined_panes` optio
 - Reads the OpenCode SQLite database in the usual user data location, read-only, to recover truncated titles. It reads the prompts helper from the installed Herdr Plus prompts mod and this mod's `side-readiness.py`.
 - Reads terminal, pane, space, and layout state. Pinning changes the layout; moving a terminal uses Herdr's park/keep commands. It does not read agent credentials itself.
 
-> Note: Side chat inserts terminal, pane, and—when found—session identifiers into the new agent's draft. It does not submit that draft. Review it before sending. Pinning depends on the companion placeholder mod and on expected layout node IDs.
+> Note: Side chat inserts terminal, pane, and—when found—session identifiers into the new agent's draft. It does not submit that draft. Review it before sending. Pinning depends on the `herdr-plus-pin` mod and on expected layout node IDs.
 
 ## Extend
 

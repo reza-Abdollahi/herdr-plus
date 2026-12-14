@@ -1,0 +1,23 @@
+{
+  "title": "Pinned pane",
+  "kind": "chrome",
+  "promise": "Keep one terminal in view on the right.",
+  "icon": "assets/icon.svg",
+  "facts": [
+    {
+      "head": "Dock",
+      "text": "A pinned terminal moves to the right side"
+    },
+    {
+      "head": "Placeholder",
+      "text": "Its old pane shows stripes and an Unpin button"
+    },
+    {
+      "head": "Restore",
+      "text": "Unpin puts the terminal back where it was"
+    }
+  ],
+  "shot": {
+    "art": "icon"
+  }
+}

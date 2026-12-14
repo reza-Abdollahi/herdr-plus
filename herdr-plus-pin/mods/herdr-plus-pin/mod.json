@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Pinned pane placeholder",
+  "version": "0.1.0",
+  "plus": { "kit": ["ui-tokens.js"], "role": "chrome" }
+}

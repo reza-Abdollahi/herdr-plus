@@ -34,6 +34,7 @@ Herdr itself is Apache-2.0 ([herdrdev/herdr-app](https://github.com/herdrdev/her
 | [`herdr-plus-quick-open`](herdr-plus-quick-open) | original work | — | — | Apache-2.0 | — |
 | [`herdr-plus-kanban`](herdr-plus-kanban) | original work | — | — | Apache-2.0 | — |
 | [`herdr-plus-md-links`](herdr-plus-md-links) | original work | — | — | Apache-2.0 | — |
+| [`herdr-plus-pin`](herdr-plus-pin) | original work | — | — | Apache-2.0 | — |
 | [`herdr-plus`](herdr-plus) (layout) | clone of a shipped Herdr layout | [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app) `defaults/layouts/main.json` | v0.1.21 | Apache-2.0 | [NOTICE](herdr-plus/NOTICE) |
 
 "Pinned to" is what the author's install log records. Entries whose upstream commit is not recorded say so; their `UPSTREAM.md` states that the snapshot was not verified against the upstream tree.
@@ -55,7 +56,6 @@ Herdr itself is Apache-2.0 ([herdrdev/herdr-app](https://github.com/herdrdev/her
 | `gitview` | deferred: patched ChmaraX/herdr-gitview (MIT), commit unrecorded, ships a binary |
 | `gitview-diff` | deferred: patched ChmaraX/herdr-gitview (MIT) |
 | `worktree-hook` | deferred: origin kimsuhan/herdr-worktree-hook unverified |
-| `pin-pane-placeholder` | deferred |
 | `(employer-specific code)` | kept in a separate private repository |
 
 ## Bundled third-party files
