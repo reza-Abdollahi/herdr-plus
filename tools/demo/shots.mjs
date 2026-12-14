@@ -110,6 +110,7 @@ const SHOTS = [
   { folder: "herdr-plus-quick-open", keepOverlay: true, run: async () => { await hidePanel(); doCmd("mod.open", { name: "herdr-plus-quick-open" }); await sleep(3000); }, after: closeOverlays },
   { folder: "herdr-plus-tabs", run: async () => { await panel("files"); doCmd("herdr-plus-tabs.group:group-agent"); await sleep(2000); }, after: closeOverlays },
   { folder: "herdr-plus-pane", run: async () => { await hidePanel(); doCmd("pane.split", { direction: "right", argv: [agent, "copilot", "idle", "Review the checkout PR", "Waiting for your review."] }); await sleep(2500); } },
+  { folder: "herdr-plus-pin", run: async () => { await hidePanel(); doCmd("pane.split", { direction: "right", argv: [agent, "copilot", "idle", "Review the checkout PR", "Waiting for your review."] }); await sleep(2500); doCmd("herdr-plus-pane.pin"); await sleep(12000); } },
   { folder: "herdr-plus-spaces", run: async () => { doCmd("space.select", { index: 1 }); await hidePanel(); } },
   { folder: "herdr-plus-agents", run: async () => { await hidePanel(); } },
   { folder: "herdr-plus-chrome", run: async () => { await hidePanel(); } },

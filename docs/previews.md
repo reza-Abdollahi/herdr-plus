@@ -44,7 +44,7 @@ Demo data alone: `node tools/demo/make-demo-data.mjs --home <scratch-dir>` (the 
 | herdr-plus-quick-open | yes | yes |
 | herdr-plus-tabs | yes | yes |
 | herdr-plus-pane | yes | yes |
-| herdr-plus-pin | pending (`preview.todo`) | n/a |
+| herdr-plus-pin | yes | yes |
 | herdr-plus-spaces | yes | yes |
 | herdr-plus-agents | yes | yes |
 | herdr-plus-chrome | yes | yes |

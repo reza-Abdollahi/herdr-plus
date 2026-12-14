@@ -18,6 +18,28 @@
     }
   ],
   "shot": {
-    "art": "icon"
+    "file": "preview.png",
+    "crop": {
+      "x": 400,
+      "y": 55,
+      "w": 1200,
+      "h": 761
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.4625,
+        "y": 0.67,
+        "text": "Striped placeholder with Unpin",
+        "side": "left"
+      },
+      {
+        "n": 2,
+        "x": 0.6825,
+        "y": 0.029,
+        "text": "The pinned terminal, docked right",
+        "side": "left"
+      }
+    ]
   }
 }
