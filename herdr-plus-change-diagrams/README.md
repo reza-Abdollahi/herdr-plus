@@ -2,9 +2,9 @@
 
 ![Change Diagrams](assets/banner.png)
 
-Compare before-and-after behavior in one Mermaid diagram using recorded session edits or Git changes.
+See what changed as one before-and-after diagram instead of reading a long diff. Compare an agent session's recorded edits, your Git working tree, or a commit, and limit it to a file or folder.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

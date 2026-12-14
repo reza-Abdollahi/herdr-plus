@@ -2,9 +2,9 @@
 
 ![Edits](assets/banner.png)
 
-Review the cumulative file changes recorded by the active agent session and its sub-agents, including work outside Git.
+Everything the agent changed in this session, file by file, as one cumulative diff. Sub-agent work is included and Git is not needed, because the diffs are rebuilt from the session's recorded tool operations.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

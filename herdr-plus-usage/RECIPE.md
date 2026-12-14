@@ -1,8 +1,8 @@
-# Usage Status
+# herdr++ Usage Status
 
 ![Usage Status](preview.png)
 
-The person sees a compact status bar and can open a popover with provider usage limits, reset times, spend, and cache freshness.
+Agent counts and usage limits in the status bar, with a popover for reset times, spend and cache freshness across Claude, Copilot, Codex, OpenCode Go, OpenRouter and Antigravity. Off until you switch it on.
 
 ## What you see
 

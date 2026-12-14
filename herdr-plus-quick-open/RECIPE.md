@@ -1,8 +1,8 @@
-# Quick Open File
+# herdr++ Quick Open
 
 ![Quick Open](preview.png)
 
-The person opens a search popup, types a filename or path, then opens a file in a Better Files tab or enters a folder.
+Press Cmd+O, type part of a file name or path, and open it in the viewer. Tab enters a folder.
 
 ## What you see
 

@@ -2,9 +2,9 @@
 
 ![Quick Open](assets/banner.png)
 
-A focused filename/path picker for opening a file or folder in the active space.
+Press Cmd+O, type part of a file name or path, and open it in the viewer. Tab enters a folder.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

@@ -40,9 +40,9 @@ export function buildBannerHtml({ id, spec, prov, folderRoot, css, png }) {
   if (!KINDS[spec.kind]) throw new Error(`${id}: unknown kind ${spec.kind}`);
   if (spec.facts.length !== 3) throw new Error(`${id}: exactly three facts`);
   const facts = spec.facts.map((f) => `<div class="fact"><div class="tile">${inlineIcon(folderRoot, f.icon ?? spec.icon)}</div><div><b>${esc(f.head)}</b><span>${esc(f.text)}</span></div></div>`).join("");
-  const head = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(spec.title)} — Herdr Plus</title><style>${css}</style></head><body>
+  const head = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(spec.title)} — herdr++</title><style>${css}</style></head><body>
 <div class="banner"><div class="left">
-<div class="chips"><span class="chip kind">${esc(KINDS[spec.kind])}</span><span class="chip">Herdr Plus</span></div>
+<div class="chips"><span class="chip kind">${esc(KINDS[spec.kind])}</span><span class="chip">herdr++</span></div>
 <h1>${esc(spec.title)}</h1><p class="promise">${esc(spec.promise)}</p>
 <div class="facts">${facts}</div>
 <div class="foot"><code>${esc(id)}</code><span>${esc(originLine(prov, id))}</span></div>

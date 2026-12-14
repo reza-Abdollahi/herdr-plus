@@ -1,7 +1,7 @@
 {
-  "title": "Herdr Plus",
+  "title": "herdr++",
   "kind": "layout",
-  "promise": "One layout for working with coding agents.",
+  "promise": "The toolset for serious agentic development.",
   "icon": "assets/icon.svg",
   "facts": [
     {

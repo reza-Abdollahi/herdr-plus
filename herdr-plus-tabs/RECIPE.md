@@ -1,8 +1,8 @@
-# Herdr Plus Tabs
+# herdr++ Tabs
 
 ![Tabs](preview.png)
 
-A tab bar for the Herdr desktop app whose right-hand toolbar builds itself from the mods in the layout. The person sees their tabs, a `+` button, a row of small labelled buttons that toggle side panels, and two small controls at the far end.
+A tab bar whose toolbar builds itself from the mods you install: add a mod, get a button. Back and Forward walk the tabs, panes and spaces you visited, and one key reopens the last closed tab together with its agent session.
 
 ## What you see
 

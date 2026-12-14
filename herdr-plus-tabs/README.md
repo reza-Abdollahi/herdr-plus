@@ -2,7 +2,9 @@
 
 ![Tabs](assets/banner.png)
 
-The tab bar of Herdr Plus: your tabs, a **manifest-driven toolbar**, history navigation and a reopen-closed-tab command. Part of [Herdr Plus](../README.md).
+A tab bar whose toolbar builds itself from the mods you install: add a mod, get a button. Back and Forward walk the tabs, panes and spaces you visited, and one key reopens the last closed tab together with its agent session.
+
+Part of [herdr++](../README.md).
 
 ## What it does
 

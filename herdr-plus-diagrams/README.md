@@ -2,9 +2,9 @@
 
 ![Diagrams](assets/banner.png)
 
-Generate a Mermaid diagram that explains the focused agent's answer, process, or live progress.
+Read an agent's answer as a Mermaid diagram instead of a wall of text. Explain draws the focused answer, Process draws how the work went, and the Live views follow along while the agent works once you press Start. Works with OpenCode, Copilot CLI and Claude Code sessions.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

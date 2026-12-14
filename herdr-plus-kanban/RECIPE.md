@@ -1,8 +1,8 @@
-# Agent Board
+# herdr++ Agent Board
 
 ![Agent board](preview.png)
 
-The person sees a dialog board with task columns, searchable cards, agent state, and controls for starting or reopening work.
+A board for agent work: Backlog, Ready, In progress, Blocked and Done. Launch an agent from a card in a tab or an isolated worktree, and each card follows its agent session.
 
 ## What you see
 

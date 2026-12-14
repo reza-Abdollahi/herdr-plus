@@ -1,6 +1,6 @@
-# Herdr Plus layout
+# herdr++
 
-![Herdr Plus](preview.png)
+![herdr++](preview.png)
 
 The ultimate toolset for a serious engineer doing agentic development. Stop scrolling through long agent sessions: this full-window layout gives Herdr a panel stack for several coding agents at once. Search recent OpenCode, Copilot CLI, Claude Code and Antigravity sessions, open a side chat beside a running agent, and turn an answer, a file or a set of changes into a diagram. See the focused agent's commands, get any of them explained, and jump to an earlier prompt in one click.
 

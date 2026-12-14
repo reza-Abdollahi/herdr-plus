@@ -1,8 +1,8 @@
-# Scheduler
+# herdr++ Scheduler
 
 ![Scheduler](preview.png)
 
-The person sees timed prompts and poll scripts in one panel, with controls to inspect, pause, or run them.
+Timed prompts for your agents and small JavaScript jobs that poll for new items, in one panel. Inspect, pause or run any of them now, and see the next runs on a timeline.
 
 ## What you see
 

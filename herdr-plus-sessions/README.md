@@ -2,9 +2,9 @@
 
 ![Sessions](assets/banner.png)
 
-Browse and resume recent OpenCode, Copilot, Claude Code, and Antigravity conversations, including sessions on connected machines.
+One searchable list of your recent OpenCode, Copilot CLI, Claude Code and Antigravity sessions, on this computer and on connected machines. Search titles or the full conversation text, star the ones you keep, and click a row to jump to its open pane or resume it in a new tab. Restore a saved workspace in one click.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

@@ -2,9 +2,9 @@
 
 ![Tasks](assets/banner.png)
 
-Show the current checklist and completion progress for the focused OpenCode, Copilot, or Claude Code session.
+The focused agent's checklist, always in view: each task's status and how much is done. Read-only, for OpenCode, Copilot CLI and Claude Code sessions.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

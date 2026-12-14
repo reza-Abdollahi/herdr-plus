@@ -2,9 +2,9 @@
 
 ![Better Files](assets/banner.png)
 
-A file tree and viewer for the active space, with Git change marks, Markdown preview, search, and optional local editing.
+A file tree and viewer for the active space with Git change marks, Markdown preview, search and optional editing. It is the viewer the other herdr++ panels open files in.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

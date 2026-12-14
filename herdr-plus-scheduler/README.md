@@ -2,9 +2,9 @@
 
 ![Scheduler](assets/banner.png)
 
-A scheduler panel for timed agent prompts and JavaScript jobs that poll for new items.
+Timed prompts for your agents and small JavaScript jobs that poll for new items, in one panel. Inspect, pause or run any of them now, and see the next runs on a timeline.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

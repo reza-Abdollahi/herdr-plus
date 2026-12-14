@@ -2,9 +2,9 @@
 
 ![Markdown link preview](assets/banner.png)
 
-A terminal link handler that opens clicked local Markdown files in the Herdr Plus file viewer.
+Cmd-click a local Markdown path in an agent's terminal output and read it rendered in a Herdr tab, instead of hunting for the file.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

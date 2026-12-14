@@ -1,8 +1,8 @@
-# Prompts
+# herdr++ Prompts
 
 ![Prompts](preview.png)
 
-A person sees the user prompts from the focused agent session and can select one to find it in that agent's terminal.
+The prompts you sent in the focused session, in a list. Click one and the terminal scrolls to it, so you never page back by hand through a long session. Works with OpenCode, Copilot CLI and Claude Code.
 
 ## What you see
 

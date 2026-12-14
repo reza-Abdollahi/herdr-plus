@@ -2,9 +2,9 @@
 
 ![Agent board](assets/banner.png)
 
-A Kanban board for tracking tasks and launching or reopening coding-agent sessions.
+A board for agent work: Backlog, Ready, In progress, Blocked and Done. Launch an agent from a card in a tab or an isolated worktree, and each card follows its agent session.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

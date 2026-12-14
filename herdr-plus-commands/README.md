@@ -2,9 +2,9 @@
 
 ![Commands](assets/banner.png)
 
-Browse shell commands and outputs recorded by the active agent session and its sub-agents.
+Every shell command an agent ran, in time order, with exit status, duration and an output preview, sub-agents included. Show only the failures, read the full output, and ask for a one-sentence explanation of any command. Reads OpenCode, Copilot CLI, Claude Code and Antigravity sessions.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

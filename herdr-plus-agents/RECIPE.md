@@ -1,8 +1,8 @@
-# Agents
+# herdr++ Agents
 
 ![Agents](preview.png)
 
-The person sees agents grouped by urgency or space, with their helpers, status, and controls to revisit work.
+An agents list sorted by who needs you: Needs you, Done, Working, Idle. Helpers and sub-agents nest under their parent, agents that share a tab are bracketed, pinned agents stay on top, and you can mark one unread.
 
 ## What you see
 

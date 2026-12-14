@@ -1,8 +1,8 @@
-# Markdown Link Preview
+# herdr++ Markdown Links
 
 ![Markdown link preview](preview.png)
 
-The person Cmd-clicks a local Markdown link in a terminal and sees that file open in a Herdr file-viewer tab.
+Cmd-click a local Markdown path in an agent's terminal output and read it rendered in a Herdr tab, instead of hunting for the file.
 
 ## What you see
 

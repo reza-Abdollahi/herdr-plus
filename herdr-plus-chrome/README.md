@@ -2,9 +2,9 @@
 
 ![Workspace Chrome](assets/banner.png)
 
-Layout chrome for the Herdr Plus window: brand/search controls, a sidebar toggle, and optional footer actions.
+A compact top row with the brand and one control for search and commands, a sidebar that folds to a rail, and a footer for settings and Add machine.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

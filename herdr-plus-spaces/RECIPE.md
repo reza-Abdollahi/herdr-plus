@@ -1,8 +1,8 @@
-# Spaces
+# herdr++ Spaces
 
 ![Spaces](preview.png)
 
-The person sees a machine-grouped list of workspaces, with Git details and worktree spaces placed beneath their main repository.
+A spaces list grouped by machine, with the branch and worktree of each space and a number for quick switching. Worktree spaces sit under their main repository.
 
 ## What you see
 

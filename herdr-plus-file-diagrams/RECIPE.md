@@ -1,8 +1,8 @@
-# File Diagrams
+# herdr++ File Diagrams
 
 ![File Diagrams](preview.png)
 
-A person sees a local file picker and a Generate action that produces a zoomable Mermaid diagram and plain-language explanation for one text file.
+Pick a file, press Generate, and get a zoomable Mermaid diagram plus a short plain-language summary. A quick way to understand code an agent just wrote or touched. Text files up to 100,000 bytes.
 
 ## What you see
 

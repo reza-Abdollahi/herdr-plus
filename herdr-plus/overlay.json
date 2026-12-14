@@ -25,6 +25,7 @@
   "nodes": {
     "root": {
       "set": {
+        "title": "herdr++",
         "cloned_from": {
           "name": "main",
           "version": "0.1.21"

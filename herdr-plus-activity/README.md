@@ -2,9 +2,9 @@
 
 ![Agent File Activity](assets/banner.png)
 
-Show which files the focused agent session read or changed, grouped by folder or project.
+A treemap of the files the focused agent read or edited, grouped by folder or project, so you can see where it spent its effort. Click any file to open it.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

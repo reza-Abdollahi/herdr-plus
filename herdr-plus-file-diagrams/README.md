@@ -2,9 +2,9 @@
 
 ![File Diagrams](assets/banner.png)
 
-Explain one local UTF-8 text file with a Mermaid diagram and a short plain-language summary.
+Pick a file, press Generate, and get a zoomable Mermaid diagram plus a short plain-language summary. A quick way to understand code an agent just wrote or touched. Text files up to 100,000 bytes.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

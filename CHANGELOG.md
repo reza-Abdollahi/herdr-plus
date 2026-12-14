@@ -12,6 +12,7 @@ First public extraction of the author's Herdr setup:
 - Per-folder licences, notices and upstream records.
 - One design language: shared tokens (`shared/kit/ui-tokens.js`) for radii and borders, adopted by all mods and enforced by the `design` check. Every panel is the same framed card: a 1 px theme border, a `md` radius and the background colour.
 - `tools/home-status.mjs` (installed home vs repo, pull hot-fixes) and `tools/migrate-home.mjs` (old-name homes, with backup and undo).
+- Public text is branded herdr++: the layout's Settings title, the gallery card text (first RECIPE paragraph and `# herdr++ <name>` heading of every folder), the README intros and the banners. Repository, folder, mod and layout ids are unchanged.
 - Previews and banners for every folder (Activity, Tasks and Diagrams use their banner as the preview).
 - The installer runs `npm ci` for mods that ship a `package-lock.json` (the diagram helper), restores `node_modules` from the backup on a `--force` reinstall with an unchanged lockfile, and has `--no-deps`. This also covers `migrate-home`, which dropped `node_modules` and left Diagrams, File Diagrams and Change Diagrams unable to load.
 - The diagram helper loads its renderer only when it draws. Model lookup and other commands work without `node_modules`; drawing without it fails before any model call, with the exact `npm ci` command to run.

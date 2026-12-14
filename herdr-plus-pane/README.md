@@ -2,9 +2,9 @@
 
 ![Pane header](assets/banner.png)
 
-A pane header that identifies its terminal and provides pane, tab, pin, and side-chat controls.
+A pane header made for agent work. It shows the terminal, folder, branch and agent status, and adds a side chat button (⌘⌥S) that starts a second agent beside the first, a menu that moves a running terminal to another tab, and a pin that docks one terminal on the right.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

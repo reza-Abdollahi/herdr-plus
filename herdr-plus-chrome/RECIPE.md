@@ -1,8 +1,8 @@
-# Workspace Chrome
+# herdr++ Chrome
 
 ![Workspace Chrome](preview.png)
 
-The person sees a compact branded top row and, when configured, a footer for settings and machine setup.
+A compact top row with the brand and one control for search and commands, a sidebar that folds to a rail, and a footer for settings and Add machine.
 
 ## What you see
 

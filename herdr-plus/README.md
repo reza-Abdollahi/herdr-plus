@@ -1,8 +1,8 @@
-# Herdr Plus layout
+# herdr++ layout
 
-![Herdr Plus](assets/banner.png)
+![herdr++](assets/banner.png)
 
-The `herdr-plus` layout for the Herdr desktop app: Herdr's own `main` window with a richer sidebar, a tab bar with an extensible toolbar, and a stack of agent-oriented panels on the right. Installing this folder installs every Herdr Plus mod. Part of [Herdr Plus](../README.md).
+**The ultimate toolset for a serious engineer doing agentic development.** The `herdr-plus` layout is Herdr's own `main` window with a richer sidebar, a tab bar with an extensible toolbar, and a stack of agent panels on the right. Search sessions across OpenCode, Copilot CLI, Claude Code and Antigravity, open a side chat beside a running agent, pin or move agent panes, go back and forward through the tabs you visited, read answers as diagrams, see and explain every command an agent ran, and jump to any prompt. Installing this folder installs every herdr++ mod. Part of [herdr++](../README.md).
 
 ## Install
 

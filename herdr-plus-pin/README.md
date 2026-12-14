@@ -2,9 +2,9 @@
 
 ![Pinned pane](assets/banner.png)
 
-The companion of the pane header's pin button. It fills the old pane while its terminal is pinned to the right-side dock, and it unpins the terminal.
+Keep one terminal in view while you work. The pane header's pin button docks it on the right, leaves a striped placeholder with an Unpin button in its old spot, and Unpin puts it back. One pinned terminal at a time.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

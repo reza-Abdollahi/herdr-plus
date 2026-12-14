@@ -1,8 +1,8 @@
-# Edits
+# herdr++ Edits
 
 ![Edits](preview.png)
 
-A person sees a file list for the active agent session, with recorded change counts and a read-only cumulative diff for each selected file.
+Everything the agent changed in this session, file by file, as one cumulative diff. Sub-agent work is included and Git is not needed, because the diffs are rebuilt from the session's recorded tool operations.
 
 ## What you see
 

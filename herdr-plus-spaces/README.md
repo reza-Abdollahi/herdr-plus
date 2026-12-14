@@ -2,9 +2,9 @@
 
 ![Spaces](assets/banner.png)
 
-A spaces sidebar that groups workspaces by machine and shows their current Git and worktree context.
+A spaces list grouped by machine, with the branch and worktree of each space and a number for quick switching. Worktree spaces sit under their main repository.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

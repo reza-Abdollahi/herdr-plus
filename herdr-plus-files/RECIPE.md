@@ -1,8 +1,8 @@
-# Better Files
+# herdr++ Files
 
 ![Better Files](preview.png)
 
-The person sees the active folder as a tree and opens files in a searchable, Markdown-aware viewer.
+A file tree and viewer for the active space with Git change marks, Markdown preview, search and optional editing. It is the viewer the other herdr++ panels open files in.
 
 ## What you see
 

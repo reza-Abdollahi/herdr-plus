@@ -1,6 +1,6 @@
-# Tasks
+# herdr++ Tasks
 
-A person sees the active agent's checklist with task statuses and a summary of completed and remaining work.
+The focused agent's checklist, always in view: each task's status and how much is done. Read-only, for OpenCode, Copilot CLI and Claude Code sessions.
 
 ## What you see
 

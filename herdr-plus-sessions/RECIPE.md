@@ -1,8 +1,8 @@
-# Sessions
+# herdr++ Sessions
 
 ![Sessions](preview.png)
 
-A person sees a Sessions panel with recent conversations from four local agent tools and connected machines, plus controls to search, star, reopen, and restore a saved workspace.
+One searchable list of your recent OpenCode, Copilot CLI, Claude Code and Antigravity sessions, on this computer and on connected machines. Search titles or the full conversation text, star the ones you keep, and click a row to jump to its open pane or resume it in a new tab. Restore a saved workspace in one click.
 
 ## What you see
 

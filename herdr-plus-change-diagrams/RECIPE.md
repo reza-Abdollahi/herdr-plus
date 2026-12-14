@@ -1,8 +1,8 @@
-# Change Diagrams
+# herdr++ Change Diagrams
 
 ![Change Diagrams](preview.png)
 
-A person sees a comparison of session edits, Git working-tree changes, or a commit, then can generate one before-and-after Mermaid diagram.
+See what changed as one before-and-after diagram instead of reading a long diff. Compare an agent session's recorded edits, your Git working tree, or a commit, and limit it to a file or folder.
 
 ## What you see
 

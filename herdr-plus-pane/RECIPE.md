@@ -1,8 +1,8 @@
-# Pane Header
+# herdr++ Pane Header
 
 ![Pane header](preview.png)
 
-Each framed terminal pane has a header with its name, location, status, and controls for working with that pane.
+A pane header made for agent work. It shows the terminal, folder, branch and agent status, and adds a side chat button (⌘⌥S) that starts a second agent beside the first, a menu that moves a running terminal to another tab, and a pin that docks one terminal on the right.
 
 ## What you see
 

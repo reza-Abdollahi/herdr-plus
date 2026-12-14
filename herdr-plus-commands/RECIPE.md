@@ -1,8 +1,8 @@
-# Commands
+# herdr++ Commands
 
 ![Commands](preview.png)
 
-A person sees a chronological command history for the focused agent session, with outcome previews and a detail view for a selected command.
+Every shell command an agent ran, in time order, with exit status, duration and an output preview, sub-agents included. Show only the failures, read the full output, and ask for a one-sentence explanation of any command. Reads OpenCode, Copilot CLI, Claude Code and Antigravity sessions.
 
 ## What you see
 

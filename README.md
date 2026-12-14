@@ -1,8 +1,8 @@
-# Herdr Plus
+# herdr++
 
-**The ultimate toolset for a serious engineer doing agentic development.** Herdr Plus is a layout and 21 mods for the [Herdr](https://herdr.dev) desktop app. They turn one window into a workbench for running several coding agents at once. Stop scrolling through long agent sessions: search recent sessions, open a side chat beside a running agent, turn an answer, a file or a set of changes into a diagram, and see every command an agent ran. The mods read the session files your agents already write, so the agents need no changes.
+**The ultimate toolset for a serious engineer doing agentic development.** herdr++ (the `herdr-plus` repository) is a layout and 21 mods for the [Herdr](https://herdr.dev) desktop app. They turn one window into a workbench for running several coding agents at once. Stop scrolling through long agent sessions: search recent sessions, open a side chat beside a running agent, turn an answer, a file or a set of changes into a diagram, and see every command an agent ran. The mods read the session files your agents already write, so the agents need no changes.
 
-Install the whole **`herdr-plus`** layout, or just the one mod you want. Every mod is a separate folder with its own README, recipe, tests and licence.
+Install the whole **`herdr-plus`** layout, or just the one mod you want. Every mod is a separate folder with its own README, recipe, tests and licence, and each is listed separately in the [Herdr gallery](https://herdr.dev/gallery) as "herdr++ <name>".
 
 > Status: first public release, tested on Herdr app 0.1.21 / core 0.1.23 (see [COMPAT.md](COMPAT.md)). Previews and banners: [docs/previews.md](docs/previews.md).
 

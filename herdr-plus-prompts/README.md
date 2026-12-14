@@ -2,9 +2,9 @@
 
 ![Prompts](assets/banner.png)
 
-Read the prompts sent to the focused OpenCode, Copilot, or Claude Code session and jump to a selected prompt in its terminal.
+The prompts you sent in the focused session, in a list. Click one and the terminal scrolls to it, so you never page back by hand through a long session. Works with OpenCode, Copilot CLI and Claude Code.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

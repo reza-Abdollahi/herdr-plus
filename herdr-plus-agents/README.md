@@ -2,9 +2,9 @@
 
 ![Agents](assets/banner.png)
 
-An Agents sidebar that groups running agents and helpers by priority or by space, with controls to focus and pin them.
+An agents list sorted by who needs you: Needs you, Done, Working, Idle. Helpers and sub-agents nest under their parent, agents that share a tab are bracketed, pinned agents stay on top, and you can mark one unread.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 

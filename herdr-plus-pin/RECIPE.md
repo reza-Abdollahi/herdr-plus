@@ -1,6 +1,6 @@
-# Pinned Pane
+# herdr++ Pin
 
-The pane header's pin button moves a terminal to a dock on the right. This mod fills the old pane with a placeholder and does the park and restore steps.
+Keep one terminal in view while you work. The pane header's pin button docks it on the right, leaves a striped placeholder with an Unpin button in its old spot, and Unpin puts it back. One pinned terminal at a time.
 
 ## What you see
 

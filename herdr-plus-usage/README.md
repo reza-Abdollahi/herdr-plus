@@ -2,9 +2,9 @@
 
 ![Usage Status](assets/banner.png)
 
-A status bar with agent counts, window zoom, and usage-limit details for supported coding-agent providers.
+Agent counts and usage limits in the status bar, with a popover for reset times, spend and cache freshness across Claude, Copilot, Codex, OpenCode Go, OpenRouter and Antigravity. Off until you switch it on.
 
-Part of [Herdr Plus](../README.md).
+Part of [herdr++](../README.md).
 
 ## What it does
 
