@@ -26,6 +26,7 @@ const callable = () => {};
 const calls = [];
 let dialogResult = "activity-dialog";
 let live = false;
+let layoutTree;
 const requests = [];
 const activity = { session: { title: "Loaded session", cwd: "/repo" }, files: [{ path: "/repo/tiny.ts", reads: 2, edits: 1 }] };
 let activityResponse = activity;
@@ -33,7 +34,8 @@ const rendered = { ratio: 0.8, regions: [
   { x: 0, y: 0, w: 0.5, h: 0.5, file: true, label: "tiny.ts", fill: "#28678b", stroke: "#28678b", color: "#ffffff" },
 ] };
 const herdr = {
-  ...Object.fromEntries(`appHome layout panes props readTextFile setShared shared spaces terminals`.split(" ").map((name) => [name, callable])),
+  ...Object.fromEntries(`appHome panes props readTextFile setShared shared spaces terminals`.split(" ").map((name) => [name, callable])),
+  layout: () => layoutTree,
   checking: () => !live,
   focused: () => ({ tab: "tab-one", space: "space-one" }),
   settings: () => ({ zoom: 1 }),
@@ -156,6 +158,30 @@ test("file rows open the original path in a viewer dialog on the activity's mach
         path: file.path, root: file.path.slice(0, file.path.lastIndexOf("/")), on: machine,
       });
     }
+  }
+});
+
+test("the sidebar counts as shown when its block id differs from the mod id", () => {
+  // Mirrors herdr-plus.json: the block is "session-file-activity", the mod is "herdr-plus-activity".
+  const tree = (hidden, active) => ({
+    id: "root", children: [{ id: "panel", hidden, children: [{ id: "panel-body", type: "stack", active, children: [
+      { id: "files", type: "block", content: { mod: "herdr-plus-files" } },
+      { id: "session-file-activity", type: "block", content: { mod: "herdr-plus-activity" } },
+    ] }] }],
+  });
+  const view = new main.namespace.default();
+  view.init({});
+  try {
+    layoutTree = tree(false, "session-file-activity");
+    assert.equal(view.shown(), true);
+    layoutTree = tree(false, "files");
+    assert.equal(view.shown(), false);
+    layoutTree = tree(true, "session-file-activity");
+    assert.equal(view.shown(), false);
+    layoutTree = undefined;
+    assert.equal(view.shown(), false);
+  } finally {
+    layoutTree = undefined;
   }
 });
 

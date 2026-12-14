@@ -49,17 +49,24 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
+// Mirrors herdr-plus.json: the panel holds a stack whose block id ("agent-tasks") differs from the mod id.
+const panelLayout = ({ hidden = false, active = "agent-tasks" } = {}) => ({
+  id: "root",
+  children: [{
+    id: "panel", hidden, children: [{
+      id: "panel-body", type: "stack", active, children: [
+        { id: "files", type: "block", content: { mod: "herdr-plus-files" } },
+        { id: "agent-tasks", type: "block", content: { mod: "herdr-plus-tasks" } },
+      ],
+    }],
+  }],
+});
+
 async function loadTasksHarness(options = {}) {
   const state = {
     checking: options.checking ?? false,
     window: options.window ?? { visible: true },
-    layout: options.layout ?? {
-      id: "root",
-      children: [
-        { id: "panel", hidden: false, children: [] },
-        { id: "panel-body", active: "herdr-plus-tasks", children: [{ id: "herdr-plus-tasks" }] },
-      ],
-    },
+    layout: options.layout ?? panelLayout(),
     focused: options.focused ?? { tab: "tb1", space: "sp1", terminal: "t1", agent: null },
     agents: options.agents ?? [{ address: "t1", tab: "tb1", space: "sp1", app: "opencode", title: "Session 1", program: { key: "opencode", name: "OpenCode", agent: true } }],
     terminals: options.terminals ?? [{ address: "t1", app: "opencode", title: "Session 1", cwd: "/repo", program: { key: "opencode", name: "OpenCode", agent: true } }],
@@ -206,7 +213,7 @@ test("checking() and hidden panel/window suppress all I/O", async () => {
 
   const hiddenPanel = await loadTasksHarness({
     checking: false,
-    layout: { id: "root", children: [{ id: "panel", hidden: true }, { id: "panel-body", active: "herdr-plus-tasks", children: [{ id: "herdr-plus-tasks" }] }] },
+    layout: panelLayout({ hidden: true }),
   });
   hiddenPanel.view.render(hiddenPanel.cx);
   await hiddenPanel.drain();
@@ -214,11 +221,22 @@ test("checking() and hidden panel/window suppress all I/O", async () => {
 
   const inactiveTab = await loadTasksHarness({
     checking: false,
-    layout: { id: "root", children: [{ id: "panel", hidden: false }, { id: "panel-body", active: "files", children: [{ id: "herdr-plus-tasks" }] }] },
+    layout: panelLayout({ active: "files" }),
   });
   inactiveTab.timers[0].fn(inactiveTab.cx);
   await inactiveTab.drain();
   assert.equal(inactiveTab.hcCalls.length, 0);
+});
+
+test("the panel counts as shown when its block id differs from the mod id", async () => {
+  const shown = await loadTasksHarness();
+  assert.equal(shown.view.shown(), true);
+  shown.view.render(shown.cx);
+  await shown.drain();
+  assert.ok(shown.hcCalls.length > 0, "a shown panel must refresh");
+  assert.equal((await loadTasksHarness({ layout: panelLayout({ active: "files" }) })).view.shown(), false);
+  assert.equal((await loadTasksHarness({ layout: panelLayout({ hidden: true }) })).view.shown(), false);
+  assert.equal((await loadTasksHarness({ layout: { id: "root", children: [] } })).view.shown(), false);
 });
 
 test("async stale response from earlier terminal never leaks after focus changes", async () => {

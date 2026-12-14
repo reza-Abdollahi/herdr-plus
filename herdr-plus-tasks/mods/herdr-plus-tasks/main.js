@@ -41,11 +41,14 @@ export const REMOTE_BOOTSTRAP = [
 let remotePromptsScript;
 let remoteTasksScript;
 
-function find(node, id) {
-  if (node?.id === id) return node;
-  for (const child of node?.children ?? []) {
-    const match = find(child, id);
-    if (match) return match;
+// The layout names the block that hosts this mod (for example "agent-tasks"); that id is not the mod id.
+function slotPath(node, trail = []) {
+  if (!node) return null;
+  const here = [...trail, node];
+  if (node.content?.mod === MOD) return here;
+  for (const child of node.children ?? []) {
+    const found = slotPath(child, here);
+    if (found) return found;
   }
   return null;
 }
@@ -119,8 +122,8 @@ export default class AgentTasks extends View {
 
   shown() {
     if (this.overlay) return true;
-    const root = layout();
-    return !find(root, "panel")?.hidden && find(root, "panel-body")?.active === MOD;
+    const path = slotPath(layout());
+    return Boolean(path && path.every((node, i) => !node.hidden && (node.type !== "stack" || node.active === path[i + 1]?.id)));
   }
 
   cachedConfig(machine, directory) {
