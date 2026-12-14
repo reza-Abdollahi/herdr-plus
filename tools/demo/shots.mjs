@@ -43,6 +43,15 @@ const space = () => JSON.parse(herdr("ls").stdout ?? "{}").spaces?.find((s) => s
 
 const agentTerminal = () => space()?.tabs?.[0]?.terminals?.[0]?.terminal;
 
+async function selectSpace(name) {
+  const all = JSON.parse(herdr("ls").stdout ?? "{}").spaces ?? [];
+  const index = all.findIndex((item) => item.name === name);
+  if (index >= 0) {
+    doCmd("space.select", { index: index + 1 });
+    await sleep(900);
+  }
+}
+
 async function panel(child, wait = focus ? 6000 : 3000, focusAgent = true) {
   const terminal = agentTerminal();
   if (terminal && focusAgent) doCmd("pane.focus", { terminal });
@@ -104,7 +113,14 @@ async function sessionsPanel() {
 const SHOTS = [
   { folder: "herdr-plus-sessions", focus: true, run: sessionsPanel },
   { folder: "herdr-plus", focus: true, run: async () => { await panel("sessions", 2500); }, after: bindSessions },
-  ...PANELS.filter(([folder]) => folder !== "herdr-plus-sessions").map(([folder, block]) => ({ folder, focus: SESSION_PANELS.includes(block), run: async () => { await panel(block, WAIT[block]); } })),
+  ...PANELS.filter(([folder]) => folder !== "herdr-plus-sessions").map(([folder, block]) => ({
+    folder,
+    focus: SESSION_PANELS.includes(block),
+    run: async () => {
+      if (folder === "herdr-plus-activity") await selectSpace("docs-site");
+      await panel(block, WAIT[block]);
+    },
+  })),
   { folder: "herdr-plus-files", after: closeViewers, run: async () => { await viewer(path.join(code("acme-shop"), "src/cart.js"), "cart.js"); await panel("files", undefined, false); } },
   { folder: "herdr-plus-md-links", after: closeViewers, run: async () => { await hidePanel(); await viewer(path.join(code("acme-shop"), "README.md"), "README.md"); } },
   { folder: "herdr-plus-kanban", keepOverlay: true, run: async () => { await hidePanel(); doCmd("mod.open", { name: "herdr-plus-kanban" }); await sleep(3000); }, after: closeOverlays },
@@ -113,8 +129,16 @@ const SHOTS = [
   { folder: "herdr-plus-pane", run: async () => { await hidePanel(); doCmd("pane.split", { direction: "right", argv: [agent, "copilot", "idle", "Review the checkout PR", "Waiting for your review."] }); await sleep(2500); } },
   { folder: "herdr-plus-pin", run: async () => { await hidePanel(); doCmd("pane.split", { direction: "right", argv: [agent, "copilot", "idle", "Review the checkout PR", "Waiting for your review."] }); await sleep(2500); doCmd("herdr-plus-pane.pin"); await sleep(12000); } },
   { folder: "herdr-plus-spaces", run: async () => { doCmd("space.select", { index: 1 }); await hidePanel(); } },
-  { folder: "herdr-plus-agents", run: async () => { await hidePanel(); } },
-  { folder: "herdr-plus-chrome", run: async () => { await hidePanel(); } },
+  { folder: "herdr-plus-agents", run: async () => {
+    await hidePanel();
+    if (only.length && !only.includes("herdr-plus-pin")) {
+      doCmd("pane.split", { direction: "right", argv: [agent, "copilot", "idle", "Review the checkout PR", "Waiting for your review."] });
+      await sleep(2500);
+      doCmd("herdr-plus-pane.pin");
+      await sleep(12000);
+    }
+  } },
+  { folder: "herdr-plus-chrome", run: async () => { await hidePanel(); await sleep(5000); } },
   { folder: "herdr-plus-usage", run: async () => { await hidePanel(); } },
 ];
 

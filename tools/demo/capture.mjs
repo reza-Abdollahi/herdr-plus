@@ -103,7 +103,7 @@ function setup() {
   fs.writeFileSync(path.join(appHome, "window.json"), JSON.stringify({ state: "normal", bounds: [30, 30, W, H] }));
   fs.writeFileSync(path.join(appHome, "update-notes.json"), JSON.stringify({ last_run: "0.1.21", presented: ["0.1.17", "0.1.19"] }));
   fs.writeFileSync(path.join(base, "env.sh"), [`export HOME=${home} XDG_CONFIG_HOME=${env.XDG_CONFIG_HOME} XDG_STATE_HOME=${env.XDG_STATE_HOME} XDG_DATA_HOME=${env.XDG_DATA_HOME} HERDR_APP_HOME=${appHome}`, `export PATH=${path.join(home, ".local/bin")}:$PATH`, "unset HC_TERMINAL_SOCKET HC_TERMINAL_ID HERDR_PLUS_AUDIT", ""].join("\n"));
-  fs.writeFileSync(path.join(appHome, "shared.json"), JSON.stringify({ "herdr-plus.toolbar.density": "normal", "frame.welcomed": "finished", "workspace.panels": ["files", "changes"] }));
+  fs.writeFileSync(path.join(appHome, "shared.json"), JSON.stringify({ "agents.sort": "grouped", "herdr-plus.toolbar.density": "normal", "frame.welcomed": "finished", "workspace.panels": ["files", "changes"] }));
   const fakeAgent = path.join(base, "fake-agent.sh");
   fs.copyFileSync(path.join(root, "tools/demo/fake-agent.sh"), fakeAgent);
   fs.chmodSync(fakeAgent, 0o755);

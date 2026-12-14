@@ -1,20 +1,20 @@
 {
   "title": "Workspace Chrome",
   "kind": "chrome",
-  "promise": "A clean top row and footer.",
+  "promise": "A shortcut-aware command bar for joined panes.",
   "icon": "mods/herdr-plus-chrome/sidebar.svg",
   "facts": [
     {
-      "head": "Search or run",
-      "text": "One control for the palette"
+      "head": "Palette at hand",
+      "text": "Search or run with the key hint"
     },
     {
-      "head": "Sidebar",
+      "head": "Look-aware toggle",
       "text": "Fold, hide or expand"
     },
     {
-      "head": "Footer",
-      "text": "Settings and Add machine"
+      "head": "Joined panes",
+      "text": "Compact chrome for the merged window"
     }
   ],
   "shot": {
@@ -30,14 +30,14 @@
         "n": 1,
         "x": 0.2,
         "y": 0.1183,
-        "text": "Search or run",
+        "text": "Shortcut hint",
         "side": "right"
       },
       {
         "n": 2,
         "x": 0.377,
         "y": 0.0552,
-        "text": "Fold the sidebar",
+        "text": "Look-aware toggle",
         "side": "right"
       }
     ]

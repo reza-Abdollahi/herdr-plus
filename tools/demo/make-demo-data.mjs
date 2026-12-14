@@ -111,6 +111,16 @@ for (const repo of repos) {
   }
 }
 
+for (const [file, text] of [
+  ["src/api/search.js", "export function searchIndex(query) { return query.trim(); }\n"],
+  ["src/search/index.js", "export function normalizeQuery(value) { return value.trim(); }\n"],
+  ["src/pricing/tax.js", "export const taxRate = 0.15;\n"],
+  ["src/components/ResultList.js", "export function renderResults(items) { return items; }\n"],
+  ["tests/search.test.js", "// Fictional Acme Docs search tests.\n"],
+  ["docs/search.md", "# Search API\n\nSearches the fictional Acme Docs catalogue.\n"],
+  ["src/legacy/cache.js", "export const oldSearchCache = new Map();\n"],
+]) write(`code/docs-site/${file}`, text);
+
 const scenarios = [
   ["Add guest checkout", 0], ["Fix flaky cart test", 0],
   ["Draft release notes", 1], ["Document the search API", 2],
@@ -178,7 +188,20 @@ for (let i = 0; i < scenarios.length; i++) {
   write(`${cpRoot}/events.jsonl`, jsonl(cpEvents));
   write(`${cpRoot}/plan.md`, "# Demo tasks\n\n- [x] Update the demo example\n- [ ] Review the next steps\n");
 
+  const activityTools = repo.name === "docs-site" ? [
+    { type: "tool", name: "read", id: "read-app", state: { status: "completed", input: { filePath: file }, output: repo.old } },
+    { type: "tool", name: "read", id: "read-api", state: { status: "completed", input: { filePath: path.join(cwd, "src/api/search.js") }, output: "export function searchIndex(query) { return query.trim(); }" } },
+    { type: "tool", name: "read", id: "read-tests", state: { status: "completed", input: { filePath: path.join(cwd, "tests/search.test.js") }, output: "// Fictional Acme Docs search tests." } },
+    { type: "tool", name: "read", id: "read-docs", state: { status: "completed", input: { filePath: path.join(cwd, "docs/search.md") }, output: "# Search API\n\nSearches the fictional Acme Docs catalogue." } },
+    { type: "tool", name: "read", id: "read-index", state: { status: "completed", input: { filePath: path.join(cwd, "src/search/index.js") }, output: "export function normalizeQuery(value) { return value.trim(); }" } },
+    { type: "tool", name: "edit", id: "edit-index", state: { status: "completed", input: { filePath: path.join(cwd, "src/search/index.js"), oldString: "return value.trim();", newString: "return value.trim().toLowerCase();" }, metadata: { filediff: { before: "export function normalizeQuery(value) { return value.trim(); }\n", after: "export function normalizeQuery(value) { return value.trim().toLowerCase(); }\n" } } } },
+    { type: "tool", name: "edit", id: "edit-tax", state: { status: "completed", input: { filePath: path.join(cwd, "src/pricing/tax.js"), oldString: "0.15", newString: "0.16" }, metadata: { filediff: { before: "export const taxRate = 0.15;\n", after: "export const taxRate = 0.16;\n" } } } },
+    { type: "tool", name: "apply_patch", id: "delete-cache", state: { status: "completed", input: { patchText: `*** Begin Patch
+*** Delete File: src/legacy/cache.js
+*** End Patch` }, output: "Updated src/legacy/cache.js" } },
+  ] : [];
   const ocTools = [
+    ...activityTools,
     { type: "tool", name: "edit", id: "edit-1", state: { status: "completed", input: { filePath: file, oldString: oldLine, newString: newLine }, metadata: { filediff: { before: repo.old, after: repo.updated } } } },
     { type: "tool", name: "shell", id: "shell-1", state: { status: "completed", input: { command: "npm test" }, metadata: { exit: 0 }, output: "All tests passed\n" } },
     { type: "tool", name: "todowrite", id: "todo-1", state: { status: "completed", input: { todos: tasks } } },

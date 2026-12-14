@@ -1,43 +1,43 @@
 {
   "title": "Agent File Activity",
   "kind": "panel",
-  "promise": "Which files did the agent read or change?",
+  "promise": "See what the agent read, changed, and deleted.",
   "icon": "mods/herdr-plus-activity/treemap.svg",
   "facts": [
     {
-      "head": "Reads and edits",
-      "text": "Per folder or per project"
+      "head": "Four states",
+      "text": "Read-only, changed, both, deleted"
     },
     {
-      "head": "Treemap",
-      "text": "Spot hot spots at a glance"
+      "head": "Group paths",
+      "text": "Folders or projects"
     },
     {
-      "head": "Zoom",
-      "text": "Open any file from the map"
+      "head": "Hot spots",
+      "text": "More activity, larger tile"
     }
   ],
   "shot": {
     "file": "screenshots/in-app.png",
     "crop": {
-      "x": 600,
+      "x": 700,
       "y": 0,
-      "w": 1000,
-      "h": 634
+      "w": 900,
+      "h": 570
     },
     "callouts": [
       {
         "n": 1,
-        "x": 0.775,
-        "y": 0.174,
+        "x": 0.75,
+        "y": 0.19,
         "text": "Folders or projects",
         "side": "left"
       },
       {
         "n": 2,
-        "x": 0.82,
-        "y": 0.68,
-        "text": "File treemap",
+        "x": 0.78,
+        "y": 0.33,
+        "text": "Red deleted · green both",
         "side": "left"
       }
     ]

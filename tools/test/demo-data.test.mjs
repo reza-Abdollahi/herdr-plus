@@ -84,6 +84,18 @@ test("fictional demo data works with every provider and extractor", () => {
         const edits = extract(home, "edits", { candidates });
         assert.ok(edits.files.some((f) => f.path === path.join(session.cwd, "src/app.js") && f.add > 0 && f.del > 0), JSON.stringify(edits));
         counts.edits += edits.files.length;
+        if (provider === "opencode" && session.cwd.endsWith(`${path.sep}docs-site`)) {
+          const activity = extract(home, "edits", { mode: "fileActivity", scope: "focused", candidates, groupBy: "folders" });
+          const byPath = new Map(activity.files.map((file) => [file.path, file]));
+          const both = byPath.get(path.join(session.cwd, "src/app.js"));
+          const readOnly = byPath.get(path.join(session.cwd, "tests/search.test.js"));
+          const changedOnly = byPath.get(path.join(session.cwd, "src/pricing/tax.js"));
+          const deleted = byPath.get(path.join(session.cwd, "src/legacy/cache.js"));
+          assert.ok(both?.reads > 0 && both.edits > 0, JSON.stringify(activity));
+          assert.ok(readOnly?.reads > 0 && readOnly.edits === 0, JSON.stringify(activity));
+          assert.ok(changedOnly?.reads === 0 && changedOnly.edits > 0, JSON.stringify(activity));
+          assert.equal(deleted?.deleted, true, JSON.stringify(activity));
+        }
         const commands = extract(home, "commands", { candidates });
         assert.deepEqual(commands.commands.map((c) => c.command), ["npm test", "git status"]);
         assert.ok(commands.commands.every((c) => c.exitCode === 0));

@@ -1,52 +1,29 @@
 {
   "title": "Agents",
   "kind": "chrome",
-  "promise": "See which agents need you.",
+  "promise": "Keep docked agents in your list.",
   "icon": "mods/herdr-plus-agents/icons/layers.svg",
   "facts": [
     {
-      "head": "By priority",
-      "text": "Needs you, working, idle"
+      "head": "Pinned pane",
+      "text": "Docked agents stay listed"
     },
     {
-      "head": "Or by space",
-      "text": "Group the list your way"
+      "head": "Helper trees",
+      "text": "Fold by parent; blockers stay visible"
     },
     {
-      "head": "Pin",
-      "text": "Keep key agents on top"
+      "head": "Mark unread",
+      "text": "Bring finished turns back to Needs you"
     }
   ],
   "shot": {
     "file": "screenshots/in-app.png",
     "crop": {
       "x": 0,
-      "y": 330,
-      "w": 1000,
-      "h": 634
-    },
-    "callouts": [
-      {
-        "n": 1,
-        "x": 0.053,
-        "y": 0.2729,
-        "text": "Attention first",
-        "side": "right"
-      },
-      {
-        "n": 2,
-        "x": 0.093,
-        "y": 0.4416,
-        "text": "Live status",
-        "side": "right"
-      },
-      {
-        "n": 3,
-        "x": 0.375,
-        "y": 0.2035,
-        "text": "Recent agents",
-        "side": "right"
-      }
-    ]
+      "y": 370,
+      "w": 400,
+      "h": 253
+    }
   }
 }
