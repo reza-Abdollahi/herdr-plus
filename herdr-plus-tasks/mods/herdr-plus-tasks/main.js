@@ -1,7 +1,7 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, appHome, checking, exec, focused, hc, layout, props, readTextFile, spaces, terminals, theme, window } from "herdr";
-import { RADIUS, strokeColor } from "./_kit/ui-tokens.js";
+import { RADIUS, stroke } from "./_kit/ui-tokens.js";
 
 const MOD = "herdr-plus-tasks";
 const REFRESH_MS = 3000;
@@ -335,14 +335,14 @@ export default class AgentTasks extends View {
         ? "Tasks supports OpenCode, Claude Code, and GitHub Copilot sessions."
         : this.error || (data ? (summary.total ? "" : emptyMessage(target.provider, data.configState)) : "Loading tasks…");
 
-    return v_flex()
+    const base = v_flex()
       .id("at-root")
       .size_full()
       .min_h(0)
-      .bg(t.chrome)
-      .border_t(1)
-      .border_color(strokeColor(t))
-      .text_size(12)
+      .bg(t.background)
+      .text_size(12);
+    const root = this.overlay ? base : stroke(base.rounded(RADIUS.md).overflow_hidden(), t);
+    return root
       .child(
         h_flex().id("at-header").h(32).flex_none().px(12).gap(8).items_center()
           .child(div().flex_1().font_medium().text_color(t.dim).child("Tasks"))

@@ -1079,7 +1079,7 @@ export default class AgentDiagrams extends View {
       key: c?.key, status: c?.agent.status, reason, result, archives,
       viewMode, mode, livePaused, liveRevision, renderRevision, renderTheme,
     };
-    const root = v_flex()
+    const base = v_flex()
       .id("ad-root").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(13)
       .on_size_change((size, cx) => {
         // First real layout can arrive before Herdr updates the active stack.
@@ -1095,6 +1095,7 @@ export default class AgentDiagrams extends View {
         this.height = height;
         cx.notify();
       });
+    const root = this.p.overlay ? base : stroke(base.rounded(RADIUS.md).overflow_hidden(), t);
     const r = c ? (result ?? { state: "idle" }) : null;
     const msg = reason === "generation-session" ? "This tab is a diagram generation session. It won't generate another diagram automatically."
       : reason === "several" ? "Several agents are in this tab. Click one to choose it."

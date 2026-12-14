@@ -180,7 +180,9 @@ export default class ChangeDiagrams extends View {
     const t = theme();
     const context = this.target ?? this.context();
     const job = this.job?.key === this.contextKey(context) ? this.job : null;
-    return v_flex().id("cd-root").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(13)
+    const base = v_flex().id("cd-root").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(13);
+    const root = this.launch.overlay ? base : stroke(base.rounded(RADIUS.md).overflow_hidden(), t);
+    return root
       .on_size_change((size, cx) => {
         const width = Math.round(size.width / (settings().zoom || 1));
         if (this.width === width) return;

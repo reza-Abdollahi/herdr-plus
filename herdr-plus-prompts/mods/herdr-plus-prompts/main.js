@@ -1,7 +1,7 @@
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, appHome, checking, exec, focused, hc, readTextFile, run, spaces, terminals, theme, window } from "herdr";
-import { RADIUS, strokeColor } from "./_kit/ui-tokens.js";
+import { agents, appHome, checking, exec, focused, hc, props, readTextFile, run, spaces, terminals, theme, window } from "herdr";
+import { RADIUS, stroke } from "./_kit/ui-tokens.js";
 
 const MOD = "herdr-plus-prompts";
 const REFRESH_MS = 3000;
@@ -251,14 +251,14 @@ export default class AgentPrompts extends View {
         ? "Prompt navigation supports OpenCode, Claude Code and GitHub Copilot sessions."
         : this.error || (data ? (data.prompts.length ? "" : "No prompts in this session yet.") : "Loading prompts…");
 
-    return v_flex()
+    const base = v_flex()
       .id("ap-root")
       .size_full()
       .min_h(0)
-      .bg(t.chrome)
-      .border_t(1)
-      .border_color(strokeColor(t))
-      .text_size(12)
+      .bg(t.background)
+      .text_size(12);
+    const root = props()?.overlay ? base : stroke(base.rounded(RADIUS.md).overflow_hidden(), t);
+    return root
       .child(h_flex().id("ap-header").h(32).flex_none().px(12).gap(8).items_center()
         .child(div().flex_1().font_medium().text_color(t.dim).child("Prompts"))
         .when(Boolean(data), (el) => el.child(div().text_size(10.5).text_color(t.dim).child(String(data.prompts.length))))

@@ -458,7 +458,8 @@ export default class SessionFileActivity extends View {
       this.update(cx);
       if (window()?.visible) this.draw(cx);
     }
-    const root = v_flex().id("file-activity").size_full().min_w(0).bg(t.surface).text_color(t.foreground).text_size(12);
+    const base = v_flex().id("file-activity").size_full().min_w(0).bg(t.background).text_color(t.foreground).text_size(12);
+    const root = this.overlay ? base : stroke(base.rounded(RADIUS.md).overflow_hidden(), t);
     const actions = h_flex().gap(4).flex_shrink_0();
     if (this.source) actions.child(this.copyButton(t));
     actions.child(button("refresh", "Refresh", (_e, cx) => {

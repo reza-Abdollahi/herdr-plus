@@ -336,7 +336,7 @@ export default class FileDiagrams extends View {
     const t = theme();
     if (this.p.mode === "diagram-viewer") return this.renderDiagramViewer(t);
     this.syncFocusedFileTarget();
-    const root = v_flex()
+    const base = v_flex()
       .id("fd-root").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(13)
       .on_size_change((size, cx) => {
         const zoom = settings().zoom || 1;
@@ -348,6 +348,7 @@ export default class FileDiagrams extends View {
         cx.notify();
       });
 
+    const root = this.p.overlay ? base : stroke(base.rounded(RADIUS.md).overflow_hidden(), t);
     return root
       .child(this.header(t))
       .child(v_flex().id("fd-body").flex_1().min_h(0).overflow_y_scrollbar().p(12).gap(10)
