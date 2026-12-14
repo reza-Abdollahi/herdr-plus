@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { buildRegistry, collectBlocks, manifestPaths, parseManifest } from '../../herdr-plus-tabs/mods/herdr-plus-tabs/registry.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const tool = path.join(root, 'tools/migrate-home.mjs');
@@ -31,9 +32,11 @@ function fixture(t) {
   fs.mkdirSync(home);
   for (const id of Object.values(map.mods)) {
     const dir = path.join(repo, id, 'mods', id);
-    put(path.join(dir, 'mod.json'), { version: '1', plus: id === 'herdr-plus-tabs' ? { keys: { 'cmd-s': 'herdr-plus-tabs.panel:sessions', 'cmd-n': 'new.action' } } : {} });
+    const manifest = id === 'herdr-plus-kanban' ? read(path.join(root, 'herdr-plus-kanban/mods/herdr-plus-kanban/mod.json')) : { version: '1', plus: id === 'herdr-plus-tabs' ? { keys: { 'cmd-s': 'herdr-plus-tabs.panel:sessions', 'cmd-n': 'new.action' } } : {} };
+    put(path.join(dir, 'mod.json'), manifest);
     put(path.join(dir, 'main.js'), id === 'herdr-plus-kanban' ? 'shared("herdr-plus-kanban.used");\nconst UNUSED = "herdr-plus-kanban.notstate";\n' : '// mod\n');
   }
+  put(path.join(repo, 'herdr-plus/layouts/herdr-plus.json'), read(path.join(root, 'herdr-plus/layouts/herdr-plus.json')));
   for (const old of ['herdr-tabs-plus', 'kanban', 'better-files']) {
     put(path.join(home, 'mods', old, 'mod.json'), { name: old });
     put(path.join(home, 'mods', old, 'main.js'), `// ${old}\n`);
@@ -90,6 +93,80 @@ test('dry run is read-only and apply migrates data, shared state, bindings, sett
   const after = snapshot(home), backups = fs.readdirSync(path.join(home, '.herdr-plus/backup'));
   r = run(home, repo, '--apply'); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /no changes needed/);
   assert.deepEqual(snapshot(home), after); assert.deepEqual(fs.readdirSync(path.join(home, '.herdr-plus/backup')), backups);
+});
+
+function node(layout, id) {
+  if (!layout || typeof layout !== 'object') return null;
+  if (layout.id === id && layout.type) return layout;
+  for (const child of Object.values(layout)) {
+    const found = node(child, id);
+    if (found) return found;
+  }
+  return null;
+}
+
+test('toolbar wiring produces Kanban and Changes through the real registry and is undoable', t => {
+  const { home, repo } = fixture(t);
+  put(path.join(home, 'mods/gitview/mod.json'), { title: 'Changes' });
+  const file = path.join(home, 'layouts/personal.json');
+  put(file, { id: 'root', type: 'column', children: [
+    { id: 'tabs', type: 'block', content: { mod: 'herdr-tabs-plus', props: { custom: true } } },
+    { id: 'panel-body', type: 'stack', children: [
+      { id: 'changes', type: 'block', content: { mod: 'gitview', props: { replaces: 'changes', custom: 3 } } },
+      { id: 'personal-extra', type: 'block', content: { mod: 'worktree-hook' } },
+    ] },
+  ] });
+  const keysFile = path.join(home, 'keys.json'), keys = read(keysFile);
+  keys.global['cmd-g'] = 'herdr-tabs-plus.panel:changes'; put(keysFile, keys);
+  const original = fs.readFileSync(file), before = snapshot(home);
+  let r = run(home, repo); assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Wire the toolbar/); assert.match(r.stdout, /layouts\/personal\.json: add plus wiring to tabs/);
+  assert.deepEqual(snapshot(home), before);
+  r = run(home, repo, '--apply'); assert.equal(r.status, 0, r.stderr);
+  assert.doesNotMatch(r.stderr, /WARN gitview has no plus\.toolbar/);
+  const layout = read(file), tabs = node(layout, 'tabs'), body = node(layout, 'panel-body');
+  assert.equal(tabs.content.props.custom, true);
+  assert.ok(tabs.content.props.plus.groups.agent);
+  assert.deepEqual(tabs.content.props.plus.include, ['herdr-plus-kanban']);
+  assert.deepEqual(node(layout, 'changes').content.props.replaces, 'changes');
+  assert.equal(node(layout, 'changes').content.props.custom, 3);
+  assert.equal(node(layout, 'changes').content.mod, 'gitview');
+  assert.equal(node(layout, 'personal-extra').content.mod, 'worktree-hook');
+  const blocks = collectBlocks(body), plus = tabs.content.props.plus, manifests = {};
+  for (const id of manifestPaths(blocks, plus.include)) {
+    const manifest = path.join(home, 'mods', id, 'mod.json');
+    if (fs.existsSync(manifest)) manifests[id] = parseManifest(fs.readFileSync(manifest, 'utf8'));
+  }
+  const registry = buildRegistry(blocks, manifests, { include: plus.include, groups: plus.groups });
+  assert.ok(registry.buttons.some(button => button.id === 'kanban'));
+  assert.ok(registry.buttons.some(button => button.id === 'changes' && button.panelId === 'changes'));
+  const backups = fs.readdirSync(path.join(home, '.herdr-plus/backup'));
+  r = run(home, repo, '--apply'); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /no changes needed/);
+  assert.deepEqual(fs.readdirSync(path.join(home, '.herdr-plus/backup')), backups);
+  r = run(home, repo, '--undo', path.join(home, '.herdr-plus/backup', backups[0])); assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(fs.readFileSync(file), original);
+});
+
+test('toolbar wiring respects existing plus values, installed includes, and layouts without the tabs mod', t => {
+  const { home, repo } = fixture(t);
+  const reference = path.join(repo, 'herdr-plus/layouts/herdr-plus.json'), ref = read(reference);
+  node(ref, 'tabs').content.props.plus.include.push('personal-widget', 'herdr-plus-not-installed');
+  put(reference, ref); put(path.join(home, 'mods/personal-widget/mod.json'), {});
+  const tabs = { id: 'tabs', type: 'block', content: { mod: 'herdr-tabs-plus', props: { plus: { include: ['my-existing'], groups: { agent: { label: 'Mine' } }, custom: 9 } } } };
+  const changes = { id: 'changes', type: 'block', content: { mod: 'gitview', props: { replaces: 'old', plus: { toolbar: { id: 'personal' }, custom: true } } } };
+  put(path.join(home, 'layouts/existing.json'), { id: 'root', type: 'column', children: [tabs, changes] });
+  put(path.join(home, 'layouts/no-tabs.json'), { id: 'root', type: 'column', children: [changes] });
+  put(path.join(home, 'layouts/other-tabs.json'), { id: 'root', type: 'column', children: [{ id: 'tabs', type: 'block', content: { mod: 'other-tabs' } }, changes] });
+  put(path.join(home, 'layouts/null-plus.json'), { id: 'root', type: 'column', children: [{ id: 'tabs', type: 'block', content: { mod: 'herdr-tabs-plus', props: { plus: null } } }] });
+  put(path.join(home, 'layouts/new-plus.json'), { id: 'root', type: 'column', children: [{ id: 'tabs', type: 'block', content: { mod: 'herdr-tabs-plus' } }] });
+  const r = run(home, repo, '--apply'); assert.equal(r.status, 0, r.stderr);
+  const existing = read(path.join(home, 'layouts/existing.json'));
+  assert.deepEqual(node(existing, 'tabs').content.props.plus, { include: ['my-existing', 'herdr-plus-kanban', 'personal-widget'], groups: { agent: { label: 'Mine' } }, custom: 9 });
+  assert.deepEqual(node(existing, 'changes').content.props, changes.content.props);
+  assert.deepEqual(read(path.join(home, 'layouts/no-tabs.json')).children[0], changes);
+  assert.deepEqual(read(path.join(home, 'layouts/other-tabs.json')).children[1], changes);
+  assert.equal(node(read(path.join(home, 'layouts/null-plus.json')), 'tabs').content.props.plus, null);
+  assert.deepEqual(node(read(path.join(home, 'layouts/new-plus.json')), 'tabs').content.props.plus.include, ['herdr-plus-kanban', 'personal-widget']);
 });
 
 test('remove-old and undo restore byte-identical pre-migration files', t => {

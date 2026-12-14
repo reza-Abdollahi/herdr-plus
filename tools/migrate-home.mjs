@@ -156,6 +156,45 @@ function installer(home, repo, ids, opts, dry) {
   return r.stdout;
 }
 
+function layoutBlocks(value, result = []) {
+  if (!value || typeof value !== 'object') return result;
+  if (value.type === 'block' && typeof value.id === 'string') result.push(value);
+  for (const child of Object.values(value)) layoutBlocks(child, result);
+  return result;
+}
+
+function wireToolbar(layout, reference, installed, rel) {
+  const blocks = layoutBlocks(layout), actions = [];
+  if (!blocks.some(block => block.content?.mod === 'herdr-plus-tabs')) return actions;
+  for (const block of blocks) {
+    const source = reference.get(block.id), plus = source?.content?.props?.plus;
+    if (typeof block.content?.mod !== 'string' || !plus || typeof plus !== 'object' || Array.isArray(plus)) continue;
+    const content = block.content;
+    if (!Object.hasOwn(content, 'props')) content.props = {};
+    const props = content.props;
+    if (!props || typeof props !== 'object' || Array.isArray(props)) { actions.push(`${rel}: ${block.id} has non-object props; kept as is`); continue; }
+    const isTabs = block.id === 'tabs' && content.mod === 'herdr-plus-tabs';
+    const includes = isTabs && Array.isArray(plus.include) ? plus.include.filter(id => typeof id === 'string' && installed(id)) : [];
+    if (!Object.hasOwn(props, 'plus')) {
+      props.plus = structuredClone(plus);
+      if (isTabs && Array.isArray(props.plus.include)) props.plus.include = includes;
+      actions.push(`${rel}: add plus wiring to ${block.id}`);
+    } else if (isTabs && props.plus && typeof props.plus === 'object' && !Array.isArray(props.plus) && includes.length) {
+      if (!Object.hasOwn(props.plus, 'include')) {
+        props.plus.include = [...new Set(includes)];
+        actions.push(`${rel}: add tabs include ${props.plus.include.join(', ')}`);
+      } else if (Array.isArray(props.plus.include)) {
+        const missing = includes.filter(id => !props.plus.include.includes(id));
+        if (missing.length) {
+          props.plus.include.push(...new Set(missing));
+          actions.push(`${rel}: add tabs include ${missing.join(', ')}`);
+        }
+      } else actions.push(`${rel}: tabs include is not an array; kept as is`);
+    }
+  }
+  return actions;
+}
+
 function toolbarWarnings(home, layouts, keys, mods, ids) {
   const bindings = new Set(), blocks = [], repoIds = new Set(mods.map(mod => mod.id));
   function keyValues(value) {
@@ -174,7 +213,7 @@ function toolbarWarnings(home, layouts, keys, mods, ids) {
   const warnings = new Set();
   for (const block of blocks) {
     const id = block.content.mod;
-    if (repoIds.has(id) || shippedMods.has(id) || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(id)) continue;
+    if (repoIds.has(id) || shippedMods.has(id) || block.content.props?.plus?.toolbar || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(id)) continue;
     if (!tabs.some(tabsId => bindings.has(`${tabsId}.panel:${block.id}`))) continue;
     try {
       const file = get(home, `mods/${id}/mod.json`);
@@ -220,7 +259,14 @@ function migrate(o) {
     if (result.added.length) installNeeded = true;
     keys = result.merged;
   }
-  const changes = [], updates = new Map(), dataCopies = [], removed = [], dataTargets = new Map(), plannedLayouts = [];
+  const referenceBlocks = new Map();
+  for (const block of layoutBlocks(json(path.join(path.resolve(o.repo), 'herdr-plus/layouts/herdr-plus.json')))) {
+    if (referenceBlocks.has(block.id)) referenceBlocks.set(block.id, null);
+    else referenceBlocks.set(block.id, block);
+  }
+  const repoIds = new Set(mods.map(mod => mod.id));
+  const installedMod = id => repoIds.has(id) || (/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(id) && exists(get(home, `mods/${id}/mod.json`)));
+  const changes = [], wiring = [], updates = new Map(), dataCopies = [], removed = [], dataTargets = new Map(), plannedLayouts = [];
   const consider = (rel, fn) => {
     const file = get(home, rel);
     if (!exists(file)) return;
@@ -232,6 +278,7 @@ function migrate(o) {
   const layouts = get(home, 'layouts');
   if (exists(layouts)) for (const name of fs.readdirSync(layouts).sort()) if (name.endsWith('.json')) consider(`layouts/${name}`, value => {
     const next = translate(value, ids, 'layout', changes);
+    wiring.push(...wireToolbar(next, referenceBlocks, installedMod, `layouts/${name}`));
     plannedLayouts.push(next);
     return next;
   });
@@ -278,13 +325,16 @@ function migrate(o) {
   console.log('5. Copy mapped shared keys without overwriting existing values.');
   console.log('6. Rewrite old commands and merge suggested bindings without replacing conflicts.');
   console.log('7. Rewrite mod references in every layout and in settings.');
-  console.log(`8. ${o['remove-old'] ? `Remove backed-up old items: ${removed.join(', ') || 'none'}` : 'Keep old mods, data and shared keys'}.`);
+  console.log('8. Wire the toolbar using matching blocks in the repo layout.');
+  for (const action of wiring) console.log(`   ${action}`);
+  if (!wiring.length) console.log('   No toolbar wiring changes.');
+  console.log(`9. ${o['remove-old'] ? `Remove backed-up old items: ${removed.join(', ') || 'none'}` : 'Keep old mods, data and shared keys'}.`);
   if (o['remove-old'] && removed.some(rel => rel.startsWith('mods/'))) console.log('   Old mod cleanup may delete __pycache__ and .DS_Store; these are not backed up.');
   // Existing old shared keys are intentionally retained without --remove-old.
   const work = installNeeded || updates.size || dataCopies.length || removed.length;
   if (!o.apply || !work) for (const warning of warnings) console.warn(warning);
-  if (!work) { console.log('9. Summary: no changes needed.'); return; }
-  if (!o.apply) { console.log('9. Summary: dry run; no files written.'); return; }
+  if (!work) { console.log('10. Summary: no changes needed.'); return; }
+  if (!o.apply) { console.log('10. Summary: dry run; no files written.'); return; }
 
   const before = { files: {}, dirs: {} }, candidates = new Set(['keys.json', '.herdr-plus/installed.json', ...updates.keys()]);
   for (const mod of mods) candidates.add(`mods/${mod.id}`);
@@ -304,7 +354,7 @@ function migrate(o) {
   }
   let backup = `.herdr-plus/backup/migrate-${new Date().toISOString().replaceAll(':', '-')}`;
   for (let n = 1; exists(get(home, backup)); n++) backup = `.herdr-plus/backup/migrate-${new Date().toISOString().replaceAll(':', '-')}-${n}`;
-  const record = { version: 1, actions: { install: repos.map(x => ({ repo: x.repo, ids: x.ids })), updates: [...updates.keys()], dataCopies, removed, changes }, before, createdFiles: [...createdFiles], createdDirs: [...createdDirs] };
+  const record = { version: 1, actions: { install: repos.map(x => ({ repo: x.repo, ids: x.ids })), updates: [...updates.keys()], dataCopies, removed, changes, wiring }, before, createdFiles: [...createdFiles], createdDirs: [...createdDirs] };
   for (const [rel, mode] of Object.entries(before.files)) writeFile(home, `${backup}/${rel}`, fs.readFileSync(get(home, rel)), { mode });
   writeFile(home, `${backup}/migration.json`, encoded(record));
   const command = `node ${q(path.join(root, 'tools/migrate-home.mjs'))} --home ${q(home)} --undo ${q(get(home, backup))}${o['i-mean-live'] ? ' --i-mean-live' : ''}`;
@@ -348,7 +398,7 @@ function migrate(o) {
         if (exists(get(home, rel))) console.log(`   Keeping ${rel}: non-ignorable or excluded files remain`);
       }
     }
-    console.log(`9. Summary: migration complete. Backup: ${get(home, backup)}`);
+    console.log(`10. Summary: migration complete. Backup: ${get(home, backup)}`);
     console.log(`Undo command: ${command}`);
   } catch (error) { throw new Error(`${error.message}\nMigration may be partial. Undo with: ${command}`); }
 }

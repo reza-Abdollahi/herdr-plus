@@ -25,4 +25,6 @@ The tool copies explicitly mapped shared keys and all keys under an old mod-id p
 
 The tool also copies entries directly under `data/` named with an old mod id followed by `-` or `.`. It matches the longest old id first and skips names ending in `.lock` or containing `.tmp.`. It removes an old data entry only when `--remove-old` is set and its new copy matches.
 
-The tool leaves unknown layout nodes intact. It warns when a personal mod with an existing panel binding lacks `plus.toolbar`; its tab-bar button may no longer appear. Add a toolbar entry as described in [extend.md](extend.md). The tool does not edit that mod. It does not migrate unmapped mods, convert the contents of data files, or migrate external services.
+For layouts using `herdr-plus-tabs`, the tool copies missing `props.plus` wiring from matching block ids in the repo layout. It keeps existing block mods and other props. On the tabs block, it adds installed repo-wired include ids without removing existing ones. Existing `props.plus` values are not replaced. The plan lists these changes; the layout backup supports undo.
+
+The tool leaves unknown layout nodes intact. It warns when a personal mod with an existing panel binding lacks `plus.toolbar` and a layout toolbar override; its tab-bar button may no longer appear. Add a toolbar entry as described in [extend.md](extend.md). The tool does not edit that mod. It does not migrate unmapped mods, convert the contents of data files, or migrate external services.
