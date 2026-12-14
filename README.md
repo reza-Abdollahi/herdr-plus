@@ -1,6 +1,6 @@
 # herdr++
 
-**The ultimate toolset for a serious engineer doing agentic development.** herdr++ (the `herdr-plus` repository) is a layout and 21 mods for the [Herdr](https://herdr.dev) desktop app. They turn one window into a workbench for running several coding agents at once. Stop scrolling through long agent sessions: search recent sessions, open a side chat beside a running agent, turn an answer, a file or a set of changes into a diagram, and see every command an agent ran. The mods read the session files your agents already write, so the agents need no changes.
+**The ultimate toolset for a serious engineer doing agentic development.** herdr++ (the `herdr-plus` repository) is a layout and 21 mods for the [Herdr](https://herdr.dev) desktop app, with the companion [herdr++ Gitview fork](https://github.com/reza-Abdollahi/herdr-gitview) as its default Changes panel. They turn one window into a workbench for running several coding agents at once. Stop scrolling through long agent sessions: search recent sessions, open a side chat beside a running agent, turn an answer, a file or a set of changes into a diagram, review and diagram Git changes, and see every command an agent ran. The mods read the session files your agents already write, so the agents need no changes.
 
 Install the whole **`herdr-plus`** layout, or just the one mod you want. Every mod is a separate folder with its own README, recipe, tests and licence, and each is listed separately in the [Herdr gallery](https://herdr.dev/gallery) as "herdr++ <name>".
 
@@ -13,7 +13,8 @@ Install the whole **`herdr-plus`** layout, or just the one mod you want. Every m
 - **Move a pane to another tab.** The pane header's move menu sends a running terminal to another tab. ([herdr-plus-pane](herdr-plus-pane))
 - **Pin a pane to the right.** The pane header's pin button docks one terminal on the right side. Its old pane shows a placeholder with an Unpin button. ([herdr-plus-pane](herdr-plus-pane), [herdr-plus-pin](herdr-plus-pin))
 - **Back and forward by where you have been.** Back and Forward replay the tabs, panes and spaces you visited (`⌘⌥⇧[` and `⌘⌥⇧]`). ([herdr-plus-tabs](herdr-plus-tabs))
-- **Diagrams instead of noise.** Explain and Process diagrams of an agent's answer or a whole session, a diagram of one file, and a before-and-after diagram of a set of changes. ([herdr-plus-diagrams](herdr-plus-diagrams), [herdr-plus-file-diagrams](herdr-plus-file-diagrams), [herdr-plus-change-diagrams](herdr-plus-change-diagrams))
+- **Diagrams instead of noise.** Explain and Process diagrams of an agent's answer or a whole session, a diagram of one file, and a before-and-after diagram of a set of changes. ([herdr-plus-diagrams](herdr-plus-diagrams), [herdr-plus-file-diagrams](herdr-plus-file-diagrams), [herdr-plus-change-diagrams](herdr-plus-change-diagrams), surfaced from the Gitview Changes panel)
+- **Git review inside the workbench.** The companion herdr++ Gitview fork replaces the stock Changes panel with staged/unstaged review, diff navigation, notes, nvim handoff, commits and a Change Diagrams entry point. ([herdr++ Gitview](https://github.com/reza-Abdollahi/herdr-gitview))
 - **Every command, explained.** The shell commands the focused agent ran, with exit status, duration and an output preview. Show only failures, and ask for a one-sentence explanation of any command. ([herdr-plus-commands](herdr-plus-commands))
 - **Jump to your prompts.** Click one of them and the terminal scrolls to that prompt, with no manual scrolling. ([herdr-plus-prompts](herdr-plus-prompts))
 - **And more:** a cumulative diff for each file an agent changed, even outside Git ([herdr-plus-edits](herdr-plus-edits)); a Kanban board for agent work ([herdr-plus-kanban](herdr-plus-kanban)); a scheduler for timed agent prompts ([herdr-plus-scheduler](herdr-plus-scheduler)); a file browser and editor ([herdr-plus-files](herdr-plus-files)); agent usage limits in the status bar, opt-in ([herdr-plus-usage](herdr-plus-usage)).
@@ -30,7 +31,15 @@ Install the whole **`herdr-plus`** layout, or just the one mod you want. Every m
 
 Give your Herdr agent one line.
 
-The whole layout (installs every mod below and switches nothing until you choose it):
+Install the companion Gitview fork first; it builds the Rust engine and installs the Changes panel that the layout references:
+
+```sh
+git clone https://github.com/reza-Abdollahi/herdr-gitview ~/git/herdr-gitview
+cd ~/git/herdr-gitview
+herdr-app/install.sh
+```
+
+The whole layout then installs every herdr++ mod below and switches nothing until you choose it:
 
 ```text
 Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/reza-abdollahi/herdr-plus/tree/main/herdr-plus
@@ -79,6 +88,7 @@ The installer never overwrites a mod or layout that already exists (use `--force
 | [`herdr-plus-files`](herdr-plus-files) | File browser and editor | derived from `better-files` (munza/herdr-mods, Apache-2.0) |
 | [`herdr-plus-scheduler`](herdr-plus-scheduler) | Scheduled agent prompts | derived from `herdr-scheduler` (kimsuhan, MIT) |
 | [`herdr-plus-usage`](herdr-plus-usage) | Agent usage limits in the status bar | derived from `herdr-usage-status` (werlang, MIT) |
+| [herdr++ Gitview](https://github.com/reza-Abdollahi/herdr-gitview) | Git Changes panel, diffs, notes, commits and Change Diagrams integration | fork of `ChmaraX/herdr-gitview` (MIT) |
 
 Exact origin, upstream commit, licence and the list of changes for every derived folder: [PROVENANCE.md](PROVENANCE.md) and each folder's `UPSTREAM.md`.
 

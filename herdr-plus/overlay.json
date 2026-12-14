@@ -375,8 +375,11 @@
     "changes": {
       "set": {
         "content": {
-          "mod": "changes",
+          "mod": "gitview",
           "props": {
+            "replaces": {
+              "mod": "changes"
+            },
             "plus": {
               "toolbar": {
                 "id": "changes",
