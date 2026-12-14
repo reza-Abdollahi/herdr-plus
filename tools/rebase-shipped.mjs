@@ -36,14 +36,27 @@ function normalise(data, file, oldName, id) {
   return Buffer.from(text.replaceAll(`mods/${oldName}/`, `mods/${id}/`));
 }
 function merge(ours, base, theirs) {
+  // git merge-file only takes paths, so stage the three inputs on disk. Passing
+  // /dev/fd/N fails on Linux, where pipe stdio is a socketpair that open() rejects.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'herdr-merge-'));
+  let inputs;
+  try {
+    inputs = [ours, base, theirs].map((data, i) => {
+      const file = path.join(dir, ['ours', 'base', 'theirs'][i]);
+      fs.writeFileSync(file, data);
+      return file;
+    });
+  } catch (error) {
+    fs.rmSync(dir, { recursive: true, force: true });
+    return Promise.reject(error);
+  }
   return new Promise((resolve, reject) => {
-    const child = spawn('git', ['merge-file', '-p', '--diff3', '-L', 'ours', '-L', 'base', '-L', 'theirs', '/dev/fd/3', '/dev/fd/4', '/dev/fd/5'], { stdio: ['ignore', 'pipe', 'pipe', 'pipe', 'pipe', 'pipe'] });
+    const child = spawn('git', ['merge-file', '-p', '--diff3', '-L', 'ours', '-L', 'base', '-L', 'theirs', ...inputs], { stdio: ['ignore', 'pipe', 'pipe'] });
     const out = [], err = [];
     child.stdout.on('data', x => out.push(x)); child.stderr.on('data', x => err.push(x));
     child.on('error', reject);
     child.on('close', code => Number.isInteger(code) && code >= 0 && code <= 127 ? resolve({ conflict: code !== 0, data: Buffer.concat(out) }) : reject(new Error(Buffer.concat(err).toString() || `git merge-file failed (${code})`)));
-    for (const [i, data] of [ours, base, theirs].entries()) { child.stdio[i + 3].on('error', () => {}); child.stdio[i + 3].end(data); }
-  });
+  }).finally(() => fs.rmSync(dir, { recursive: true, force: true }));
 }
 function real(p) {
   const tail = [];
