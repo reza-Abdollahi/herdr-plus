@@ -6,6 +6,10 @@ One searchable list of your recent OpenCode, Copilot CLI, Claude Code and Antigr
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Sessions](preview.png)
+
 ## What it does
 
 - Lists sessions from the last 30 days and refreshes while the panel is visible.

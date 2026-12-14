@@ -3,7 +3,9 @@
 Every folder carries two images:
 
 - `preview.png`: a real screenshot of the mod or layout, taken from an isolated demo Herdr (fictional data only).
-- `assets/banner.png`: a 1600x640 banner built from `assets/banner.json` and the preview (big picture, few words). It appears at the top of the folder README. `assets/banner.html` is generated and ignored by Git.
+- `assets/banner.png`: a 1600x640 banner built from `assets/banner.json` and the preview (big picture, few words). It appears at the top of the folder README. `assets/banner.html` is generated alongside it; edit the JSON and shared CSS, not the HTML.
+
+Each mod README also shows the raw `preview.png` under **Screenshots**, so readers can compare the in-app view with the banner.
 
 ## Rebuild
 
@@ -49,8 +51,8 @@ Demo data alone: `node tools/demo/make-demo-data.mjs --home <scratch-dir>` (the 
 | herdr-plus-agents | yes | yes |
 | herdr-plus-chrome | yes | yes |
 | herdr-plus-usage | yes | yes |
-| herdr-plus-activity | banner only | yes |
-| herdr-plus-tasks | banner only | yes |
-| herdr-plus-diagrams | banner only | yes |
+| herdr-plus-activity | yes | yes |
+| herdr-plus-tasks | yes | yes |
+| herdr-plus-diagrams | yes | yes |
 
-Activity, Tasks and Diagrams read a live agent session (and, for Diagrams, an OpenCode server); the scratch home has none, so their panels showed an empty or error state. Their `preview.png` is a copy of the icon banner. Replace it with a real screenshot when the demo can run a live agent.
+Activity, Tasks and Diagrams screenshots use fictional Acme sessions only. The Diagrams preview shows its available modes and Generate control; its archive count is still loading. The demo does not call a model or claim a generated result.

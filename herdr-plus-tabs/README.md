@@ -6,6 +6,10 @@ A tab bar whose toolbar builds itself from the mods you install: add a mod, get 
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Tabs](preview.png)
+
 ## What it does
 
 - Draws the tabs with hover scrolling of long names, overflow counts at both ends, and a popup that lists hidden tabs.

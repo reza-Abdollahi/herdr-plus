@@ -6,6 +6,10 @@ Agent counts and usage limits in the status bar, with a popover for reset times,
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Usage Status](preview.png)
+
 ## What it does
 
 - Shows the active space or machine, Git branch, agent count, and how many agents need input.

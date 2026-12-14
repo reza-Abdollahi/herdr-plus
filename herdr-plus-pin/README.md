@@ -6,6 +6,10 @@ Keep one terminal in view while you work. The pane header's pin button docks it 
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Pinned Pane](preview.png)
+
 ## What it does
 
 - Takes the place of a pinned terminal's pane, so the tab keeps its shape. It shows a striped background and a large Unpin button.

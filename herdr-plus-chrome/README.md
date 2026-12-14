@@ -6,6 +6,10 @@ A compact top row with the brand and one control for search and commands, a side
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Workspace Chrome](preview.png)
+
 ## What it does
 
 - Draws a branded top row, with a quick-switch control and sidebar toggle in the standard layout mode.

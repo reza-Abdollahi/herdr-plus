@@ -6,6 +6,10 @@ Every shell command an agent ran, in time order, with exit status, duration and 
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Commands](preview.png)
+
 ## What it does
 
 - Lists recorded shell commands in time order with exit status, duration, and an output preview.

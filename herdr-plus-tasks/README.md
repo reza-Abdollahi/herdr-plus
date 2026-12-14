@@ -6,6 +6,10 @@ The focused agent's checklist, always in view: each task's status and how much i
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Tasks](preview.png)
+
 ## What it does
 
 - Reads native task data when available, then falls back to plans or recent chat checklists.

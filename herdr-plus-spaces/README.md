@@ -6,6 +6,10 @@ A spaces list grouped by machine, with the branch and worktree of each space and
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Spaces](preview.png)
+
 ## What it does
 
 - Lists spaces by machine, with expandable machine groups and compact rail mode.

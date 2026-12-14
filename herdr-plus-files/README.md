@@ -6,6 +6,10 @@ A file tree and viewer for the active space with Git change marks, Markdown prev
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Better Files](preview.png)
+
 ## What it does
 
 - Shows the active folder as an expandable tree; refreshes on local folder changes and on a timer.

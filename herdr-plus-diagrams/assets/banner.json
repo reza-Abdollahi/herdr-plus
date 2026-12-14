@@ -18,6 +18,21 @@
     }
   ],
   "shot": {
-    "art": "icon"
+    "file": "preview.png",
+    "crop": {
+      "x": 900,
+      "y": 0,
+      "w": 700,
+      "h": 444
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.9,
+        "y": 0.15,
+        "text": "Generate",
+        "side": "left"
+      }
+    ]
   }
 }

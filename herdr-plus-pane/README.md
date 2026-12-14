@@ -6,6 +6,10 @@ A pane header made for agent work. It shows the terminal, folder, branch and age
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of the Pane Header](preview.png)
+
 ## What it does
 
 - Shows a program icon, terminal address, pane or agent title, folder, branch, and agent status.

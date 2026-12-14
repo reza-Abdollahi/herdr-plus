@@ -6,6 +6,10 @@ The prompts you sent in the focused session, in a list. Click one and the termin
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Prompts](preview.png)
+
 ## What it does
 
 - Lists non-empty user prompts from the active session, with previews and times.

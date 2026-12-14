@@ -91,8 +91,9 @@ const PANELS = [
   ["herdr-plus-scheduler", "scheduler"],
 ];
 
-const WAIT = { "agent-tasks": 12000, "session-file-activity": 10000, diagrams: 9000, "session-changes": 8000, "session-commands": 8000, "agent-prompts": 8000 };
+const WAIT = { "agent-tasks": 20000, "session-file-activity": 30000, diagrams: 12000, "session-changes": 8000, "session-commands": 8000, "agent-prompts": 8000 };
 const SESSION_PANELS = ["sessions", "session-changes", "session-commands", "session-file-activity", "agent-prompts", "agent-tasks", "diagrams"];
+const SESSION_FOLDERS = new Set(PANELS.filter(([, block]) => SESSION_PANELS.includes(block)).map(([folder]) => folder));
 async function sessionsPanel() {
   // Show, hide and show again: each time the panel becomes visible it reads the session stores once more.
   await panel("sessions", 7000);
@@ -120,6 +121,7 @@ const SHOTS = [
 export async function runShots() {
   await buildWorld();
   await closeOverlays();
+  if (only.length && !only.includes("herdr-plus") && only.some((folder) => SESSION_FOLDERS.has(folder))) await bindSessions();
   for (const s of SHOTS) {
     if (only.length && !only.includes(s.folder)) continue;
     if (s.focus && !focus) { console.log(`skip ${s.folder} (needs --focus)`); continue; }

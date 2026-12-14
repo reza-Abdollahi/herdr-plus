@@ -6,6 +6,10 @@ Pick a file, press Generate, and get a zoomable Mermaid diagram plus a short pla
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of File Diagrams](preview.png)
+
 ## What it does
 
 - Lets a person choose a local file or use a focused local Files viewer.

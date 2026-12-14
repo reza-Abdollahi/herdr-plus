@@ -18,6 +18,28 @@
     }
   ],
   "shot": {
-    "art": "icon"
+    "file": "preview.png",
+    "crop": {
+      "x": 600,
+      "y": 0,
+      "w": 1000,
+      "h": 634
+    },
+    "callouts": [
+      {
+        "n": 1,
+        "x": 0.775,
+        "y": 0.174,
+        "text": "Folders or projects",
+        "side": "left"
+      },
+      {
+        "n": 2,
+        "x": 0.82,
+        "y": 0.68,
+        "text": "File treemap",
+        "side": "left"
+      }
+    ]
   }
 }

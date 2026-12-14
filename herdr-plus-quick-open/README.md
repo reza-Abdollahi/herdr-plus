@@ -6,6 +6,10 @@ Press Cmd+O, type part of a file name or path, and open it in the viewer. Tab en
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Quick Open](preview.png)
+
 ## What it does
 
 - Searches names case-insensitively under the active space folder and supports absolute, home-relative, and space-relative paths.

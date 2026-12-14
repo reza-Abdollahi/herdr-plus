@@ -104,13 +104,9 @@ function setup() {
   fs.writeFileSync(path.join(appHome, "update-notes.json"), JSON.stringify({ last_run: "0.1.21", presented: ["0.1.17", "0.1.19"] }));
   fs.writeFileSync(path.join(base, "env.sh"), [`export HOME=${home} XDG_CONFIG_HOME=${env.XDG_CONFIG_HOME} XDG_STATE_HOME=${env.XDG_STATE_HOME} XDG_DATA_HOME=${env.XDG_DATA_HOME} HERDR_APP_HOME=${appHome}`, `export PATH=${path.join(home, ".local/bin")}:$PATH`, "unset HC_TERMINAL_SOCKET HC_TERMINAL_ID HERDR_PLUS_AUDIT", ""].join("\n"));
   fs.writeFileSync(path.join(appHome, "shared.json"), JSON.stringify({ "herdr-plus.toolbar.density": "normal", "frame.welcomed": "finished", "workspace.panels": ["files", "changes"] }));
-  fs.writeFileSync(path.join(base, "fake-agent.sh"), `#!/bin/sh
-# fake-agent.sh <app> <state> <title> <msg> : reports a status (OSC 7501) and prints a few fictional lines
-b64() { printf %s "$1" | base64 | tr -d '\\n'; }
-printf '\\033]7501;state=%s:app=%s:title=%s:msg=%s\\033\\\\' "$2" "$1" "$(b64 "$3")" "$(b64 "$4")"
-printf '\\n  %s · %s\\n\\n  > %s\\n\\n  %s\\n\\n' "$1" "$2" "$3" "$4"
-exec sleep 100000
-`, { mode: 0o755 });
+  const fakeAgent = path.join(base, "fake-agent.sh");
+  fs.copyFileSync(path.join(root, "tools/demo/fake-agent.sh"), fakeAgent);
+  fs.chmodSync(fakeAgent, 0o755);
 }
 
 async function launch() {

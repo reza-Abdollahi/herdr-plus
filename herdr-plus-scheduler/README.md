@@ -6,6 +6,10 @@ Timed prompts for your agents and small JavaScript jobs that poll for new items,
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Scheduler](preview.png)
+
 ## What it does
 
 - Lists schedules and scripts with their next run, recent run history, pause state, and a timeline.

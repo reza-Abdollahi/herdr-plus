@@ -6,6 +6,10 @@ Everything the agent changed in this session, file by file, as one cumulative di
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Edits](preview.png)
+
 ## What it does
 
 - Lists files read or changed by recorded OpenCode, Copilot, and Claude Code tool activity, with change counts and file status.

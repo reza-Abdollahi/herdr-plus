@@ -6,6 +6,10 @@ Read an agent's answer as a Mermaid diagram instead of a wall of text. Explain d
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Diagrams](preview.png)
+
 ## What it does
 
 - Reads a selected answer or session from OpenCode, Copilot, or Claude Code and generates an **Explain** or **Process** diagram.

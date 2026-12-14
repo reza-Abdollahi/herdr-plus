@@ -6,6 +6,10 @@ See what changed as one before-and-after diagram instead of reading a long diff.
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Change Diagrams](preview.png)
+
 ## What it does
 
 - Compares recorded session edits, the tracked Git working tree, or a commit against its first parent.

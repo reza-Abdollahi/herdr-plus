@@ -6,6 +6,10 @@ Cmd-click a local Markdown path in an agent's terminal output and read it render
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Markdown Link Preview](preview.png)
+
 ## What it does
 
 - Handles local file links whose path ends in `.md` or `.markdown`.

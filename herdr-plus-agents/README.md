@@ -6,6 +6,10 @@ An agents list sorted by who needs you: Needs you, Done, Working, Idle. Helpers 
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of Agents](preview.png)
+
 ## What it does
 
 - Shows agent states as Needs you, Done, Working, or Idle, with elapsed time for idle agents.

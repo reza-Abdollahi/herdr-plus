@@ -6,6 +6,10 @@ A board for agent work: Backlog, Ready, In progress, Blocked and Done. Launch an
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of the Agent Board](preview.png)
+
 ## What it does
 
 - Shows Backlog, Ready, In progress, Blocked, and Done columns with search and space filters.

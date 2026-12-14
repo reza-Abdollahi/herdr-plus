@@ -6,6 +6,10 @@ A treemap of the files the focused agent read or edited, grouped by folder or pr
 
 Part of [herdr++](../README.md).
 
+## Screenshots
+
+![Screenshot of File Activity](preview.png)
+
 ## What it does
 
 - Builds a file list and treemap from recorded read, write, and edit tool calls; it does not infer activity from shell commands or filesystem watching.
