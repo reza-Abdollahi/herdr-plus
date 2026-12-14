@@ -13,7 +13,7 @@ node tools/migrate-home.mjs --home /path/to/herdr-home --apply
 - `--remove-old` requires `--apply`. It removes old mods and migrated shared keys after installation. It removes old data only if the new copy matches. Conflicting shared keys and data stay in place.
 - `--i-mean-live` permits a guarded Herdr home, including a scratch copy that looks like a real home. Use it only when you intend to change that home.
 
-Before changes, the tool backs up affected files and records undo actions under `<home>/.herdr-plus/backup/migrate-<time>/`. It does not back up or delete `node_modules`, `__pycache__`, or `.DS_Store` in old directories. Keep the backup until you no longer need to undo the migration. The tool prints the exact undo command:
+Before changes, the tool backs up affected files and records undo actions under `<home>/.herdr-plus/backup/migrate-<time>/`. It does not back up `node_modules`, `__pycache__`, or `.DS_Store`. With `--remove-old`, it deletes an old mod directory whose only remaining entries are `__pycache__`, `.DS_Store`, `gpui-kit.d.ts`, `jsconfig.json`, or `.pytest_cache`. Deleted `__pycache__` and `.DS_Store` entries cannot be restored by undo. It keeps an old mod directory when other excluded entries remain. Keep the backup until you no longer need to undo the migration. The tool prints the exact undo command:
 
 ```sh
 node tools/migrate-home.mjs --home /path/to/herdr-home --undo /path/to/herdr-home/.herdr-plus/backup/migrate-<time>
@@ -22,5 +22,7 @@ node tools/migrate-home.mjs --home /path/to/herdr-home --undo /path/to/herdr-hom
 Undo restores backed-up files and removes files created by that migration. It keeps the backup. Changes made to affected files after migration can be lost when you undo.
 
 The tool copies explicitly mapped shared keys and all keys under an old mod-id prefix, including dynamically named keys. It keeps the old keys unless you pass `--remove-old`. It reports conflicts and does not overwrite an existing different new mod, data folder, shared key, or binding. Keys without a mapped name or old mod-id prefix stay unchanged.
+
+The tool also copies entries directly under `data/` named with an old mod id followed by `-` or `.`. It matches the longest old id first and skips names ending in `.lock` or containing `.tmp.`. It removes an old data entry only when `--remove-old` is set and its new copy matches.
 
 The tool leaves unknown layout nodes intact. It warns when a personal mod with an existing panel binding lacks `plus.toolbar`; its tab-bar button may no longer appear. Add a toolbar entry as described in [extend.md](extend.md). The tool does not edit that mod. It does not migrate unmapped mods, convert the contents of data files, or migrate external services.

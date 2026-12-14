@@ -40,6 +40,12 @@ function fixture(t) {
   }
   put(path.join(home, 'mods/worktree-hook/mod.json'), { title: 'Personal tool' });
   put(path.join(home, 'data/kanban/board.json'), '{"cards":["one"]}\n');
+  put(path.join(home, 'data/sessions-workspace.json'), '{"sessions":1}\n');
+  put(path.join(home, 'data/session-commands-requests/request.json'), '{"pending":true}\n');
+  put(path.join(home, 'data/agent-diagrams-live.json'), '{"diagrams":1}\n');
+  put(path.join(home, 'data/sessions.cache'), 'cache');
+  put(path.join(home, 'data/sessions-held.lock'), 'lock');
+  put(path.join(home, 'data/sessions.tmp.123'), 'temporary');
   put(path.join(home, 'shared.json'), { 'better-files.viewers': { a: 1 }, 'kanban.used': 2, 'kanban.unused': 3, 'kanban.notstate': 4, 'kanban.board.personal': { cards: 2 }, 'sessions.since_ms': 123, 'other.value': 5, 'kanban.conflict': 'old', 'herdr-plus-kanban.conflict': 'new', 'kanban.density': 'compact', 'herdr-plus.toolbar.density': 'custom' });
   put(path.join(home, 'keys.json'), { global: { 'cmd-s': 'herdr-tabs-plus.panel:sessions', 'cmd-f': 'better-files.save', 'cmd-k': 'mod.open:kanban', 'cmd-x': 'other.action', 'cmd-e': 'herdr-tabs-plus.panel:extra' } });
   put(path.join(home, 'settings.json'), { mods: { kanban: { active: true } }, preferred: 'better-files', untouched: 'hello' });
@@ -58,6 +64,12 @@ test('dry run is read-only and apply migrates data, shared state, bindings, sett
   assert.match(r.stderr, /conflict/i);
   assert.ok(fs.existsSync(path.join(home, 'mods/herdr-plus-tabs/main.js')));
   assert.equal(fs.readFileSync(path.join(home, 'data/herdr-plus-kanban/board.json'), 'utf8'), '{"cards":["one"]}\n');
+  assert.equal(fs.readFileSync(path.join(home, 'data/herdr-plus-sessions-workspace.json'), 'utf8'), '{"sessions":1}\n');
+  assert.equal(fs.readFileSync(path.join(home, 'data/herdr-plus-commands-requests/request.json'), 'utf8'), '{"pending":true}\n');
+  assert.equal(fs.readFileSync(path.join(home, 'data/herdr-plus-diagrams-live.json'), 'utf8'), '{"diagrams":1}\n');
+  assert.equal(fs.readFileSync(path.join(home, 'data/herdr-plus-sessions.cache'), 'utf8'), 'cache');
+  assert.equal(fs.existsSync(path.join(home, 'data/herdr-plus-sessions-held.lock')), false);
+  assert.equal(fs.existsSync(path.join(home, 'data/herdr-plus-sessions.tmp.123')), false);
   const shared = read(path.join(home, 'shared.json'));
   assert.deepEqual(shared['herdr-plus.files.viewers'], { a: 1 });
   assert.equal(shared['herdr-plus-kanban.used'], 2); assert.equal(shared['kanban.unused'], 3); assert.equal(shared['herdr-plus-kanban.unused'], 3);
@@ -85,6 +97,11 @@ test('remove-old and undo restore byte-identical pre-migration files', t => {
   let r = run(home, repo, '--apply', '--remove-old'); assert.equal(r.status, 0, r.stderr);
   assert.equal(fs.existsSync(path.join(home, 'mods/kanban')), false);
   assert.equal(fs.existsSync(path.join(home, 'data/kanban')), false);
+  assert.equal(fs.existsSync(path.join(home, 'data/sessions-workspace.json')), false);
+  assert.ok(fs.existsSync(path.join(home, 'data/herdr-plus-sessions-workspace.json')));
+  assert.equal(fs.existsSync(path.join(home, 'data/session-commands-requests')), false);
+  assert.ok(fs.existsSync(path.join(home, 'data/sessions-held.lock')));
+  assert.ok(fs.existsSync(path.join(home, 'data/sessions.tmp.123')));
   const shared = read(path.join(home, 'shared.json'));
   assert.equal(Object.hasOwn(shared, 'kanban.used'), false); assert.equal(Object.hasOwn(shared, 'kanban.unused'), false);
   assert.equal(Object.hasOwn(shared, 'kanban.board.personal'), false); assert.deepEqual(shared['herdr-plus-kanban.board.personal'], { cards: 2 });
@@ -104,6 +121,7 @@ test('toolbar warnings require an existing personal mod, a panel binding and no 
   put(path.join(home, 'mods/no-binding/mod.json'), {});
   put(path.join(home, 'mods/layout-only/mod.json'), {});
   put(path.join(home, 'mods/suggested-only/mod.json'), {});
+  for (const id of ['files', 'changes', 'pane']) put(path.join(home, 'mods', id, 'mod.json'), {});
   const tabsManifest = path.join(repo, 'herdr-plus-tabs/mods/herdr-plus-tabs/mod.json'), tabs = read(tabsManifest);
   tabs.plus.keys['cmd-auto'] = 'herdr-plus-tabs.panel:suggested-only';
   put(tabsManifest, tabs);
@@ -116,18 +134,20 @@ test('toolbar warnings require an existing personal mod, a panel binding and no 
     { id: 'suggested-only', content: { mod: 'suggested-only' } },
     { id: 'herdr-tabs-plus.panel:layout-only' },
     { id: 'sessions', content: { mod: 'sessions' } },
+    ...['files', 'changes', 'pane'].map(id => ({ id, content: { mod: id } })),
   );
   put(file, layout);
   const keysFile = path.join(home, 'keys.json'), keys = read(keysFile);
   keys.global['cmd-t'] = 'herdr-tabs-plus.panel:toolbar';
   keys.global['cmd-m'] = 'herdr-tabs-plus.panel:missing';
+  for (const id of ['files', 'changes', 'pane']) keys.global[`cmd-${id}`] = `herdr-tabs-plus.panel:${id}`;
   put(keysFile, keys);
   const before = snapshot(home);
   const r = run(home, repo, '--apply'); assert.equal(r.status, 0, r.stderr);
   assert.match(r.stderr, /WARN worktree-hook has no plus\.toolbar/);
   assert.match(r.stderr, /WARN layout-only has no plus\.toolbar/);
-  assert.doesNotMatch(r.stderr, /WARN (has-toolbar|no-binding|missing-mod|suggested-only|herdr-plus-sessions) has no plus\.toolbar/);
-  assert.equal(read(file).children.at(-2).id, 'herdr-tabs-plus.panel:layout-only');
+  assert.doesNotMatch(r.stderr, /WARN (has-toolbar|no-binding|missing-mod|suggested-only|herdr-plus-sessions|files|changes|pane) has no plus\.toolbar/);
+  assert.ok(read(file).children.some(node => node.id === 'herdr-tabs-plus.panel:layout-only'));
   assert.equal(fs.readFileSync(path.join(home, 'mods/worktree-hook/mod.json')).toString('base64'), before['mods/worktree-hook/mod.json']);
 });
 
@@ -137,8 +157,43 @@ test('a later remove-old removes identical copied data but preserves conflicting
   r = run(home, repo, '--apply', '--remove-old'); assert.equal(r.status, 0, r.stderr);
   assert.equal(fs.existsSync(path.join(home, 'data/kanban')), false);
   const other = fixture(t); put(path.join(other.home, 'data/herdr-plus-kanban/board.json'), 'different');
+  put(path.join(other.home, 'data/herdr-plus-sessions-workspace.json'), 'different');
   r = run(other.home, other.repo, '--apply', '--remove-old'); assert.equal(r.status, 0, r.stderr);
   assert.equal(fs.readFileSync(path.join(other.home, 'data/kanban/board.json'), 'utf8'), '{"cards":["one"]}\n');
+  assert.equal(fs.readFileSync(path.join(other.home, 'data/sessions-workspace.json'), 'utf8'), '{"sessions":1}\n');
+  assert.equal(fs.readFileSync(path.join(other.home, 'data/herdr-plus-sessions-workspace.json'), 'utf8'), 'different');
+});
+
+test('data entry matching uses the longest old id', t => {
+  const { home, repo } = fixture(t), privateRepo = path.join(path.dirname(home), 'private');
+  put(path.join(privateRepo, 'tools/rename-map.private.json'), { mods: { 'sessions-workspace': 'herdr-plus-custom' } });
+  put(path.join(privateRepo, 'herdr-plus-custom/mods/herdr-plus-custom/mod.json'), {});
+  put(path.join(privateRepo, 'herdr-plus-custom/mods/herdr-plus-custom/main.js'), '// custom\n');
+  const r = run(home, repo, '--private-repo', privateRepo, '--apply'); assert.equal(r.status, 0, r.stderr);
+  assert.ok(fs.existsSync(path.join(home, 'data/herdr-plus-custom.json')));
+  assert.equal(fs.existsSync(path.join(home, 'data/herdr-plus-sessions-workspace.json')), false);
+});
+
+test('remove-old discards only specified ignorable mod leftovers', t => {
+  const { home, repo } = fixture(t);
+  put(path.join(home, 'mods/kanban/__pycache__/compiled.pyc'), 'cache');
+  put(path.join(home, 'mods/kanban/nested/__pycache__/compiled.pyc'), 'nested cache');
+  put(path.join(home, 'mods/kanban/.DS_Store'), 'metadata');
+  put(path.join(home, 'mods/kanban/gpui-kit.d.ts'), 'generated');
+  put(path.join(home, 'mods/kanban/jsconfig.json'), '{}');
+  put(path.join(home, 'mods/kanban/.pytest_cache/values'), 'cache');
+  put(path.join(home, 'mods/better-files/node_modules/keep'), 'keep');
+  put(path.join(home, 'mods/better-files/.DS_Store'), 'keep while other entries remain');
+  let r = run(home, repo, '--apply', '--remove-old'); assert.equal(r.status, 0, r.stderr);
+  assert.equal(fs.existsSync(path.join(home, 'mods/kanban')), false);
+  assert.equal(fs.readFileSync(path.join(home, 'mods/better-files/.DS_Store'), 'utf8'), 'keep while other entries remain');
+  assert.match(r.stdout, /Keeping mods\/better-files/);
+  const backup = path.join(home, '.herdr-plus/backup', fs.readdirSync(path.join(home, '.herdr-plus/backup'))[0]);
+  r = run(home, repo, '--undo', backup); assert.equal(r.status, 0, r.stderr);
+  assert.equal(fs.readFileSync(path.join(home, 'mods/kanban/gpui-kit.d.ts'), 'utf8'), 'generated');
+  assert.equal(fs.readFileSync(path.join(home, 'mods/kanban/.pytest_cache/values'), 'utf8'), 'cache');
+  assert.equal(fs.existsSync(path.join(home, 'mods/kanban/__pycache__')), false);
+  assert.equal(fs.existsSync(path.join(home, 'mods/kanban/.DS_Store')), false);
 });
 
 test('excluded files survive removal and do not cause repeated backups', t => {

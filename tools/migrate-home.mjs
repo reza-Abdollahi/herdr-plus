@@ -11,6 +11,7 @@ import { mergeKeys } from './lib/jsonmerge.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const map = JSON.parse(fs.readFileSync(path.join(root, 'tools/rename-map.json')));
+const shippedMods = new Set(JSON.parse(fs.readFileSync(path.join(root, 'tools/shipped-mods.json'))));
 const encoded = value => JSON.stringify(value, null, 2) + '\n';
 const excluded = name => ['node_modules', '__pycache__', '.DS_Store'].includes(name);
 const exists = file => fs.existsSync(file);
@@ -79,6 +80,28 @@ function removeFile(home, rel) {
 function removeEmpty(home, rel) {
   const dir = get(home, rel);
   if (exists(dir) && fs.statSync(dir).isDirectory() && !fs.readdirSync(dir).length) fs.rmdirSync(safePath(home, rel));
+}
+
+// Only discard the listed leftovers; symlinks and other entries keep the mod directory.
+function ignoredModTree(home, rel) {
+  if (!exists(get(home, rel))) return null;
+  const tree = { files: {}, dirs: {} };
+  function visit(dir) {
+    for (const entry of fs.readdirSync(get(home, dir), { withFileTypes: true })) {
+      const child = path.join(dir, entry.name);
+      if (entry.isSymbolicLink() || entry.name === 'node_modules') return false;
+      if (entry.isDirectory() && ['__pycache__', '.pytest_cache'].includes(entry.name)) {
+        try { inventory(home, child, tree); } catch { return false; }
+      } else if (entry.isDirectory()) {
+        if (!fs.readdirSync(get(home, child)).length || !visit(child)) return false;
+        tree.dirs[child] = fs.statSync(get(home, child)).mode & 0o777;
+      } else if (entry.isFile() && ['.DS_Store', 'gpui-kit.d.ts', 'jsconfig.json'].includes(entry.name)) {
+        inventory(home, child, tree);
+      } else return false;
+    }
+    return true;
+  }
+  return visit(rel) ? tree : null;
 }
 function depth(a, b) { return b.split(path.sep).length - a.split(path.sep).length; }
 function undo(home, backup) {
@@ -151,7 +174,7 @@ function toolbarWarnings(home, layouts, keys, mods, ids) {
   const warnings = new Set();
   for (const block of blocks) {
     const id = block.content.mod;
-    if (repoIds.has(id) || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(id)) continue;
+    if (repoIds.has(id) || shippedMods.has(id) || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(id)) continue;
     if (!tabs.some(tabsId => bindings.has(`${tabsId}.panel:${block.id}`))) continue;
     try {
       const file = get(home, `mods/${id}/mod.json`);
@@ -197,7 +220,7 @@ function migrate(o) {
     if (result.added.length) installNeeded = true;
     keys = result.merged;
   }
-  const changes = [], updates = new Map(), dataCopies = [], removed = [], plannedLayouts = [];
+  const changes = [], updates = new Map(), dataCopies = [], removed = [], dataTargets = new Map(), plannedLayouts = [];
   const consider = (rel, fn) => {
     const file = get(home, rel);
     if (!exists(file)) return;
@@ -230,26 +253,33 @@ function migrate(o) {
     }
     return next;
   });
-  for (const [old, next] of Object.entries(ids)) {
-    const from = `data/${old}`, to = `data/${next}`;
-    if (exists(get(home, from)) && !exists(get(home, to))) dataCopies.push({ from, to });
-    if (o['remove-old']) {
-      for (const rel of [`mods/${old}`, from]) if (exists(get(home, rel))) {
-        // Never delete old data when its destination already contains different data.
-        if (rel === from && exists(get(home, to)) && treeSignature(home, from) !== treeSignature(home, to)) { console.log(`   preserving ${from}: destination differs`); continue; }
-        if (!hasRemovable(home, rel).changed) continue;
-        removed.push(rel);
-      }
-    }
+  const data = get(home, 'data'), oldIds = Object.keys(ids).sort((a, b) => b.length - a.length);
+  if (exists(data)) for (const name of fs.readdirSync(data).sort()) {
+    if (name.endsWith('.lock') || name.includes('.tmp.')) continue;
+    const old = oldIds.find(id => name === id || name.startsWith(`${id}-`) || name.startsWith(`${id}.`));
+    if (!old) continue;
+    const from = `data/${name}`, to = `data/${ids[old]}${name.slice(old.length)}`;
+    if (from === to) continue;
+    dataTargets.set(from, to);
+    if (!exists(get(home, to))) dataCopies.push({ from, to });
+    else if (treeSignature(home, from) !== treeSignature(home, to)) console.log(`   preserving ${from}: destination differs`);
+    if (o['remove-old'] && (!exists(get(home, to)) || treeSignature(home, from) === treeSignature(home, to)) && hasRemovable(home, from).changed) removed.push(from);
+  }
+  if (o['remove-old']) for (const old of oldIds) {
+    const rel = `mods/${old}`;
+    if (!exists(get(home, rel))) continue;
+    if (hasRemovable(home, rel).changed || ignoredModTree(home, rel)) removed.push(rel);
+    else console.log(`   Keeping ${rel}: non-ignorable files remain`);
   }
   for (const change of changes) console.log(`   ${change}`);
   console.log('2. Back up files and record undo actions before writing.');
   console.log('3. Install new mods without changing the layout.');
-  console.log(`4. Copy data directories: ${dataCopies.map(x => `${x.from} -> ${x.to}`).join(', ') || 'none'}.`);
+  console.log(`4. Copy data entries: ${dataCopies.map(x => `${x.from} -> ${x.to}`).join(', ') || 'none'}.`);
   console.log('5. Copy mapped shared keys without overwriting existing values.');
   console.log('6. Rewrite old commands and merge suggested bindings without replacing conflicts.');
   console.log('7. Rewrite mod references in every layout and in settings.');
   console.log(`8. ${o['remove-old'] ? `Remove backed-up old items: ${removed.join(', ') || 'none'}` : 'Keep old mods, data and shared keys'}.`);
+  if (o['remove-old'] && removed.some(rel => rel.startsWith('mods/'))) console.log('   Old mod cleanup may delete __pycache__ and .DS_Store; these are not backed up.');
   // Existing old shared keys are intentionally retained without --remove-old.
   const work = installNeeded || updates.size || dataCopies.length || removed.length;
   if (!o.apply || !work) for (const warning of warnings) console.warn(warning);
@@ -268,11 +298,9 @@ function migrate(o) {
   for (const rel of ['keys.json', '.herdr-plus/installed.json', ...updates.keys()]) candidateFile(rel);
   for (const mod of mods) for (const rel of listFiles(mod.folder)) candidateFile(`mods/${mod.id}/${rel}`);
   for (const { from, to } of dataCopies) {
-    const source = get(home, from);
-    for (const rel of listFiles(source, { ignore: () => false })) candidateFile(`${to}/${rel}`);
     const tree = { files: {}, dirs: {} }; inventory(home, from, tree);
+    for (const file of Object.keys(tree.files)) candidateFile(to + file.slice(from.length));
     for (const dir of Object.keys(tree.dirs)) createdDirs.add(to + dir.slice(from.length));
-    createdDirs.add(to);
   }
   let backup = `.herdr-plus/backup/migrate-${new Date().toISOString().replaceAll(':', '-')}`;
   for (let n = 1; exists(get(home, backup)); n++) backup = `.herdr-plus/backup/migrate-${new Date().toISOString().replaceAll(':', '-')}-${n}`;
@@ -284,11 +312,13 @@ function migrate(o) {
   try {
     for (const item of repos) installer(home, item.repo, item.ids, o, false);
     for (const { from, to } of dataCopies) {
+      if (exists(get(home, to))) throw new Error(`Data destination appeared during migration: ${to}`);
       const tree = { files: {}, dirs: {} }; inventory(home, from, tree);
       for (const dir of Object.keys(tree.dirs)) makeDir(home, to + dir.slice(from.length));
-      for (const rel of listFiles(get(home, from), { ignore: () => false })) {
-        const source = get(home, `${from}/${rel}`);
-        writeFile(home, `${to}/${rel}`, fs.readFileSync(source), { mode: fs.statSync(source).mode & 0o777 });
+      for (const [file, mode] of Object.entries(tree.files)) {
+        const target = to + file.slice(from.length);
+        writeFile(home, target, fs.readFileSync(get(home, file)), { mode });
+        fs.chmodSync(safePath(home, target), mode);
       }
       for (const [dir, mode] of Object.entries(tree.dirs).reverse()) fs.chmodSync(safePath(home, to + dir.slice(from.length)), mode);
     }
@@ -302,10 +332,20 @@ function migrate(o) {
     if (o['remove-old']) {
       for (const mod of mods) if (!exists(get(home, `mods/${mod.id}`))) throw new Error(`New mod missing: ${mod.id}`);
       for (const rel of removed) {
+        const to = dataTargets.get(rel);
+        if (to && (!exists(get(home, to)) || treeSignature(home, rel) !== treeSignature(home, to))) { console.log(`   Keeping ${rel}: destination no longer matches`); continue; }
         const tree = { files: {}, dirs: {} }; inventory(home, rel, tree, excluded);
         for (const file of Object.keys(tree.files)) removeFile(home, file);
         for (const dir of Object.keys(tree.dirs).sort(depth)) removeEmpty(home, dir);
-        if (exists(get(home, rel))) console.log(`   Kept excluded files in ${rel}`);
+        if (rel.startsWith('mods/') && exists(get(home, rel))) {
+          const ignored = ignoredModTree(home, rel);
+          if (ignored) {
+            for (const file of Object.keys(ignored.files)) removeFile(home, file);
+            for (const dir of Object.keys(ignored.dirs).sort(depth)) removeEmpty(home, dir);
+            removeEmpty(home, rel);
+          }
+        }
+        if (exists(get(home, rel))) console.log(`   Keeping ${rel}: non-ignorable or excluded files remain`);
       }
     }
     console.log(`9. Summary: migration complete. Backup: ${get(home, backup)}`);
