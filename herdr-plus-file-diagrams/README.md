@@ -37,7 +37,7 @@ There is no `settings.js` or user-facing mod setting. The helper reads the confi
 ## What it runs and reads
 
 - Runs local Node and the shared OpenCode CLI helper. It reads only the selected local absolute file path, as UTF-8, with a 100,000-byte limit; remote paths and URIs are rejected. The selected file's contents are sent to the configured model provider through OpenCode. OpenCode uses existing CLI authentication and retains the prompt in an archive available from Diagrams; this mod does not read credential files.
-- Renders with the shared Diagrams helper and local headless Chrome, Chromium, or Edge; external network access is blocked for rendering. Install the shared Node dependency with `cd ~/.config/herdr-app/mods/herdr-plus-diagrams/helper && PUPPETEER_SKIP_DOWNLOAD=1 npm ci`, and install a browser separately.
+- Renders with the shared Diagrams helper and local headless Chrome, Chromium, or Edge; external network access is blocked for rendering. Install the shared Node dependency with `cd ~/.config/herdr-app/mods/herdr-plus-diagrams/helper && PUPPETEER_SKIP_DOWNLOAD=1 npm ci` (installing Diagrams with `tools/install.mjs` does this for you unless you pass `--no-deps`), and install a browser separately.
 - Caches manifests and PNGs under `<app-home>/data/herdr-plus-file-diagrams`. The request key includes model, theme, basename, and file content hash; cached results avoid a new model call when the inputs are unchanged. No file content is stored in this cache manifest, but it is present in the archived OpenCode prompt.
 
 > Note: Generating sends the selected file contents to the model provider. Choose a file only if its contents may leave the machine. The browser renderer itself is local and network-blocked.

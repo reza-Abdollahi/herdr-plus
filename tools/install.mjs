@@ -5,6 +5,7 @@ import { resolveWriteHome } from './lib/guard.mjs';
 import { listMods, resolveDeps } from './lib/deps.mjs';
 import { hashFile, hashTree, ignored, listFiles, makeDir, safePath, sha256, writeFile } from './lib/hash.mjs';
 import { mergeKeys, mergeSettings } from './lib/jsonmerge.mjs';
+import { ensureNpmDeps, missingNpmDeps, npmDirs } from './lib/npm-deps.mjs';
 import { applyLayout } from './build-layout.mjs';
 
 const defaultRepo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -12,11 +13,11 @@ const readJson = (file, fallback = {}) => fs.existsSync(file) ? JSON.parse(fs.re
 const encoded = value => JSON.stringify(value, null, 2) + '\n';
 
 function parse(args) {
-  if (args.includes('--help') || args.includes('-h')) { console.log('Usage: install.mjs --home <dir> [--layout | --only <id[,id]>] [--repo <dir>] [--force] [--dry-run] [--allow-snapshot] [--i-mean-live]'); process.exit(0); }
+  if (args.includes('--help') || args.includes('-h')) { console.log('Usage: install.mjs --home <dir> [--layout | --only <id[,id]>] [--repo <dir>] [--force] [--dry-run] [--allow-snapshot] [--no-deps] [--i-mean-live]'); process.exit(0); }
   const opts = { repo: defaultRepo, only: [] };
   while (args.length) {
     const arg = args.shift();
-    if (['--layout', '--dry-run', '--force', '--i-mean-live', '--allow-snapshot'].includes(arg)) opts[arg.slice(2)] = true;
+    if (['--layout', '--dry-run', '--force', '--i-mean-live', '--allow-snapshot', '--no-deps'].includes(arg)) opts[arg.slice(2)] = true;
     else if (['--home', '--repo', '--only'].includes(arg) && args.length && !args[0].startsWith('--')) {
       const value = args.shift();
       if (arg === '--only') opts.only.push(...value.split(',')); else opts[arg.slice(2)] = value;
@@ -82,7 +83,7 @@ function install(opts) {
       const key = `${rel}/${file}`;
       if (!unchanged || Object.hasOwn(previous?.files ?? {}, key)) entry.files[key] = hashFile(path.join(mod.folder, file));
     }
-    actions.push({ type: unchanged ? 'unchanged' : 'copy', rel, mod, sourceFiles, userData, backup: !unchanged && fs.existsSync(dest) });
+    actions.push({ type: unchanged ? 'unchanged' : 'copy', rel, mod, sourceFiles, userData, backup: !unchanged && fs.existsSync(dest), npm: npmDirs(sourceFiles) });
     counts[unchanged ? 'unchanged' : 'installed']++;
   }
 
@@ -152,6 +153,12 @@ function install(opts) {
   compatWarning(repo, home);
   for (const action of actions) console.log(`${opts['dry-run'] ? 'plan: ' : ''}${action.type === 'unchanged' ? 'unchanged' : 'install'} ${action.rel}${action.backup ? ' (backup existing)' : ''}`);
   for (const conflict of conflicts) console.warn(`Key conflict ${conflict.section} ${conflict.key}: keeping ${JSON.stringify(conflict.existing)}, wanted ${JSON.stringify(conflict.wanted)}`);
+  if (opts['dry-run'] && !opts['no-deps']) {
+    for (const action of actions) {
+      if (!action.npm?.length) continue;
+      if (action.backup || missingNpmDeps({ home, rel: action.rel, dirs: action.npm }).length) console.log(`plan: npm packages for ${action.rel} (${action.npm.join(', ')})`);
+    }
+  }
   console.log(`Summary: installed ${counts.installed}, unchanged ${counts.unchanged}, skipped ${counts.skipped}, key conflicts ${conflicts.length}`);
   if (opts['dry-run']) return;
 
@@ -189,6 +196,11 @@ function install(opts) {
   if (keysChanged) writeFile(home, 'keys.json', encoded(keys));
   if (settingsChanged) writeFile(home, 'settings.json', encoded(settings));
   if (originalManifest !== JSON.stringify(manifest)) writeFile(home, '.herdr-plus/installed.json', encoded(manifest));
+  if (!opts['no-deps']) {
+    for (const action of actions) {
+      if (action.npm?.length) ensureNpmDeps({ home, rel: action.rel, dirs: action.npm, backupRel: action.backup ? backupRoot : undefined });
+    }
+  }
 }
 
 try { install(parse(process.argv.slice(2))); } catch (error) { console.error(error.message); process.exitCode = 1; }

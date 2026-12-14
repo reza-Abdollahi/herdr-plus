@@ -163,3 +163,72 @@ test('incompatible detected app version warns but does not fail installation', (
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stderr, /warning.*2\.0\.0.*1\.2\.3/i);
 });
+
+// Mods with a package-lock.json get their npm packages. A stub npm stands in for the real one.
+function npmFixture({ fail = false } = {}) {
+  const { repo, home } = fixture();
+  const id = 'herdr-plus-dep', dir = path.join(repo, id, 'mods', id);
+  json(path.join(dir, 'helper/package.json'), { name: 'helper', private: true });
+  json(path.join(dir, 'helper/package-lock.json'), { lockfileVersion: 3, packages: {} });
+  const bin = path.join(path.dirname(repo), 'npm-stub'), log = path.join(path.dirname(repo), 'npm.log');
+  const work = fail ? 'console.error("network down"); process.exit(1);' : "fs.mkdirSync('node_modules'); fs.writeFileSync('node_modules/stub', 'x');";
+  fs.writeFileSync(bin, `#!/usr/bin/env node\nimport fs from 'node:fs';\nfs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd(), skip: process.env.PUPPETEER_SKIP_DOWNLOAD }) + '\\n');\n${work}\n`, { mode: 0o755 });
+  const env = { ...process.env, HERDR_PLUS_NPM: bin };
+  const calls = () => fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : [];
+  const go = (...args) => spawnSync(process.execPath, [install, '--home', home, '--repo', repo, '--only', id, ...args], { encoding: 'utf8', env });
+  return { repo, home, id, dir, modules: path.join(home, 'mods', id, 'helper/node_modules'), calls, go };
+}
+
+test('installs the npm packages of a helper with a lockfile, once, and repairs a missing node_modules', () => {
+  const f = npmFixture();
+  let r = f.go('--dry-run');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /plan: npm packages for mods\/herdr-plus-dep \(helper\)/);
+  assert.equal(f.calls().length, 0);
+  r = f.go();
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(f.calls().map(({ args, skip }) => ({ args, skip })), [{ args: ['ci', '--no-audit', '--no-fund'], skip: '1' }]);
+  assert.equal(f.calls()[0].cwd, fs.realpathSync(path.dirname(f.modules)));
+  assert.ok(fs.existsSync(f.modules));
+  r = f.go();
+  assert.match(r.stdout, /unchanged/);
+  assert.equal(f.calls().length, 1);
+  fs.rmSync(f.modules, { recursive: true });
+  r = f.go();
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(f.calls().length, 2);
+  assert.ok(fs.existsSync(f.modules));
+  assert.equal(Object.keys(JSON.parse(fs.readFileSync(path.join(f.home, '.herdr-plus/installed.json')))[f.id].files).some(file => file.includes('node_modules')), false);
+});
+
+test('--no-deps skips npm', () => {
+  const f = npmFixture();
+  const r = f.go('--no-deps');
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(f.calls().length, 0);
+  assert.equal(fs.existsSync(f.modules), false);
+});
+
+test('a force reinstall brings node_modules back from the backup unless the lockfile changed', () => {
+  const f = npmFixture();
+  assert.equal(f.go().status, 0);
+  fs.writeFileSync(path.join(f.home, 'mods', f.id, 'main.js'), 'edited');
+  let r = f.go('--force');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /restored node_modules/);
+  assert.equal(f.calls().length, 1);
+  assert.ok(fs.existsSync(path.join(f.modules, 'stub')));
+  json(path.join(f.dir, 'helper/package-lock.json'), { lockfileVersion: 3, packages: { changed: {} } });
+  r = f.go('--force');
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(f.calls().length, 2);
+});
+
+test('a failing npm warns with the manual command but does not fail the installation', () => {
+  const f = npmFixture({ fail: true });
+  const r = f.go();
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /npm ci failed in mods\/herdr-plus-dep\/helper: network down/);
+  assert.match(r.stderr, /npm ci/);
+  assert.ok(fs.existsSync(path.join(f.home, 'mods', f.id, 'main.js')));
+});

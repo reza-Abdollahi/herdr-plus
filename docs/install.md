@@ -56,9 +56,13 @@ Add `--restore-backup` to restore the newest available installer backup for each
 
 | Mod | Needs |
 |---|---|
-| diagrams, file-diagrams, change-diagrams | `npm ci` in `mods/herdr-plus-diagrams/helper/` and a Chromium for rendering |
+| diagrams, file-diagrams, change-diagrams | a Chromium-based browser (Chrome, Edge or Chromium) for rendering. The installer runs `npm ci` in `mods/herdr-plus-diagrams/helper/` (see below) |
 | sessions, edits, commands, activity, prompts, tasks | `python3`; the agent CLIs whose sessions you want to read |
 | usage | opt in; reads the agent CLIs' local credentials (see its README) |
 | scheduler | an agent CLI to run the jobs |
 
 Each mod's README states exactly what it runs and reads.
+
+### npm packages
+
+A mod folder that contains a `package-lock.json` (today only `herdr-plus-diagrams/helper/`) gets its packages from the installer: after copying, it runs `npm ci` there with `PUPPETEER_SKIP_DOWNLOAD=1`, because the mods render with the browser you already have. This also repairs an installed mod whose `node_modules` is missing. A `--force` reinstall moves the old folder into the backup; the installer moves its `node_modules` back when the lockfile is unchanged and runs `npm ci` otherwise. A failed `npm ci` prints a warning with the manual command and does not fail the installation. `--no-deps` skips the step; `--dry-run` lists it as `plan: npm packages for ...`. Set `HERDR_PLUS_NPM` to use a different npm executable.

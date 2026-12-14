@@ -19,10 +19,27 @@ import {
   repairPrompt, replyDetails, sha, validateMermaid,
 } from "./lib.mjs";
 import { DEFAULT_SUMMARY_MODEL as DEFAULT_SUMMARY_MODEL_ID } from "../model.js";
-import { renderPng, withBrowser } from "./render.mjs";
 import { archiveSession, deleteArchives, generationCost, GENERATOR, getArchive, isSessionID, listArchives, opencodeBin } from "./archive.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+
+// render.mjs needs puppeteer and mermaid-cli from helper/node_modules. Loading it on demand keeps
+// every command that does not draw (archives, model lookup, other mods that import this file) working without them.
+let rendererLoad;
+export function loadRenderer() {
+  rendererLoad ??= import("./render.mjs").catch((error) => {
+    rendererLoad = undefined;
+    if (error?.code !== "ERR_MODULE_NOT_FOUND") throw error;
+    throw Object.assign(
+      new Error(`Rendering needs the helper's npm packages, which are not installed. Run "npm ci" in ${HERE}. (${error.message.split("\n")[0]})`),
+      { stage: "render" },
+    );
+  });
+  return rendererLoad;
+}
+const renderPng = async (...args) => (await loadRenderer()).renderPng(...args);
+const withBrowser = async (...args) => (await loadRenderer()).withBrowser(...args);
+
 const MOD_DIR = path.dirname(HERE);
 const MOD_NAME = path.basename(MOD_DIR);
 const CACHE = path.join(MOD_DIR, "..", "..", "data", MOD_NAME);
@@ -164,6 +181,8 @@ export async function run(req, {
   let summaryChars = null;
   let currentStage = req.scope === "session" ? "summary" : "diagram";
   try {
+    // Fail before any model call is made (and paid for) when the diagram could not be drawn anyway.
+    await loadRenderer();
     let diagramReq = req;
     if (req.scope === "session") {
       const summaryText = await callText(summaryPromptFor(req), "summary", summaryModel);
@@ -207,7 +226,7 @@ export async function run(req, {
       });
     }
   } catch (error) {
-    result = { ok: false, stage: currentStage === "summary" ? "summary" : "generate", error: error.message };
+    result = { ok: false, stage: error.stage ?? (currentStage === "summary" ? "summary" : "generate"), error: error.message };
   }
   const cost = attempts.length && attempts.every((attempt) => Number.isFinite(attempt.cost))
     ? attempts.reduce((total, attempt) => total + attempt.cost, 0) : null;
