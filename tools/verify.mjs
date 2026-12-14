@@ -69,7 +69,7 @@ export function verify(root) {
       const spec = path.join(dir, 'assets/banner.json');
       if (!exists(spec)) { errors.push(`${id}: missing assets/banner.json`); continue; }
       if (!exists(path.join(dir, 'assets/banner.png'))) errors.push(`${id}: missing assets/banner.png (run node tools/make-banners.mjs)`);
-      for (const f of ['assets/banner.png', 'preview.png']) {
+      for (const f of ['assets/banner.png', 'preview.png', 'screenshots/in-app.png']) {
         const file = path.join(dir, f);
         if (!exists(file)) continue;
         const buf = fs.readFileSync(file);

@@ -1,5 +1,7 @@
 # herdr++ File Activity
 
+![File Activity](preview.png)
+
 A treemap of the files the focused agent read or edited, grouped by folder or project, so you can see where it spent its effort. Click any file to open it.
 
 ## What you see

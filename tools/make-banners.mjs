@@ -1,16 +1,18 @@
 #!/usr/bin/env node
-// Builds assets/banner.html and banner.png for every installable folder that has assets/banner.json.
+// Builds assets/banner.html, banner.png, and the 16:10 gallery preview.png for every installable folder with a banner spec.
 //   node tools/make-banners.mjs [--root <repo>] [--only <folder>] [--no-render] [--chrome <path>]
 // banner.json: { title, kind, promise, icon, facts: [{icon?, head, text} x3], shot: { file, crop: {x,y,w,h}, callouts: [{n, x, y, text, side?}] } }
 // shot: { art: "icon" } draws a large icon instead of a screenshot (for panels that have no honest screenshot yet).
 // x and y of a callout are fractions (0..1) of the cropped screenshot. The design lives in shared/banner/banner.css.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { guardedPath } from "./lib/guard.mjs";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const FRAME = { w: 820, h: 520 };
+const GALLERY = { w: 1600, h: 1000, bannerH: 640 };
 const KINDS = { panel: "Panel", chrome: "Window chrome", overlay: "Dialog", handler: "Link handler", layout: "Layout", status: "Status bar" };
 
 export function pngSize(buf) {
@@ -63,14 +65,37 @@ export function buildBannerHtml({ id, spec, prov, folderRoot, css, png }) {
   return `${head}<div class="right"><div class="shot" style="background-image:url(data:image/png;base64,${png.toString("base64")});background-size:${bgW.toFixed(1)}px auto;background-position:${bgX.toFixed(1)}px ${bgY.toFixed(1)}px">${callouts}</div></div></div></body></html>\n`;
 }
 
+export function buildGalleryPreviewHtml(png) {
+  const { w, h } = pngSize(png);
+  const scale = Math.min(GALLERY.w / w, GALLERY.bannerH / h);
+  const width = w * scale, height = h * scale;
+  const left = (GALLERY.w - width) / 2, top = (GALLERY.h - height) / 2;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: ${GALLERY.w}px; height: ${GALLERY.h}px; overflow: hidden; background: #0b0c0e; }
+img { position: absolute; left: ${left}px; top: ${top}px; width: ${width}px; height: ${height}px; display: block; }
+</style></head><body><img alt="" src="data:image/png;base64,${png.toString("base64")}"></body></html>\n`;
+}
+
 export function findChrome(explicit) {
   const candidates = [explicit, process.env.CHROME, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].filter(Boolean);
   return candidates.find((p) => fs.existsSync(p)) ?? null;
 }
 
-export function render(chrome, htmlFile, pngFile) {
-  const r = spawnSync(chrome, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2", "--window-size=1600,640", `--screenshot=${pngFile}`, `file://${htmlFile}`], { encoding: "utf8", timeout: 60_000 });
+export function render(chrome, htmlFile, pngFile, size = { w: 1600, h: 640 }) {
+  const r = spawnSync(chrome, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2", `--window-size=${size.w},${size.h}`, `--screenshot=${pngFile}`, `file://${htmlFile}`], { encoding: "utf8", timeout: 60_000 });
   if (r.status !== 0 || !fs.existsSync(pngFile)) throw new Error(`render failed: ${r.stderr?.slice(0, 300)}`);
+}
+
+function renderGalleryPreview(chrome, root, id, bannerFile) {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "herdr-plus-gallery-"));
+  const htmlFile = path.join(temp, "gallery.html");
+  try {
+    fs.writeFileSync(htmlFile, buildGalleryPreviewHtml(fs.readFileSync(bannerFile)));
+    render(chrome, htmlFile, guardedPath(root, `${id}/preview.png`), { w: GALLERY.w, h: GALLERY.h });
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
 }
 
 function main(args) {
@@ -95,7 +120,11 @@ function main(args) {
     const htmlFile = guardedPath(root, `${id}/assets/banner.html`);
     fs.mkdirSync(path.dirname(htmlFile), { recursive: true });
     fs.writeFileSync(htmlFile, html);
-    if (chrome) render(chrome, htmlFile, guardedPath(root, `${id}/assets/banner.png`));
+    if (chrome) {
+      const bannerFile = guardedPath(root, `${id}/assets/banner.png`);
+      render(chrome, htmlFile, bannerFile);
+      renderGalleryPreview(chrome, root, id, bannerFile);
+    }
     n++; console.log(`${id}: banner ${chrome ? "rendered" : "html only"}`);
   }
   if (!n) console.log("no banner.json found");

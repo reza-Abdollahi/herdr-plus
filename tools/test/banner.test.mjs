@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { temp, run } from './fixtures/repo.mjs';
-import { buildBannerHtml, pngSize, originLine } from '../make-banners.mjs';
+import { buildBannerHtml, buildGalleryPreviewHtml, pngSize, originLine } from '../make-banners.mjs';
 
 function chunk(type, data) {
   const out = Buffer.alloc(12 + data.length);
@@ -35,6 +35,13 @@ test('banner html carries the title, callouts and escapes text', () => {
   assert.match(html, /translateX\(-50%\)/);
   assert.match(html, /currentColor/);
   assert.equal(pngSize(png(800, 500)).w, 800);
+});
+
+test('gallery preview letterboxes the full banner into a 16:10 tile', () => {
+  const html = buildGalleryPreviewHtml(png(1600, 640));
+  assert.match(html, /html, body \{ width: 1600px; height: 1000px;/);
+  assert.match(html, /left: 0px; top: 180px; width: 1600px; height: 640px/);
+  assert.match(html, /data:image\/png;base64,/);
 });
 
 test('banner rejects a crop outside the screenshot and a wrong number of facts', () => {

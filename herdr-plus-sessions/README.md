@@ -8,7 +8,7 @@ Part of [herdr++](../README.md).
 
 ## Screenshots
 
-![Screenshot of Sessions](preview.png)
+![Screenshot of Sessions](screenshots/in-app.png)
 
 ## What it does
 

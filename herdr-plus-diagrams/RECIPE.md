@@ -1,5 +1,7 @@
 # herdr++ Diagrams
 
+![Diagrams](preview.png)
+
 Read an agent's answer as a Mermaid diagram instead of a wall of text. Explain draws the focused answer, Process draws how the work went, and the Live views follow along while the agent works once you press Start. Works with OpenCode, Copilot CLI and Claude Code sessions.
 
 ## What you see

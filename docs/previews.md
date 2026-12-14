@@ -1,17 +1,16 @@
 # Previews and banners
 
-Every folder carries two images:
+Each installable folder has a gallery image and a banner:
 
-- `preview.png`: a real screenshot of the mod or layout, taken from an isolated demo Herdr (fictional data only).
-- `assets/banner.png`: a 1600x640 banner built from `assets/banner.json` and the preview (big picture, few words). It appears at the top of the folder README. `assets/banner.html` is generated alongside it; edit the JSON and shared CSS, not the HTML.
-
-Each mod README also shows the raw `preview.png` under **Screenshots**, so readers can compare the in-app view with the banner.
+- `screenshots/in-app.png`: the raw screenshot from an isolated demo Herdr (fictional data only). It is the input to `assets/banner.json` and appears under **Screenshots** in the README.
+- `assets/banner.png`: a wide 1600x640 banner built from the screenshot (big picture, few words). It appears at the top of the README.
+- `preview.png`: the 16:10 gallery tile, generated from the full banner so Herdr's gallery can show the same image without cropping off the UI. Each `RECIPE.md` links to it. `assets/banner.html` is generated alongside the banner; edit the JSON and shared CSS, not the HTML.
 
 ## Rebuild
 
 ```sh
 node tools/demo/run.mjs --focus --out <dir>      # retake screenshots (see below)
-node tools/make-banners.mjs                      # rebuild every banner (needs Chrome or Chromium)
+node tools/make-banners.mjs                      # rebuild banners and gallery tiles (needs Chrome or Chromium)
 ```
 
 `node tools/verify.mjs` checks that each folder has a `banner.json`, a rendered `banner.png`, and PNG files of sensible size.

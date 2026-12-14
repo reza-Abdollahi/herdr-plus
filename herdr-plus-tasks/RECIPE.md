@@ -1,5 +1,7 @@
 # herdr++ Tasks
 
+![Tasks](preview.png)
+
 The focused agent's checklist, always in view: each task's status and how much is done. Read-only, for OpenCode, Copilot CLI and Claude Code sessions.
 
 ## What you see

@@ -8,7 +8,7 @@ Part of [herdr++](../README.md).
 
 ## Screenshots
 
-![Screenshot of Scheduler](preview.png)
+![Screenshot of Scheduler](screenshots/in-app.png)
 
 ## What it does
 

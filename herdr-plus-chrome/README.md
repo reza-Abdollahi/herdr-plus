@@ -8,7 +8,7 @@ Part of [herdr++](../README.md).
 
 ## Screenshots
 
-![Screenshot of Workspace Chrome](preview.png)
+![Screenshot of Workspace Chrome](screenshots/in-app.png)
 
 ## What it does
 

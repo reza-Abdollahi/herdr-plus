@@ -1,5 +1,7 @@
 # herdr++ Pin
 
+![Pinned Pane](preview.png)
+
 Keep one terminal in view while you work. The pane header's pin button docks it on the right, leaves a striped placeholder with an Unpin button in its old spot, and Unpin puts it back. One pinned terminal at a time.
 
 ## What you see

@@ -6,8 +6,8 @@ Single reference for the shapes every mod, tool and layout in this repo agree on
 
 | Folder | Contains | Installable |
 |---|---|---|
-| `herdr-plus-<feature>/` | `mods/herdr-plus-<feature>/`, `tests/`, `README.md`, `RECIPE.md`, `LICENSE`, `NOTICE`, `UPSTREAM.md` (derived only), `preview.png` or `preview.todo` | yes, alone |
-| `herdr-plus/` (layout) | `layouts/herdr-plus.json` (generated), `overlay.json`, `keys.json`, `settings.json`, `baseline/main-<herdr version>.json`, `fixtures/layout-<version>.golden.json`, `README.md`, `RECIPE.md`, `LICENSE`, `NOTICE` | yes: installs every mod |
+| `herdr-plus-<feature>/` | `mods/herdr-plus-<feature>/`, `tests/`, `README.md`, `RECIPE.md`, `screenshots/in-app.png` or `preview.todo`, `preview.png`, `assets/banner.png`, `LICENSE`, `NOTICE`, `UPSTREAM.md` (derived only) | yes, alone |
+| `herdr-plus/` (layout) | `layouts/herdr-plus.json` (generated), `overlay.json`, `keys.json`, `settings.json`, `baseline/main-<herdr version>.json`, `fixtures/layout-<version>.golden.json`, `README.md`, `RECIPE.md`, `screenshots/in-app.png`, `preview.png`, `assets/banner.png`, `LICENSE`, `NOTICE` | yes: installs every mod |
 | `baselines/<name>/` | pinned upstream snapshots used for patch and rebase, each with its own `LICENSE`, `NOTICE`, `UPSTREAM.md` | no |
 | `shared/` | kit sources copied into every mod's `_kit/` by `tools/sync-kit.mjs` | no |
 
