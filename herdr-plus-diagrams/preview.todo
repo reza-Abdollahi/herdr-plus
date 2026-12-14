@@ -1,4 +1,0 @@
-Screenshot pending.
-The demo capture cannot yet show this panel with real data: it needs a live agent session
-(the scratch home has no running agent server). Capture it from a scratch HERDR_APP_HOME
-with a real session of fictional content, then save as preview.png and delete this file.

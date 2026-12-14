@@ -48,8 +48,8 @@ Demo data alone: `node tools/demo/make-demo-data.mjs --home <scratch-dir>` (the 
 | herdr-plus-agents | yes | yes |
 | herdr-plus-chrome | yes | yes |
 | herdr-plus-usage | yes | yes |
-| herdr-plus-activity | no (preview.todo) | n/a |
-| herdr-plus-tasks | no (preview.todo) | n/a |
-| herdr-plus-diagrams | no (preview.todo) | n/a |
+| herdr-plus-activity | banner only | yes |
+| herdr-plus-tasks | banner only | yes |
+| herdr-plus-diagrams | banner only | yes |
 
-Activity, Tasks and Diagrams read a live agent session (and, for Diagrams, an OpenCode server); the scratch home has none, so their panels showed an empty or error state. Their banners use a large icon; capture real previews with a live demo agent and delete the `preview.todo` files.
+Activity, Tasks and Diagrams read a live agent session (and, for Diagrams, an OpenCode server); the scratch home has none, so their panels showed an empty or error state. Their `preview.png` is a copy of the icon banner. Replace it with a real screenshot when the demo can run a live agent.
