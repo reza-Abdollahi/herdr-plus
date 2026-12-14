@@ -152,6 +152,35 @@ test('default selection includes all installed mods, while --only limits the com
   assert.deepEqual(JSON.parse(selected.stdout).mods.map(mod => mod.id), [id]);
 });
 
+test('mods from a companion repo are reported without differences or a failing status', t => {
+  const f = fixture(t), companion = path.join(f.tmp, 'companion'), other = 'herdr-plus-companion';
+  const folder = path.join(companion, other, 'mods', other);
+  f.put(folder, 'mod.json', JSON.stringify({ version: '1', plus: {} }));
+  f.put(folder, 'main.js', 'companion');
+  let r = run(process.execPath, [path.join(root, 'tools/install.mjs'), '--home', f.home, '--repo', companion, '--only', other], { env: { ...process.env, HOME: f.tmp } });
+  assert.equal(r.status, 0, r.stderr);
+  r = f.cli(); assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /herdr-plus-companion: not in this repo \(use --repo <companion repo> for it\)/);
+  assert.doesNotMatch(r.stdout, /repo-changed|repo-missing/);
+  r = f.cli('--json'); assert.equal(r.status, 0, r.stderr);
+  const parsed = JSON.parse(r.stdout), skipped = parsed.mods.find(mod => mod.id === other);
+  assert.equal(skipped.status, 'not-in-repo'); assert.deepEqual(skipped.files, []); assert.equal(parsed.inSync, true);
+  r = f.cli('--pull', other, '--apply'); assert.equal(r.status, 1); assert.match(r.stderr, /not in this repo/);
+  f.put(f.installed, 'home.js', 'real difference');
+  r = f.cli(); assert.equal(r.status, 1); assert.match(r.stdout, /home-changed/);
+  r = run(process.execPath, [path.join(root, 'tools/home-status.mjs'), '--home', f.home, '--repo', companion, '--only', other], { env: { ...process.env, HOME: f.tmp } });
+  assert.equal(r.status, 0, r.stderr); assert.doesNotMatch(r.stdout, /not in this repo/);
+});
+
+test('a missing manifest in an existing repo mod remains a real difference', t => {
+  const f = fixture(t);
+  fs.unlinkSync(path.join(f.folder, 'mod.json'));
+  const r = f.cli('--json'); assert.equal(r.status, 1, r.stderr);
+  const mod = JSON.parse(r.stdout).mods.find(item => item.id === id);
+  assert.notEqual(mod.status, 'not-in-repo');
+  assert.ok(mod.files.some(file => file.path === 'mod.json' && file.state === 'repo-changed'));
+});
+
 test('rejects unsafe recorded paths and preserves previously declared user data', t => {
   const f = fixture(t);
   const manifestPath = path.join(f.home, '.herdr-plus/installed.json');

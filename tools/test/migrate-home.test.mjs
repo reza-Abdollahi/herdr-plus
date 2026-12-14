@@ -169,6 +169,52 @@ test('toolbar wiring respects existing plus values, installed includes, and layo
   assert.deepEqual(node(read(path.join(home, 'layouts/new-plus.json')), 'tabs').content.props.plus.include, ['herdr-plus-kanban', 'personal-widget']);
 });
 
+test('key sections merge safely and workspace snapshots are rewritten, backed up and undone', t => {
+  const { home, repo } = fixture(t);
+  const keyFile = path.join(home, 'keys.json'), keys = read(keyFile);
+  keys['mod:better-files'] = { 'cmd-a': 'better-files.save', 'cmd-b': 'better-files.open', 'cmd-c': 'better-files.same' };
+  keys['mod:herdr-plus-files'] = { 'cmd-b': 'personal.action', 'cmd-c': 'herdr-plus-files.same', 'cmd-z': 'keep' };
+  keys['mod:kanban'] = { 'cmd-k': 'mod.open:kanban' };
+  put(keyFile, keys);
+  const snapshotData = { tabs: [{ content: { mod: 'better-files', label: 'better-files' } }, { nested: [{ mod: 'session-commands' }, { mod: 'unknown' }] }], mod: 'herdr-tabs-plus' };
+  put(path.join(home, 'data/sessions-workspace.json'), snapshotData);
+  put(path.join(home, 'data/other-workspace.json'), snapshotData);
+  put(path.join(home, 'data/other.json'), snapshotData);
+  const initial = snapshot(home);
+  let r = run(home, repo); assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /Key section conflict mod:better-files -> mod:herdr-plus-files cmd-b/);
+  assert.deepEqual(snapshot(home), initial);
+  r = run(home, repo, '--apply', '--remove-old'); assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /NOTE: If an open tab still uses better-files/);
+  const backup = path.join(home, '.herdr-plus/backup', fs.readdirSync(path.join(home, '.herdr-plus/backup'))[0]);
+  assert.ok(r.stdout.includes(`cp -R '${backup}/mods/better-files' '${home}/mods/better-files'`));
+  const result = read(keyFile);
+  assert.deepEqual(result['mod:herdr-plus-files'], { 'cmd-b': 'personal.action', 'cmd-c': 'herdr-plus-files.same', 'cmd-z': 'keep', 'cmd-a': 'herdr-plus-files.save' });
+  assert.deepEqual(result['mod:better-files'], { 'cmd-b': 'herdr-plus-files.open' });
+  assert.deepEqual(result['mod:herdr-plus-kanban'], { 'cmd-k': 'mod.open:herdr-plus-kanban' });
+  assert.equal(Object.hasOwn(result, 'mod:kanban'), false);
+  const expected = { tabs: [{ content: { mod: 'herdr-plus-files', label: 'better-files' } }, { nested: [{ mod: 'herdr-plus-commands' }, { mod: 'unknown' }] }], mod: 'herdr-plus-tabs' };
+  assert.deepEqual(read(path.join(home, 'data/herdr-plus-sessions-workspace.json')), expected);
+  assert.deepEqual(read(path.join(home, 'data/other-workspace.json')), expected);
+  assert.deepEqual(read(path.join(home, 'data/other.json')), snapshotData);
+  assert.equal(fs.existsSync(path.join(home, 'data/sessions-workspace.json')), false);
+  const after = snapshot(home), backups = fs.readdirSync(path.join(home, '.herdr-plus/backup'));
+  r = run(home, repo, '--apply', '--remove-old'); assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /no changes needed/); assert.deepEqual(snapshot(home), after);
+  assert.deepEqual(fs.readdirSync(path.join(home, '.herdr-plus/backup')), backups);
+  r = run(home, repo, '--undo', backup); assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(snapshot(home), initial);
+});
+
+test('invalid workspace JSON aborts before any write', t => {
+  const { home, repo } = fixture(t);
+  put(path.join(home, 'data/broken-workspace.json'), '{broken');
+  const initial = snapshot(home), r = run(home, repo, '--apply');
+  assert.equal(r.status, 1); assert.match(r.stderr, /Invalid workspace snapshot/);
+  assert.deepEqual(snapshot(home), initial);
+  assert.equal(fs.existsSync(path.join(home, '.herdr-plus')), false);
+});
+
 test('remove-old and undo restore byte-identical pre-migration files', t => {
   const { home, repo } = fixture(t), initial = snapshot(home);
   let r = run(home, repo, '--apply', '--remove-old'); assert.equal(r.status, 0, r.stderr);
@@ -234,11 +280,11 @@ test('a later remove-old removes identical copied data but preserves conflicting
   r = run(home, repo, '--apply', '--remove-old'); assert.equal(r.status, 0, r.stderr);
   assert.equal(fs.existsSync(path.join(home, 'data/kanban')), false);
   const other = fixture(t); put(path.join(other.home, 'data/herdr-plus-kanban/board.json'), 'different');
-  put(path.join(other.home, 'data/herdr-plus-sessions-workspace.json'), 'different');
+  put(path.join(other.home, 'data/herdr-plus-sessions-workspace.json'), '"different"');
   r = run(other.home, other.repo, '--apply', '--remove-old'); assert.equal(r.status, 0, r.stderr);
   assert.equal(fs.readFileSync(path.join(other.home, 'data/kanban/board.json'), 'utf8'), '{"cards":["one"]}\n');
   assert.equal(fs.readFileSync(path.join(other.home, 'data/sessions-workspace.json'), 'utf8'), '{"sessions":1}\n');
-  assert.equal(fs.readFileSync(path.join(other.home, 'data/herdr-plus-sessions-workspace.json'), 'utf8'), 'different');
+  assert.equal(fs.readFileSync(path.join(other.home, 'data/herdr-plus-sessions-workspace.json'), 'utf8'), '"different"');
 });
 
 test('data entry matching uses the longest old id', t => {

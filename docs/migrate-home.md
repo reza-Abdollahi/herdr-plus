@@ -21,9 +21,13 @@ node tools/migrate-home.mjs --home /path/to/herdr-home --undo /path/to/herdr-hom
 
 Undo restores backed-up files and removes files created by that migration. It keeps the backup. Changes made to affected files after migration can be lost when you undo.
 
+If an open tab still refers to a removed old mod, Herdr may report that the mod directory does not exist. The final summary prints a recovery command for each removed mod. Run the printed `cp -R <backup>/mods/<old> <home>/mods/<old>`, close the old tabs, then delete the restored old mod folder. Close Herdr before migration to avoid this problem.
+
 The tool copies explicitly mapped shared keys and all keys under an old mod-id prefix, including dynamically named keys. It keeps the old keys unless you pass `--remove-old`. It reports conflicts and does not overwrite an existing different new mod, data folder, shared key, or binding. Keys without a mapped name or old mod-id prefix stay unchanged.
 
 The tool also copies entries directly under `data/` named with an old mod id followed by `-` or `.`. It matches the longest old id first and skips names ending in `.lock` or containing `.tmp.`. It removes an old data entry only when `--remove-old` is set and its new copy matches.
+
+For JSON files directly under `data/` with `workspace` in the name, the tool also rewrites old `mod` values inside the snapshot. Invalid workspace JSON stops the migration before changes. It renames `mod:<old id>` key sections and merges them into new sections without replacing bindings. Conflicting old bindings stay in the old section and are reported for manual review.
 
 For layouts using `herdr-plus-tabs`, the tool copies missing `props.plus` wiring from matching block ids in the repo layout. It keeps existing block mods and other props. On the tabs block, it adds installed repo-wired include ids without removing existing ones. Existing `props.plus` values are not replaced. The plan lists these changes; the layout backup supports undo.
 

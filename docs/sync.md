@@ -11,7 +11,7 @@ Use this loop:
 5. Run `node tools/home-status.mjs --home <home>`. Check that the files say `in-sync`.
 6. Commit and push the reviewed changes.
 
-Status compares each file with the last install record. It can read a live home without `--i-mean-live`. It does not check the generated layout, keys, or settings. `--only <id>` selects mods, and `--json` produces machine-readable output. A clean status exits 0; any difference exits 1.
+Status compares each file with the last install record. It can read a live home without `--i-mean-live`. It does not check the generated layout, keys, or settings. `--only <id>` selects mods, and `--json` produces machine-readable output. A clean status exits 0; any difference exits 1. Installed mods absent from the chosen repo are reported as `not in this repo` and do not count as differences. Use `--repo <companion repo>` to compare them; they cannot be pulled into a repo that does not contain them.
 
 - `repo-changed` or `repo-only`: test and install the repo copy.
 - `home-changed` or `home-only`: the home has a hot-fix or a new file.

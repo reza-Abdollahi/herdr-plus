@@ -145,6 +145,39 @@ function translate(value, ids, context, changes, at = '') {
   return next;
 }
 
+function translateKeys(value, ids, changes, report = false) {
+  const keys = translate(value, ids, 'keys', changes);
+  for (const [old, next] of Object.entries(ids)) {
+    const from = `mod:${old}`, to = `mod:${next}`;
+    if (from === to || !Object.hasOwn(keys, from)) continue;
+    const result = mergeKeys(keys, { [to]: keys[from] });
+    const remaining = {};
+    for (const conflict of result.conflicts) {
+      remaining[conflict.key] = keys[from][conflict.key];
+      if (report) console.warn(`Key section conflict ${from} -> ${to} ${conflict.key}: keeping both`);
+    }
+    if (Object.keys(remaining).length) result.merged[from] = remaining;
+    else delete result.merged[from];
+    changes.push(`keys ${from} -> ${to}${result.conflicts.length ? ' (conflicts kept in old section)' : ''}`);
+    Object.assign(keys, result.merged);
+    if (!Object.hasOwn(result.merged, from)) delete keys[from];
+  }
+  return keys;
+}
+
+function translateSnapshot(value, ids, changes, at = '') {
+  if (Array.isArray(value)) return value.map((v, i) => translateSnapshot(v, ids, changes, `${at}/${i}`));
+  if (!value || typeof value !== 'object') return value;
+  const out = {};
+  for (const [key, val] of Object.entries(value)) {
+    if (key === 'mod' && typeof val === 'string' && Object.hasOwn(ids, val)) {
+      out[key] = ids[val];
+      if (out[key] !== val) changes.push(`${at}/mod: ${val} -> ${out[key]}`);
+    } else out[key] = translateSnapshot(val, ids, changes, `${at}/${key}`);
+  }
+  return out;
+}
+
 function installer(home, repo, ids, opts, dry) {
   const args = [path.join(root, 'tools/install.mjs'), '--home', home, '--repo', repo, '--only', ids.join(',')];
   if (dry) args.push('--dry-run');
@@ -273,7 +306,7 @@ function migrate(o) {
     const value = json(file), next = fn(value);
     if (JSON.stringify(value) !== JSON.stringify(next)) updates.set(rel, encoded(next));
   };
-  consider('keys.json', value => translate(value, ids, 'keys', changes));
+  consider('keys.json', value => translateKeys(value, ids, changes, true));
   consider('settings.json', value => translate(value, ids, 'settings', changes));
   const layouts = get(home, 'layouts');
   if (exists(layouts)) for (const name of fs.readdirSync(layouts).sort()) if (name.endsWith('.json')) consider(`layouts/${name}`, value => {
@@ -282,7 +315,7 @@ function migrate(o) {
     plannedLayouts.push(next);
     return next;
   });
-  const warnings = toolbarWarnings(home, plannedLayouts, translate(oldKeys, ids, 'keys', []), mods, ids);
+  const warnings = toolbarWarnings(home, plannedLayouts, translateKeys(oldKeys, ids, []), mods, ids);
   consider('shared.json', value => {
     const next = { ...value };
     for (const [old, v] of Object.entries(value)) {
@@ -312,6 +345,22 @@ function migrate(o) {
     else if (treeSignature(home, from) !== treeSignature(home, to)) console.log(`   preserving ${from}: destination differs`);
     if (o['remove-old'] && (!exists(get(home, to)) || treeSignature(home, from) === treeSignature(home, to)) && hasRemovable(home, from).changed) removed.push(from);
   }
+  const snapshotFiles = new Map();
+  if (exists(data)) for (const entry of fs.readdirSync(data, { withFileTypes: true })) {
+    if (!entry.name.includes('workspace') || !entry.name.endsWith('.json')) continue;
+    const rel = `data/${entry.name}`, file = get(home, rel);
+    if (entry.isFile()) snapshotFiles.set(rel, file);
+  }
+  for (const { from, to } of dataCopies) {
+    const name = path.basename(to);
+    if (name.includes('workspace') && name.endsWith('.json') && fs.statSync(get(home, from)).isFile()) snapshotFiles.set(to, get(home, from));
+  }
+  for (const [rel, file] of snapshotFiles) {
+    let value;
+    try { value = json(file); } catch (error) { throw new Error(`Invalid workspace snapshot ${file}: ${error.message}`); }
+    const next = translateSnapshot(value, ids, changes, rel);
+    if (JSON.stringify(value) !== JSON.stringify(next)) updates.set(rel, encoded(next));
+  }
   if (o['remove-old']) for (const old of oldIds) {
     const rel = `mods/${old}`;
     if (!exists(get(home, rel))) continue;
@@ -324,7 +373,7 @@ function migrate(o) {
   console.log(`4. Copy data entries: ${dataCopies.map(x => `${x.from} -> ${x.to}`).join(', ') || 'none'}.`);
   console.log('5. Copy mapped shared keys without overwriting existing values.');
   console.log('6. Rewrite old commands and merge suggested bindings without replacing conflicts.');
-  console.log('7. Rewrite mod references in every layout and in settings.');
+  console.log('7. Rewrite mod references in layouts, settings, and workspace snapshots.');
   console.log('8. Wire the toolbar using matching blocks in the repo layout.');
   for (const action of wiring) console.log(`   ${action}`);
   if (!wiring.length) console.log('   No toolbar wiring changes.');
@@ -355,6 +404,7 @@ function migrate(o) {
   let backup = `.herdr-plus/backup/migrate-${new Date().toISOString().replaceAll(':', '-')}`;
   for (let n = 1; exists(get(home, backup)); n++) backup = `.herdr-plus/backup/migrate-${new Date().toISOString().replaceAll(':', '-')}-${n}`;
   const record = { version: 1, actions: { install: repos.map(x => ({ repo: x.repo, ids: x.ids })), updates: [...updates.keys()], dataCopies, removed, changes, wiring }, before, createdFiles: [...createdFiles], createdDirs: [...createdDirs] };
+  for (const rel of Object.keys(before.dirs)) makeDir(home, `${backup}/${rel}`);
   for (const [rel, mode] of Object.entries(before.files)) writeFile(home, `${backup}/${rel}`, fs.readFileSync(get(home, rel)), { mode });
   writeFile(home, `${backup}/migration.json`, encoded(record));
   const command = `node ${q(path.join(root, 'tools/migrate-home.mjs'))} --home ${q(home)} --undo ${q(get(home, backup))}${o['i-mean-live'] ? ' --i-mean-live' : ''}`;
@@ -374,7 +424,7 @@ function migrate(o) {
     }
     // The installer may have added bindings; translate its result, not the pre-install copy.
     if (exists(keyFile)) {
-      const value = json(keyFile), next = translate(value, ids, 'keys', []);
+      const value = json(keyFile), next = translateKeys(value, ids, []);
       if (JSON.stringify(value) !== JSON.stringify(next)) writeFile(home, 'keys.json', encoded(next));
     }
     for (const [rel, text] of updates) if (rel !== 'keys.json') writeFile(home, rel, text);
@@ -399,6 +449,10 @@ function migrate(o) {
       }
     }
     console.log(`10. Summary: migration complete. Backup: ${get(home, backup)}`);
+    for (const rel of removed.filter(rel => rel.startsWith('mods/') && !exists(get(home, rel)))) {
+      const id = rel.slice('mods/'.length);
+      console.log(`NOTE: If an open tab still uses ${id}, restore it temporarily:\n  cp -R ${q(get(home, `${backup}/${rel}`))} ${q(get(home, rel))}\n  Close the old tabs, then delete ${q(get(home, rel))}.`);
+    }
     console.log(`Undo command: ${command}`);
   } catch (error) { throw new Error(`${error.message}\nMigration may be partial. Undo with: ${command}`); }
 }

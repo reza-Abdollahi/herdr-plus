@@ -85,7 +85,10 @@ function status(opts) {
   const results = ids.map(id => {
     if (!idPattern.test(id)) throw new Error(`Invalid mod id: ${id}`);
     if (!manifest[id]) throw new Error(`Not recorded as installed: ${id}`);
-    return compare(home, repo, id, manifest[id], mods.get(id));
+    const mod = mods.get(id);
+    const folder = safePath(repo, `${id}/mods/${id}`, false);
+    if (!mod && (!fs.existsSync(folder) || !fs.statSync(folder).isDirectory())) return { id, status: 'not-in-repo', files: [] };
+    return compare(home, repo, id, manifest[id], mod);
   });
   return { home, repo, mods: results, skipped: manifest.layout ? ['layout (not a mod; not compared)'] : [], inSync: results.every(mod => mod.files.every(file => file.state === 'in-sync')) };
 }
@@ -93,6 +96,7 @@ function status(opts) {
 function show(result) {
   console.log('MOD / FILE\tSTATE');
   for (const mod of result.mods) {
+    if (mod.status === 'not-in-repo') { console.log(`${mod.id}: not in this repo (use --repo <companion repo> for it)`); continue; }
     console.log(`${mod.id} (repo ${mod.repoVersion ?? 'missing'}, home ${mod.homeVersion ?? 'missing'})`);
     for (const file of mod.files) console.log(`  ${file.path}\t${file.state}`);
     const states = new Set(mod.files.map(f => f.state));
@@ -120,6 +124,7 @@ function pull(result, opts) {
   if (gitRoot !== repo) throw new Error('--repo must be the root of a git working tree');
   const actions = [];
   for (const mod of result.mods) {
+    if (mod.status === 'not-in-repo') throw new Error(`${mod.id}: not in this repo (use --repo <companion repo> for it)`);
     const modFolder = mod.folder.split('/')[0];
     const dirty = git(repo, ['status', '--porcelain', '--untracked-files=all', '--', modFolder]);
     if (dirty && !opts.force) throw new Error(`Uncommitted changes in ${modFolder}; commit or use --force`);
