@@ -54,4 +54,4 @@ Demo data alone: `node tools/demo/make-demo-data.mjs --home <scratch-dir>` (the 
 | herdr-plus-tasks | yes | yes |
 | herdr-plus-diagrams | yes | yes |
 
-Activity, Tasks and Diagrams screenshots use fictional Acme sessions only. The Activity fixture spans `src`, `docs`, and `tests`, with read-only, changed-only, read-and-changed, and deleted files. The Diagrams preview shows its available modes and Generate control; its archive count is still loading. The demo does not call a model or claim a generated result.
+Activity, Tasks and Diagrams screenshots use fictional Acme sessions only. The Activity fixture spans `src`, `docs`, and `tests`, with read-only, changed-only, read-and-changed, and deleted files. The Diagrams preview shows its available modes and Generate control; its archive count is still loading. In the Agent menu, this panel is called Session Diagrams to distinguish it from File Diagrams and Change Diagrams. The demo does not call a model or claim a generated result.

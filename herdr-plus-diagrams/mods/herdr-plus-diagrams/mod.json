@@ -9,7 +9,7 @@
     "role": "panel",
     "toolbar": {
       "id": "diagrams",
-      "label": "Diagrams",
+      "label": "Session Diagrams",
       "icon": "diagram.svg",
       "shortcut": "d",
       "panel": "diagrams",

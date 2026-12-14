@@ -9,7 +9,7 @@
     { "id": "changes", "label": "Changes", "shortcut": "g", "align": "start", "panelId": "changes" },
     { "id": "group-agent", "label": "Agent", "shortcut": "a", "align": "start", "items": [
       { "id": "agent-prompts", "label": "Prompts", "menuShortcut": "p", "panelId": "agent-prompts" },
-      { "id": "diagrams", "label": "Diagrams", "menuShortcut": "d", "panelId": "diagrams" },
+      { "id": "diagrams", "label": "Session Diagrams", "menuShortcut": "d", "panelId": "diagrams" },
       { "id": "session-changes", "label": "Edits", "menuShortcut": "e", "panelId": "session-changes" },
       { "id": "session-file-activity", "label": "File Activity", "menuShortcut": "f", "panelId": "session-file-activity" },
       { "id": "session-commands", "label": "Commands", "menuShortcut": "c", "panelId": "session-commands" },

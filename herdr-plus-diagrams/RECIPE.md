@@ -6,7 +6,7 @@ Read an agent's answer as a Mermaid diagram instead of a wall of text. Explain d
 
 ## What you see
 
-The Agent toolbar opens Diagrams. Explain and Process modes use the selected answer or session; live modes follow a session after Start. A result includes a diagram, a short explanation, zoom, copy, and a larger viewer. The archive panel lists generated OpenCode sessions.
+The Agent toolbar's **Session Diagrams** item opens this panel, distinguishing it from File Diagrams and Change Diagrams. Explain and Process modes use the selected answer or session; live modes follow a session after Start. A result includes a diagram, a short explanation, zoom, copy, and a larger viewer. The archive panel lists generated OpenCode sessions.
 
 ## How it behaves
 

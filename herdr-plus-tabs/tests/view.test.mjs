@@ -67,7 +67,7 @@ test("the public registry groups the Agent panels", () => {
   );
   assert.deepEqual(agent.items.map((btn) => [btn.panelId, btn.label]), [
     ["agent-prompts", "Prompts"],
-    ["diagrams", "Diagrams"],
+    ["diagrams", "Session Diagrams"],
     ["session-changes", "Edits"],
     ["session-file-activity", "File Activity"],
     ["session-commands", "Commands"],

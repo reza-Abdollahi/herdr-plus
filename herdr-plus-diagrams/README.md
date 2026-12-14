@@ -29,7 +29,7 @@ Requires: none. For the whole layout, see [Herdr Plus](../herdr-plus/README.md).
 
 ## Use
 
-Open **Diagrams** in the Agent toolbar (shortcut `d`). Select **Explain** or **Process**, choose the answer or whole session when needed, then click **Generate**. If the session is unreadable, use the session picker or paste text. **Live** modes require **Start**; use Pause or Resume to control following. Use **Refresh**, **Open full size**, zoom, and **Copy Mermaid** to inspect the result. **Manage archive** lists archived generator sessions; deletion requires confirmation.
+Open **Session Diagrams** in the Agent toolbar (shortcut `d`). Select **Explain** or **Process**, choose the answer or whole session when needed, then click **Generate**. If the session is unreadable, use the session picker or paste text. **Live** modes require **Start**; use Pause or Resume to control following. Use **Refresh**, **Open full size**, zoom, and **Copy Mermaid** to inspect the result. **Manage archive** lists archived generator sessions; deletion requires confirmation.
 
 ## Without the Herdr Plus layout
 
