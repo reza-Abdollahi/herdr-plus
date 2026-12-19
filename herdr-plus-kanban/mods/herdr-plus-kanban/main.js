@@ -1189,9 +1189,7 @@ export default class KanbanBoard extends View {
 
   renderColumn(status, visibleCards, allCardsCount, t, catalog, spaceMap, termSet, cx) {
     const label = STATUS_LABELS[status];
-    const statusCards = visibleCards.filter((c) => c.status === status);
-    const unreadFirst = (c) => (this.isUnread(c, termSet) ? 0 : 1);
-    const colCards = statusCards.map((c, i) => [c, i]).sort((a, b) => unreadFirst(a[0]) - unreadFirst(b[0]) || a[1] - b[1]).map(([c]) => c);
+    const colCards = visibleCards.filter((c) => c.status === status);
     const colUnread = colCards.filter((c) => this.isUnread(c, termSet)).length;
     const isDropTarget = Boolean(this.draggingCardId && this.dragOverStatus === status);
 
