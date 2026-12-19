@@ -2,7 +2,7 @@
 // What the folder, Git and editors say, as plain data. No drawing and no side effects.
 export const PER_FOLDER = 500;
 export const TOTAL_ROWS = 5000;
-export const MAX_CHARS = 400000;
+export const MAX_CHARS = 1000000;
 
 // Editors found by app ID: a Nix or per-user install isn't in /Applications.
 // More can be added under `settings.editors` in mod.json.
@@ -194,7 +194,83 @@ export function parseHunks(diff) {
 }
 
 const cleanLine = (line) => line.replace(/\r$/, "").replace(/\t/g, "    ");
-export const fileLinesOf = (text) => text.split("\n").map(cleanLine);
+// Most files have no tabs or carriage returns, so one native scan saves cleaning every line.
+export const fileLinesOf = (text) => {
+  const lines = text.split("\n");
+  return /[\r\t]/.test(text) ? lines.map(cleanLine) : lines;
+};
+
+// How many screen rows a line of `length` characters takes when cut every `cols` characters.
+export const wrapCount = (length, cols) => Math.max(1, Math.ceil(length / cols));
+
+// A line's coloured runs cut into screen rows of at most `cols` characters, keeping each
+// run's colour. Always at least one row, so an empty line still has a place to stand.
+export function wrapRuns(runs, cols) {
+  const rows = [[]];
+  let used = 0;
+  for (const run of runs) {
+    let rest = run.text;
+    while (rest.length) {
+      if (used >= cols) {
+        rows.push([]);
+        used = 0;
+      }
+      const part = rest.slice(0, cols - used);
+      rows[rows.length - 1].push({ ...run, text: part });
+      used += part.length;
+      rest = rest.slice(part.length);
+    }
+  }
+  return rows;
+}
+
+const FORMATTABLE = new Set(["json", "geojson", "har", "webmanifest"]);
+export const isFormattable = (path) => FORMATTABLE.has(extOf(path));
+
+// JSON re-indented with two spaces, token by token, so numbers, string escapes and key
+// order come out exactly as written. Empty objects and arrays stay on one line. The text
+// is cut into tokens in one native pass: the script has a time limit per render.
+const JSON_TOKEN = /"(?:[^"\\]|\\.)*"|[{}[\],:]|[^\s{}[\],:"]+/g;
+function prettyJson(text) {
+  const tokens = text.match(JSON_TOKEN) ?? [];
+  const lines = ["\n"];
+  const out = [];
+  let depth = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    const c = token.charCodeAt(0);
+    if (c === 123 || c === 91) {
+      const next = tokens[i + 1];
+      if (next === (c === 123 ? "}" : "]")) {
+        out.push(token, next);
+        i++;
+      } else {
+        depth++;
+        lines[depth] ??= `\n${"  ".repeat(depth)}`;
+        out.push(token, lines[depth]);
+      }
+    } else if (c === 125 || c === 93) {
+      depth--;
+      out.push(lines[depth] ?? "\n", token);
+    } else if (c === 44) out.push(",", lines[depth]);
+    else if (c === 58) out.push(": ");
+    else out.push(token);
+  }
+  return out.join("");
+}
+
+// What the Format button shows: the file's text pretty-printed, or why it can't be. The
+// file on disk is never touched.
+export function formatText(path, text) {
+  if (!isFormattable(path)) return { problem: "This kind of file can't be formatted." };
+  const source = text.replace(/^\uFEFF/, "");
+  try {
+    JSON.parse(source);
+  } catch {
+    return { problem: "Can't format: not valid JSON." };
+  }
+  return { text: prettyJson(source) };
+}
 
 // Search literal text, keeping UTF-16 offsets for the editor and display columns for the
 // viewer (which expands each tab to four spaces). The input is single-line.

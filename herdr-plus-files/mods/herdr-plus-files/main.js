@@ -28,7 +28,7 @@ import { viewerMethods } from "./views/viewer.js";
 import { samplePreviewScroll } from "./files/model.js";
 import { contextMenuMethods } from "./views/context-menu.js";
 
-const DEFAULT_SETTINGS = { refresh: { tree: "10s", file: "2s" }, editors: [], gutter: true, markdown: "preview" };
+const DEFAULT_SETTINGS = { refresh: { tree: "10s", file: "2s" }, editors: [], gutter: true, markdown: "preview", wrap: false, format: false };
 const SYNC_MS = 300;
 
 class BetterFiles extends View {
@@ -61,6 +61,7 @@ class BetterFiles extends View {
     this.searchFocus = cx.focus_handle();
     this.searchScroll = VirtualListScrollHandle.new();
     this.previewScroll = ScrollHandle.new();
+    this.hScroll = ScrollHandle.new();
     this.previewScrollState = {};
     this.searchInput = InputState.new({ placeholder: "Find in file…" });
     this.searchOpen = false;
@@ -70,6 +71,9 @@ class BetterFiles extends View {
     this.searchInput.on("submit", (e, cx) => this.stepFileSearch(e.shift ? -1 : 1, cx));
     this.gutterOn = true;
     this.markdownDefault = DEFAULT_SETTINGS.markdown;
+    this.wrapDefault = DEFAULT_SETTINGS.wrap;
+    this.formatDefault = DEFAULT_SETTINGS.format;
+    this.viewOptions = {};
     this.hunks = [];
     this.openHunks = new Set();
     this.editing = false;
@@ -94,6 +98,8 @@ class BetterFiles extends View {
     cx.spawn(async (cx) => {
       const { settings } = await loadSettings("herdr-plus-files", DEFAULT_SETTINGS);
       this.markdownDefault = settings.markdown === "code" ? "code" : "preview";
+      this.wrapDefault = settings.wrap === true;
+      this.formatDefault = settings.format === true;
       cx.notify();
       // Folding can't change once a view is made, so turning the gutter off starts a new one.
       if (settings.gutter === false) {
@@ -150,6 +156,7 @@ class BetterFiles extends View {
     this.searchInput?.release();
     this.searchScroll?.release();
     this.previewScroll?.release();
+    this.hScroll?.release();
     const copies = [this.imageCopy, ...(this.markdownCopies?.values() ?? [])].filter(Boolean);
     if (copies.length) await exec("rm", ["-f", "--", ...copies.map((c) => `${appHome()}/${c}`)], {}).catch(() => {});
   }

@@ -24,6 +24,7 @@ assert.deepEqual(model.viewerPathBase({ path: "/other/a.md", root: "/other" }, {
 assert.deepEqual(model.viewerPathBase({ path: "/repo/a.md", root: "/repo", on: "remote" }, { folder: "/repo", machine: null }), { root: "/repo", label: "Relative to root" });
 const notifications = [];
 const scrolls = [];
+const sideways = [];
 let query = "alpha";
 const viewer = Object.assign(Object.create(methods), {
   file: { path: "/example.md" },
@@ -31,6 +32,7 @@ const viewer = Object.assign(Object.create(methods), {
   searchOpen: true,
   searchInput: { value: () => query, set_value: (s) => { query = s; } },
   searchScroll: { scroll_to_item: (row, strategy) => scrolls.push([row, strategy]) },
+  hScroll: { scroll_to_item: (index) => sideways.push(index) },
   viewerFocus: { focus() {} },
   hunks: [],
   openHunks: new Set(),
@@ -45,6 +47,8 @@ assert.equal(viewer.showsPreview(), false);
 viewer.stepFileSearch(-1, cx);
 assert.equal(viewer.searchIndex, 2);
 assert.deepEqual(scrolls.at(-1), [2, "center"]);
+// Without wrapping, a match far along a line is also scrolled into view sideways (child 1 is its marker).
+assert.equal(sideways.at(-1), 1);
 query = "missing";
 viewer.updateFileSearch(cx);
 assert.equal(viewer.searchIndex, -1);

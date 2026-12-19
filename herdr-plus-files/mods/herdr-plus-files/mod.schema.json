@@ -113,6 +113,18 @@
             "code"
           ],
           "default": "preview"
+        },
+        "wrap": {
+          "title": "Wrap long lines",
+          "description": "Start files with long lines wrapped instead of scrolling sideways. Each tab remembers the last choice from the Wrap toggle.",
+          "type": "boolean",
+          "default": false
+        },
+        "format": {
+          "title": "Format JSON",
+          "description": "Start JSON files pretty-printed. The file on disk is never changed. Each tab remembers the last choice from the Format toggle.",
+          "type": "boolean",
+          "default": false
         }
       }
     }

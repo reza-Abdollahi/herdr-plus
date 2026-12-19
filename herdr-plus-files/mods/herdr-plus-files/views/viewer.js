@@ -3,13 +3,15 @@
 // belongs in the code editor it can open.
 import { div, image } from "gpui-kit";
 import { h_flex, v_flex, Editor, EditorState, Input, Scrollbar, v_virtual_list } from "gpui-base";
-import { appHome, closeOverlay, exec, focused, layout, panes, readTextFile, setShared, shared, spaces, theme, window, writeTextFile } from "herdr";
+import { appHome, closeOverlay, exec, focused, layout, panes, readTextFile, setShared, settings, shared, spaces, theme, window, writeTextFile } from "herdr";
 import {
   baseName,
   buildRows,
   fileLinesOf,
   findFileMatches,
+  formatText,
   hunkKey,
+  isFormattable,
   isImage,
   isMarkdown,
   languageOf,
@@ -21,6 +23,8 @@ import {
   resolvePath,
   viewerPathBase,
   viewable,
+  wrapCount,
+  wrapRuns,
 } from "../files/model.js";
 import { WHOLE_FILE_LINES, highlightLines, languageOf as lexerLanguage, syntaxColors, tokenizeLine } from "../syntax.js";
 import { viewerEntries } from "../actions/open.js";
@@ -31,8 +35,10 @@ import { RADIUS, stroke, strokeColor } from "../_kit/ui-tokens.js";
 
 const CHAR_WIDTH = 0.62; // Of the code font's size, to size the sideways scroll.
 const LINE_COLUMNS = 6; // The number column and a margin, in the same units.
+const WRAP_FALLBACK_COLUMNS = 100; // Until the view has said how wide it is.
 const rowHeight = () => Math.round(codeSize() * 1.6);
 const REMOVED_ROW = 8;
+const NO_HUNKS = [];
 
 // $1 the file, $2 its copy, $3 the copy of what this tab showed before. No file name reaches
 // the script itself, and only the cache's own copies are ever removed.
@@ -181,12 +187,14 @@ export const viewerMethods = {
         this.savedText = shown.text;
         this.externalChange = false;
         if (!this.gutterOn) {
-          if (this.code) this.code.set_value(shown.text);
-          else this.code = this.newCode(file, shown.text);
+          if (this.code) this.code.set_value(this.displayText());
+          else this.code = this.newCode(file, this.displayText());
         }
-        if (this.searchOpen && this.searchInput.value()) this.updateFileSearch(cx);
+        if (this.searchOpen && this.searchInput.value()) this.updateFileSearch(cx, false, true);
       }
       this.readMarkdownImages(cx);
+      // Format and split the new text here, so the redraw that follows only draws it.
+      if (this.text !== undefined && !this.editing) this.fileLines();
       cx.notify();
     });
   },
@@ -197,6 +205,7 @@ export const viewerMethods = {
       language: languageOf(file.path),
       readonly,
       value,
+      soft_wrap: this.wrapOn(),
       font_family: codeFont(),
       font_size: codeSize(),
       syntax: {
@@ -212,6 +221,66 @@ export const viewerMethods = {
         "string.escape": t.ansi6,
       },
     });
+  },
+
+  // Wrap and Format are chosen per tab and kept in the registry, else the settings. An
+  // overlay has no registry entry of its own, so it keeps them here.
+  viewOption(key, fallback) {
+    const chosen = this.overlay ? this.viewOptions?.[key] : this.viewerEntry()?.[key];
+    return chosen ?? fallback ?? false;
+  },
+
+  setViewOption(key, value, cx) {
+    if (this.overlay) this.viewOptions = { ...this.viewOptions, [key]: value };
+    else this.setViewer(this.viewerId, { [key]: value });
+    if (key === "wrap") {
+      this.code?.set_soft_wrap(value);
+      this.editCode?.set_soft_wrap(value);
+    } else if (this.code && this.text !== undefined) this.code.set_value(this.displayText());
+    if (key === "format" && this.searchOpen && this.searchInput.value()) this.updateFileSearch(cx);
+    else if (this.searchOpen && this.searchMatches.length) this.revealFileMatch();
+    cx.notify();
+  },
+
+  wrapOn() {
+    return this.viewOption("wrap", this.wrapDefault);
+  },
+
+  formatWanted() {
+    return Boolean(this.file && isFormattable(this.file.path) && this.viewOption("format", this.formatDefault));
+  },
+
+  // Formatted once per version of the file, like its lines.
+  formatResult() {
+    if (!this.formatOut || this.formatFrom !== this.text || this.formatPath !== this.file.path) {
+      this.formatFrom = this.text;
+      this.formatPath = this.file.path;
+      this.formatOut = this.truncated ? { problem: "Can't format: file is too large to show whole." } : formatText(this.file.path, this.text ?? "");
+    }
+    return this.formatOut;
+  },
+
+  // What the file view shows: the file, or its pretty-printed form while Format is on. The
+  // editor always works on the file itself.
+  displayText() {
+    if (this.text === undefined || this.editing || !this.formatWanted()) return this.text;
+    return this.formatResult().text ?? this.text;
+  },
+
+  // Git's changes are line numbers in the file on disk, so they mean nothing on its formatted form.
+  activeHunks() {
+    return this.formatApplied() ? NO_HUNKS : (this.hunks ?? NO_HUNKS);
+  },
+
+  formatApplied() {
+    return this.text !== undefined && !this.editing && this.formatWanted() && this.formatResult().text !== undefined;
+  },
+
+  // Characters that fit on a screen row next to the number column, for the file's font.
+  wrapColumns() {
+    if (!this.linesWidth) return WRAP_FALLBACK_COLUMNS;
+    const free = this.linesWidth - 3 - codeSize() * 3.5 - 14;
+    return Math.max(20, Math.floor(free / (codeSize() * CHAR_WIDTH)));
   },
 
   canEdit() {
@@ -257,10 +326,13 @@ export const viewerMethods = {
     cx.notify();
   },
 
-  updateFileSearch(cx, navigate = true) {
-    const text = this.editing && this.editCode ? this.editCode.value() : (this.text ?? "");
+  // `keep`: the text changed under a search that's already settled (the file was rewritten, or
+  // editing began), so stay on the match you're looking at instead of going back to the first.
+  updateFileSearch(cx, navigate = true, keep = false) {
+    const text = this.editing && this.editCode ? this.editCode.value() : (this.displayText() ?? "");
     this.searchMatches = findFileMatches(text, this.searchInput.value());
-    this.searchIndex = this.searchMatches.length ? 0 : -1;
+    const count = this.searchMatches.length;
+    this.searchIndex = !count ? -1 : keep && this.searchIndex >= 0 ? Math.min(this.searchIndex, count - 1) : 0;
     if (navigate) this.revealFileMatch();
     cx.notify();
   },
@@ -278,9 +350,14 @@ export const viewerMethods = {
       this.editCode.set_selected_range({ start: match.start, end: match.end });
       return;
     }
-    const rows = buildRows(this.fileLines(), this.hunks ?? [], this.openHunks);
-    const row = rows.findIndex((item) => item.type === "line" && item.number === match.line + 1);
+    const cols = this.wrapOn() ? this.wrapColumns() : 0;
+    const rows = this.screenRows(this.fileLines(), cols);
+    const seg = cols ? Math.floor(match.displayColumn / cols) : 0;
+    const row = rows.findIndex(
+      (item) => item.type === "line" && item.number === match.line + 1 && (!cols || item.seg === seg),
+    );
     if (row >= 0) this.searchScroll.scroll_to_item(row, "center");
+    if (!cols) this.hScroll.scroll_to_item(1);
   },
 
   startEdit(cx) {
@@ -327,6 +404,7 @@ export const viewerMethods = {
     this.editorFocused = false;
     this.editCode?.release();
     this.editCode = null;
+    if (this.code && this.text !== undefined) this.code.set_value(this.displayText());
     if (this.searchOpen && this.searchInput.value()) this.updateFileSearch(cx);
     if (hadExternal) this.readFile(cx);
     this.readHunks(cx);
@@ -348,7 +426,7 @@ export const viewerMethods = {
         if (this.file?.path !== file.path) return;
         this.savedText = nextText;
         this.text = nextText;
-        if (this.code) this.code.set_value(nextText);
+        if (this.code) this.code.set_value(this.displayText());
         this.dirty = this.editCode ? this.editCode.value() !== nextText : false;
         this.externalChange = false;
         this.readHunks(cx);
@@ -398,7 +476,14 @@ export const viewerMethods = {
     const picture = fileIcon(this.fileIcons, file.path, { light: isLight(theme().background) });
     return {
       title: this.editing && this.dirty ? `• ${name}` : name,
-      detail: [folder, this.editing ? "Editing" : this.viewerEntry()?.preview ? "Preview" : null]
+      detail: [
+        folder,
+        this.editing ? "Editing" : this.viewerEntry()?.preview ? "Preview" : null,
+        this.formatApplied() ? "Formatted" : null,
+        this.text !== undefined && !this.editing && this.formatWanted() && !this.formatApplied()
+          ? this.formatResult().problem
+          : null,
+      ]
         .filter(Boolean)
         .join(" · "),
       // color: a full-colour picture, which Better Changes' pane header draws untinted.
@@ -431,9 +516,10 @@ export const viewerMethods = {
   linesView() {
     const lines = this.fileLines();
     const runs = this.lineRuns(lines);
-    const rows = buildRows(lines, this.hunks ?? [], this.openHunks);
+    const cols = this.wrapOn() ? this.wrapColumns() : 0;
+    const rows = this.screenRows(lines, cols);
     const height = rowHeight();
-    const sized = rows.some((row) => row.type === "removed")
+    const sized = this.rowsMemo.removed
       ? rows.map((row) => (row.type === "removed" ? REMOVED_ROW : height))
       : height;
     const listId = `viewer-lines-${this.viewerId}-${this.file.path}`;
@@ -442,13 +528,17 @@ export const viewerMethods = {
       rows.length,
       sized,
       (i) => rows[i].key,
-      (range) => rows.slice(range.start, range.end).map((row) => this.fileRow(row, runs)),
+      (range) => rows.slice(range.start, range.end).map((row) => this.fileRow(row, runs, cols)),
     )
       .track_scroll(this.searchScroll)
       // A handler per list, not per row: Herdr's virtual lists allow no handlers in a row.
       .on_item_click((key, cx) => this.toggleChange(rows.find((row) => row.key === key), cx))
       .size_full();
-    const widest = lines.reduce((most, line) => Math.max(most, line.length), 0);
+    if (!cols && this.widestOf !== lines) {
+      this.widestOf = lines;
+      this.widest = lines.reduce((most, line) => Math.max(most, line.length), 0);
+    }
+    const widest = cols ? 0 : this.widest;
     return div()
       .id("viewer-lines")
       .flex_1()
@@ -457,35 +547,114 @@ export const viewerMethods = {
       .relative()
       .font_family(codeFont())
       .text_size(codeSize())
+      .on_size_change((size, cx) => {
+        const width = size.width / (settings()?.zoom || 1);
+        if (Math.abs(width - (this.linesWidth ?? 0)) < 1) return;
+        this.linesWidth = width;
+        if (this.wrapOn()) cx.notify();
+      })
       .child(
-        div()
-          .id("viewer-x")
-          .size_full()
-          .overflow_x_scrollbar()
-          .child(
-            div()
-              .w_full()
-              .min_w(Math.max(300, (widest * CHAR_WIDTH + LINE_COLUMNS) * codeSize()))
-              .h_full()
-              .child(list),
-          ),
+        cols
+          ? div().id("viewer-wrap").size_full().child(list)
+          : div()
+              .id("viewer-x")
+              .size_full()
+              .overflow_x_scrollbar()
+              .track_scroll(this.hScroll)
+              .child(
+                div()
+                  .w_full()
+                  .min_w(Math.max(300, (widest * CHAR_WIDTH + LINE_COLUMNS) * codeSize()))
+                  .h_full()
+                  .child(list),
+              )
+              // Where the current match is, so a match far along a long line can be scrolled to.
+              .child(this.matchMarker()),
       )
       .child(Scrollbar.vertical(listId).viewport_from_layout().absolute().inset_0());
+  },
+
+  // Every row of the file, built once per version: a render must stay short, and a file
+  // Herdr rewrites often is rebuilt on every change but not on every redraw.
+  screenRows(lines, cols) {
+    const hunks = this.activeHunks();
+    const memo = this.rowsMemo;
+    if (memo && memo.lines === lines && memo.hunks === hunks && memo.open === this.openHunks && memo.cols === cols)
+      return memo.rows;
+    const rows = this.visualRows(buildRows(lines, hunks, this.openHunks), cols);
+    this.rowsMemo = { lines, hunks, open: this.openHunks, cols, rows, removed: rows.some((row) => row.type === "removed") };
+    return rows;
+  },
+
+  // A one-pixel-high strip over the current match, the second child of the sideways scroll
+  // area: scroll_to_item on it brings the match into view horizontally.
+  matchMarker() {
+    const match = this.searchOpen ? this.searchMatches[this.searchIndex] : null;
+    const width = codeSize() * CHAR_WIDTH;
+    return div()
+      .absolute()
+      .top(0)
+      .left(match ? 3 + codeSize() * 3.5 + match.displayColumn * width : 0)
+      .w(match ? match.displayLength * width + 40 : 1)
+      .h(1);
+  },
+
+  // With wrapping, a line becomes one list row per screen row, so every row keeps the one
+  // height and the list never needs a size for each. Each remembers its line (`source`).
+  visualRows(rows, cols) {
+    if (!cols) return rows;
+    const out = [];
+    for (const row of rows) {
+      if (row.type === "removed") {
+        out.push(row);
+        continue;
+      }
+      const count = wrapCount(row.text.length, cols);
+      if (count === 1) {
+        out.push(row);
+        continue;
+      }
+      for (let seg = 0; seg < count; seg++) out.push({ ...row, key: `${row.key}~${seg}`, source: row, seg });
+    }
+    return out;
+  },
+
+  // A line's screen rows, cut once: a long line's rows are drawn one by one as it scrolls.
+  wrappedLine(row, cols, lineRuns, match, build) {
+    const memo = this.wrapMemo;
+    const same =
+      memo &&
+      memo.lines === this.lines &&
+      memo.runs === lineRuns &&
+      memo.hunks === this.hunks &&
+      memo.cols === cols &&
+      memo.path === this.file.path;
+    if (!same || memo.cut.size > 200)
+      this.wrapMemo = { lines: this.lines, runs: lineRuns, hunks: this.hunks, cols, path: this.file.path, cut: new Map() };
+    const cut = this.wrapMemo.cut;
+    const kept = cut.get(row.key);
+    if (kept && kept.match === match) return kept.parts;
+    const parts = build();
+    cut.set(row.key, { match, parts });
+    return parts;
   },
 
   // Only a change that replaced something has anything to open.
   toggleChange(row, cx) {
     if (!row?.hunk?.old.length) return;
     const key = hunkKey(row.hunk);
-    if (!this.openHunks.delete(key)) this.openHunks.add(key);
+    const open = new Set(this.openHunks);
+    if (!open.delete(key)) open.add(key);
+    this.openHunks = open;
     cx.notify();
   },
 
   // Split once per version of the file: rows are drawn on every scroll.
   fileLines() {
-    if (this.linesOf !== this.text) {
-      this.linesOf = this.text;
-      this.lines = fileLinesOf(this.text ?? "");
+    const text = this.displayText();
+    if (this.linesOf !== text) {
+      this.lines = fileLinesOf(text ?? "");
+      this.linesOf = text;
     }
     return this.lines;
   },
@@ -521,7 +690,7 @@ export const viewerMethods = {
     }
   },
 
-  fileRow(row, lineRuns) {
+  fileRow(row, lineRuns, cols = 0) {
     const t = theme();
     if (row.type === "removed")
       return h_flex()
@@ -540,22 +709,28 @@ export const viewerMethods = {
         ? { added: t.ansi2, changed: open ? t.ansi2 : t.ansi3 }[row.hunk.kind]
         : null;
     const SYNTAX = syntaxColors(t);
-    const runs = old ? [{ text: row.text, kind: "old" }] : this.rowRuns(row, lineRuns);
-    const match = row.type === "line" && this.searchOpen ? this.searchMatches[this.searchIndex] : null;
-    let offset = 0;
-    const highlighted = runs.flatMap((run) => {
-      const start = offset;
-      offset += run.text.length;
-      if (!match || match.line !== row.number - 1) return [run];
-      const from = Math.max(0, match.displayColumn - start);
-      const to = Math.min(run.text.length, match.displayColumn + match.displayLength - start);
-      if (from >= to) return [run];
-      return [
-        { ...run, text: run.text.slice(0, from) },
-        { ...run, text: run.text.slice(from, to), match: true },
-        { ...run, text: run.text.slice(to) },
-      ].filter((part) => part.text);
-    });
+    const line = row.source ?? row;
+    const current = line.type === "line" && this.searchOpen ? this.searchMatches[this.searchIndex] : null;
+    const match = current && current.line === line.number - 1 ? current : null;
+    const highlight = () => {
+      const runs = old ? [{ text: line.text, kind: "old" }] : this.rowRuns(line, lineRuns);
+      let offset = 0;
+      return runs.flatMap((run) => {
+        const start = offset;
+        offset += run.text.length;
+        if (!match || match.line !== line.number - 1) return [run];
+        const from = Math.max(0, match.displayColumn - start);
+        const to = Math.min(run.text.length, match.displayColumn + match.displayLength - start);
+        if (from >= to) return [run];
+        return [
+          { ...run, text: run.text.slice(0, from) },
+          { ...run, text: run.text.slice(from, to), match: true },
+          { ...run, text: run.text.slice(to) },
+        ].filter((part) => part.text);
+      });
+    };
+    const shown = cols ? (this.wrappedLine(line, cols, lineRuns, match, () => wrapRuns(highlight(), cols))[row.seg ?? 0] ?? []) : highlight();
+    const first = !row.seg;
     return h_flex()
       .id(`viewer-${row.key}`)
       .h(rowHeight())
@@ -565,7 +740,7 @@ export const viewerMethods = {
       .when(Boolean(row.hunk?.old.length), (el) => el.cursor_pointer())
       .child(
         div()
-          .id(color && !old ? `viewer-mark-${row.number - 1}` : `viewer-bar-${row.key}`)
+          .id(color && !old && first ? `viewer-mark-${row.number - 1}` : `viewer-bar-${row.key}`)
           .w(3)
           .h_full()
           .flex_none()
@@ -578,7 +753,7 @@ export const viewerMethods = {
           .flex_none()
           .text_right()
           .text_color(t.dim)
-          .child(String(row.number)),
+          .child(first ? String(row.number) : ""),
       )
       .child(
         h_flex()
@@ -586,7 +761,7 @@ export const viewerMethods = {
           .min_w(0)
           .whitespace_nowrap()
           .children(
-            highlighted.map((run) =>
+            shown.map((run) =>
               div()
                 .flex_none()
                 .whitespace_nowrap()
@@ -794,12 +969,31 @@ export const viewerMethods = {
       this.setViewer(this.viewerId, { markdown: view });
       cx.notify();
     };
+    const shows = this.canSearch() && !previewing;
+    const wrapButton = shows
+      ? TextButton({
+          id: "viewer-wrap-toggle",
+          label: "Wrap",
+          active: this.wrapOn(),
+          onClick: (cx) => this.setViewOption("wrap", !this.wrapOn(), cx),
+        })
+      : null;
+    const formatButton =
+      shows && file && isFormattable(file.path)
+        ? TextButton({
+            id: "viewer-format-toggle",
+            label: "Format",
+            active: this.formatApplied(),
+            onClick: (cx) => this.setViewOption("format", !this.formatWanted(), cx),
+          })
+        : null;
     if (this.editing)
       return h_flex()
         .id("viewer-actions")
         .gap(6)
         .items_center()
         .child(this.fileSearchControl())
+        .when(Boolean(wrapButton), (el) => el.child(wrapButton))
         .when(Boolean(explainButton), (el) => el.child(explainButton))
         .when(this.externalChange || Boolean(this.saveError), (el) =>
           el.child(
@@ -827,7 +1021,7 @@ export const viewerMethods = {
           }),
         );
     // Only changes that replaced something have old lines to show.
-    const openable = this.gutterOn && !previewing ? (this.hunks ?? []).filter((hunk) => hunk.old.length).map(hunkKey) : [];
+    const openable = this.gutterOn && !previewing ? this.activeHunks().filter((hunk) => hunk.old.length).map(hunkKey) : [];
     const allOpen = openable.length > 0 && openable.every((key) => this.openHunks.has(key));
     return h_flex()
       .id("viewer-actions")
@@ -843,6 +1037,8 @@ export const viewerMethods = {
             .child(TextButton({ id: "viewer-view-code", label: "Code", active: !previewing, onClick: showView("code") })),
         ),
       )
+      .when(Boolean(formatButton), (el) => el.child(formatButton))
+      .when(Boolean(wrapButton), (el) => el.child(wrapButton))
       .when(openable.length > 0, (el) =>
         el.child(
           TextButton({
