@@ -42,6 +42,7 @@ test("detail publishes an async redraw and gives wrapped command text room", asy
   const commands = [];
   const writtenFiles = new Map();
   const explainRequests = [];
+  const goalsRequests = [];
   const explanationText = "It prints the supplied text followed by a newline.";
   const runHistory = () => new Promise((resolve) => { reply = resolve; });
   const modules = new Map();
@@ -67,7 +68,17 @@ test("detail publishes an async redraw and gives wrapped command text room", asy
       if (command === "mkdir") return Promise.resolve({ code: 0, stdout: "", stderr: "" });
       if (command === "node") {
         const requestText = writtenFiles.get(args[1]);
-        explainRequests.push({ path: args[1], request: requestText ? JSON.parse(requestText) : null });
+        const request = requestText ? JSON.parse(requestText) : null;
+        if (request?.kind === "goals") {
+          goalsRequests.push({ path: args[1], request });
+          const goals = Object.fromEntries((request.items ?? []).map((it) => [String(it.n), "Run command"]));
+          return Promise.resolve({
+            code: 0,
+            stdout: `${JSON.stringify({ ok: true, goals, archived: true })}\n`,
+            stderr: "",
+          });
+        }
+        explainRequests.push({ path: args[1], request });
         return Promise.resolve({
           code: 0,
           stdout: `${JSON.stringify({ ok: true, text: explanationText, archived: true })}\n`,

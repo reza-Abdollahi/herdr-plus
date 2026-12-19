@@ -141,6 +141,17 @@ export function commandsHeader(t, h) {
     .child(
       iconButton(
         t,
+        "cmd-goals",
+        null,
+        (h.goalMode ? "Goals mode on — click to show raw commands (e)" : "Raw commands — click to show goals (e)") +
+          (h.costTip ? `\n${h.costTip}` : ""),
+        h.onToggleGoals,
+        { glyph: "✦", active: Boolean(h.goalMode) },
+      ),
+    )
+    .child(
+      iconButton(
+        t,
         "cmd-order",
         null,
         h.reverse ? "Newest first — click for chronological order (o)" : "Chronological order — click for newest first (o)",
@@ -193,6 +204,14 @@ export function renderCommandRow(row, ctx) {
   const meta = row.meta ?? statusMeta(cmd);
   const on = row.key === ctx.selected;
   const firstLine = commandFirstLine(cmd.command);
+  const goalMode = Boolean(ctx.goalMode);
+  const goalEntry = goalMode ? (ctx.goalFor?.(cmd.id) ?? null) : null;
+  const goalText = goalEntry?.state === "ready" && goalEntry.text
+    ? goalEntry.text
+    : (typeof goalEntry === "string" && goalEntry ? goalEntry : null);
+  const primaryText = goalMode ? (goalText ?? (cmd.description || firstLine)) : firstLine;
+  const primaryMono = !goalMode || (!goalText && !cmd.description);
+  const primaryColor = !goalMode || goalText ? t.foreground : t.muted;
   const dur = formatDuration(cmd.durationMs);
   const outLine = cmd.outputPreview
     ? cmd.outputPreview.replace(/\s+/g, " ").trim()
@@ -206,6 +225,7 @@ export function renderCommandRow(row, ctx) {
   const hasRealOut = Boolean(cmd.outputPreview || cmd.error);
   const tipParts = [
     `#${cmd.index} · ${meta.label}`,
+    goalText ? `goal: ${goalText}` : null,
     cmd.command.length > 260 ? `${cmd.command.slice(0, 260)}…` : cmd.command,
     cmd.cwd ? `cwd: ${cmd.cwd}` : null,
   ].filter(Boolean);
@@ -260,10 +280,10 @@ export function renderCommandRow(row, ctx) {
             .flex_1()
             .min_w(0)
             .truncate()
-            .font_family(font)
+            .when(primaryMono, (e) => e.font_family(font))
             .text_size(12)
-            .text_color(t.foreground)
-            .child(firstLine),
+            .text_color(primaryColor)
+            .child(primaryText),
         )
         .when(Boolean(cmd.isSubagent), (e) =>
           e.child(

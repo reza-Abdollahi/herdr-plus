@@ -28,7 +28,7 @@ Requires: `herdr-plus-files`. For the whole layout, see [Herdr Plus](../herdr-pl
 
 ## Use
 
-Open **Commands** in the Agent toolbar (shortcut `c`). Click a command to show its detail pane. The panel's `/` filter searches command and output text; `f` toggles failed-only, `o` reverses order, `c` copies the command, and `?` opens the key map. Use the detail pane's **Explain** action to request a short explanation; `w` toggles output wrapping and `y` copies output. `r` refreshes and `j`/`k` navigate rows.
+Open **Commands** in the Agent toolbar (shortcut `c`). Click a command to show its detail pane. By default, **Goals** mode is on and shows a short plain-English summary of what each command is doing; press `e` or click the `✦` header button to toggle between goals and raw commands (the `✦` button tooltip shows the cumulative AI cost and call count for the current chat (tab), plus an all-chats total once other chats have spent too). The panel's `/` filter searches command, goal, and output text; `f` toggles failed-only, `o` reverses order, `c` copies the command, and `?` opens the key map. Use the detail pane's **Explain** action to request a short explanation; `w` toggles output wrapping and `y` copies output. `r` refreshes and `j`/`k` navigate rows.
 
 ## Without the Herdr Plus layout
 
@@ -36,15 +36,17 @@ Open **Commands** in the command palette or run `mod.open:herdr-plus-commands` (
 
 ## Settings
 
-There is no `settings.js` or user-facing mod setting. Shared state includes `herdr-plus-commands.views`, `.reverse`, `.wrapOff`, `.explanations`, and `.explanation-jobs`, along with internal focus and detail coordination keys.
+There is no `settings.js` or user-facing mod setting. Shared state includes `herdr-plus-commands.views`, `.reverse`, `.wrapOff`, `.goalsOff`, `.goals`, `.explanations`, `.explanation-jobs`, and `.cost`, along with internal focus and detail coordination keys. Goals persist only as long as Herdr shared state does. `herdr-plus-commands.cost` keeps an all-chats total plus a per-tab tally (tabs that no longer exist are dropped on the next write), persists with Herdr shared state, and costs recorded before the per-chat tally existed count only toward the all-chats total; counts a failed run as a call only when the model had already run (its cost is added when OpenCode reported one; runs that failed before a model call or returned no readable output are not counted), and can be reset by deleting the `herdr-plus-commands.cost` shared key.
 
 ## What it runs and reads
 
 - Runs `python3 -B` to read command records locally or on a selected machine. It reads OpenCode SQLite (`$XDG_DATA_HOME/opencode/opencode.db`, `~/.local/share/opencode/opencode.db`, or `~/Library/Application Support/opencode/opencode.db`); Copilot `~/.copilot/session-state/*/workspace.yaml` and `events.jsonl`; Claude `~/.claude/projects/**/*.jsonl` and `~/.claude/history.jsonl`; and Antigravity `~/.gemini/antigravity-cli/conversation_summaries.db` and `conversations/*.db`. It also uses `ps` and, on macOS, `lsof` to associate an Antigravity process with an open conversation database. Remote extraction uses `hc` machine execution.
-- **Explain** writes a temporary request under `<app-home>/data/herdr-plus-commands-requests`, runs Node and the local OpenCode CLI, then removes the request and a temporary working directory. It submits only the selected command text, not its output, to `github-copilot/claude-haiku-5.5` through OpenCode. The helper disables tools and denies permissions, then archives the explanation session in OpenCode. The explanation is kept in Herdr shared state (up to 100 per tab); archived sessions remain in the OpenCode store.
+- **Explain** and **Goals** write a temporary request under `<app-home>/data/herdr-plus-commands-requests`, run Node and the local OpenCode CLI, then remove the request and a temporary working directory. **Explain** submits only the selected command text, not its output; **Goals** runs incrementally in batches of up to 20 new commands when the panel is visible and Goals mode is enabled. Both use `github-copilot/claude-haiku-5.5` through OpenCode with tools disabled and permissions denied, then archive the session in OpenCode. Results are kept in Herdr shared state (up to 100 explanations and 600 goals per tab); archived sessions remain in the OpenCode store.
 - Command extraction itself makes no model request and does not read provider credential files. OpenCode explanations use the CLI's existing authentication; remote reads use the configured `hc` connection.
 
 > Note: Selecting **Explain** sends the selected shell command to the configured model provider through OpenCode. Do not explain a command whose text must remain local.
+>
+> Goals mode is on by default and automatically sends each new command (up to 600 characters) and its agent-written description to the same provider while the panel is visible. Press `e` to turn it off if command text must remain local.
 
 ## Extend
 

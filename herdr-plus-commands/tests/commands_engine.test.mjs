@@ -9,8 +9,10 @@ import { fileURLToPath } from "node:url";
 import {
   CommandList,
   commandFirstLine,
+  costSummary,
   displayPath,
   formatBytes,
+  formatCost,
   formatDuration,
   latestCommandRow,
   statusMeta,
@@ -497,6 +499,38 @@ test("model.js CommandList filtering, reverse order, selection, and formatters",
   assert.equal(formatDuration(75000), "1m 15s");
   assert.equal(formatBytes(512), "512 B");
   assert.equal(formatBytes(2048), "2.0 KB");
+  assert.equal(formatCost(null), "$0");
+  assert.equal(formatCost(undefined), "$0");
+  assert.equal(formatCost(NaN), "$0");
+  assert.equal(formatCost(-0.5), "$0");
+  assert.equal(formatCost(0), "$0");
+  assert.equal(formatCost(0.00019165), "$0.0002");
+  assert.equal(formatCost(0.00999), "$0.0100");
+  assert.equal(formatCost(0.0099999), "$0.0100");
+  assert.equal(formatCost(0.01), "$0.010");
+  assert.equal(formatCost(0.143), "$0.143");
+  assert.equal(formatCost(0.9999), "$1.000");
+  assert.equal(formatCost(1.234), "$1.23");
+  assert.equal(costSummary(null), null);
+  assert.equal(costSummary({ goals: { calls: 0, cost: 0 }, explain: { calls: 0, cost: 0 } }), null);
+  assert.equal(
+    costSummary({ goals: { calls: 1, cost: 0.001 }, explain: { calls: 0, cost: 0 } }),
+    "AI cost $0.0010 · 1 call",
+  );
+  assert.equal(
+    costSummary({ goals: { calls: 10, cost: 0.0015 }, explain: { calls: 2, cost: 0.0004 } }),
+    "AI cost $0.0019 · 12 calls\ngoals $0.0015 (10) · explain $0.0004 (2)",
+  );
+  const b = (gc, g, ec, e) => ({ goals: { calls: gc, cost: g }, explain: { calls: ec, cost: e } });
+  const store = { ...b(11, 0.0019, 2, 0.0004), tabs: { t1: b(10, 0.0015, 2, 0.0004), t2: b(1, 0.0004, 0, 0) } };
+  assert.equal(
+    costSummary(store, "t1"),
+    "This chat: $0.0019 · 12 calls\ngoals $0.0015 (10) · explain $0.0004 (2)\nAll chats: $0.0023 · 13 calls",
+  );
+  assert.equal(costSummary(store, "t2"), "This chat: $0.0004 · 1 call\nAll chats: $0.0023 · 13 calls");
+  assert.equal(costSummary(store, "t3"), "This chat: no AI calls yet\nAll chats: $0.0023 · 13 calls");
+  assert.equal(costSummary({ ...b(1, 0.001, 0, 0), tabs: { t1: b(1, 0.001, 0, 0) } }, "t1"), "This chat: $0.0010 · 1 call");
+  assert.equal(costSummary({ ...b(0, 0, 0, 0), tabs: {} }, "t1"), null);
   assert.equal(commandFirstLine("echo a\necho b"), "echo a ↵");
   assert.equal(displayPath("/a/b/c", "/a/b", "/a"), "c");
   assert.equal(displayPath("/a/b", "/a/b", "/a"), ".");
@@ -524,6 +558,12 @@ test("model.js CommandList filtering, reverse order, selection, and formatters",
 
   list.rebuild("npm", false, false);
   assert.deepEqual(list.rows.map((r) => r.key), ["c2"]);
+
+  list.setGoals({ c1: "Check repository working tree status" });
+  list.rebuild("working tree", false, false);
+  assert.deepEqual(list.rows.map((r) => r.key), ["c1"]);
+  list.setGoals({ c1: "Check repository working tree status", c3: "Finish the working tree check" });
+  assert.deepEqual(list.rows.map((r) => r.key), ["c1", "c3"]);
 
   list.rebuild("", false, true);
   assert.deepEqual(list.rows.map((r) => r.key), ["c3", "c2", "c1"]);

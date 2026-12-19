@@ -56,6 +56,48 @@ export function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+export function formatCost(usd) {
+  if (!Number.isFinite(usd) || usd <= 0) return "$0";
+  if (usd < 0.01) return `$${usd.toFixed(4)}`;
+  if (usd < 1) return `$${usd.toFixed(3)}`;
+  return `$${usd.toFixed(2)}`;
+}
+
+function costTotals(buckets) {
+  const goalsCalls = buckets?.goals?.calls ?? 0;
+  const explainCalls = buckets?.explain?.calls ?? 0;
+  const goalsCost = Number.isFinite(buckets?.goals?.cost) ? buckets.goals.cost : 0;
+  const explainCost = Number.isFinite(buckets?.explain?.cost) ? buckets.explain.cost : 0;
+  return { goalsCalls, explainCalls, goalsCost, explainCost, calls: goalsCalls + explainCalls, cost: goalsCost + explainCost };
+}
+
+const callsLabel = (n) => `${n} call${n === 1 ? "" : "s"}`;
+
+// With `tab`: this chat's total first, then the all-chats total when other chats spent too.
+export function costSummary(store, tab) {
+  const all = costTotals(store);
+  if (tab === undefined) {
+    if (all.calls <= 0) return null;
+    const line = `AI cost ${formatCost(all.cost)} · ${callsLabel(all.calls)}`;
+    return all.goalsCalls > 0 && all.explainCalls > 0
+      ? `${line}\ngoals ${formatCost(all.goalsCost)} (${all.goalsCalls}) · explain ${formatCost(all.explainCost)} (${all.explainCalls})`
+      : line;
+  }
+  if (all.calls <= 0) return null;
+  const mine = costTotals(store?.tabs?.[tab]);
+  const lines = [];
+  if (mine.calls > 0) {
+    lines.push(`This chat: ${formatCost(mine.cost)} · ${callsLabel(mine.calls)}`);
+    if (mine.goalsCalls > 0 && mine.explainCalls > 0) {
+      lines.push(`goals ${formatCost(mine.goalsCost)} (${mine.goalsCalls}) · explain ${formatCost(mine.explainCost)} (${mine.explainCalls})`);
+    }
+  } else {
+    lines.push("This chat: no AI calls yet");
+  }
+  if (all.calls > mine.calls) lines.push(`All chats: ${formatCost(all.cost)} · ${callsLabel(all.calls)}`);
+  return lines.join("\n");
+}
+
 export function commandFirstLine(command) {
   const raw = String(command ?? "").trim();
   if (!raw) return "(empty command)";
@@ -103,7 +145,7 @@ function promptKeyFor(cmd) {
   return JSON.stringify([cmd.provider ?? "", cmd.sessionId ?? cmd.terminal ?? "", String(cmd.turnId)]);
 }
 
-export function listCommandRows(commands, { query = "", failedOnly = false, reverse = false, baseCwd = null, homeDir = null } = {}) {
+export function listCommandRows(commands, { query = "", failedOnly = false, reverse = false, baseCwd = null, homeDir = null, goals = null } = {}) {
   const q = String(query ?? "").trim().toLowerCase();
   const promptLabels = new Map();
   const promptCounts = new Map();
@@ -124,10 +166,14 @@ export function listCommandRows(commands, { query = "", failedOnly = false, reve
     if (failedOnly && !meta.failed) continue;
     const cwdDisplay = displayPath(cmd.cwd, baseCwd, homeDir);
     if (q) {
+      const goalText = goals && typeof goals === "object"
+        ? (goals instanceof Map ? goals.get(cmd.id) : goals[cmd.id])
+        : null;
       const hay = [
         `#${cmd.index}`,
         cmd.command,
         cmd.description,
+        goalText,
         cmd.outputPreview,
         cmd.outputSnippet,
         cmd.error,
@@ -161,16 +207,24 @@ export function listCommandRows(commands, { query = "", failedOnly = false, reve
 }
 
 export class CommandList {
-  constructor(commands = [], { baseCwd = null, homeDir = null, query = "", failedOnly = false, reverse = false } = {}) {
+  constructor(commands = [], { baseCwd = null, homeDir = null, query = "", failedOnly = false, reverse = false, goals = null } = {}) {
     this.commandsList = commands;
     this.baseCwd = baseCwd;
     this.homeDir = homeDir;
     this.query = query;
     this.failedOnly = failedOnly;
     this.reverse = reverse;
+    this.goals = goals;
     this.selected = null;
     this.rows = [];
     this.rebuild(query, failedOnly, reverse);
+  }
+
+  setGoals(goals) {
+    this.goals = goals ?? null;
+    if (String(this.query ?? "").trim()) {
+      this.rebuild(this.query, this.failedOnly, this.reverse);
+    }
   }
 
   rebuild(query = this.query, failedOnly = this.failedOnly, reverse = this.reverse) {
@@ -183,6 +237,7 @@ export class CommandList {
       reverse: this.reverse,
       baseCwd: this.baseCwd,
       homeDir: this.homeDir,
+      goals: this.goals,
     });
   }
 

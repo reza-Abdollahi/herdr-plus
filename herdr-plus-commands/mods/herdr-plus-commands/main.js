@@ -34,6 +34,7 @@ import {
 } from "herdr";
 import {
   CommandList,
+  costSummary,
   displayPath,
   isDark,
   latestCommandRow,
@@ -71,15 +72,130 @@ const FOCUS_OWNER_KEY = "herdr-plus-commands.focus-owner";
 const NON_RIGHT_EDGE_TTL_MS = 30000;
 const EXPLANATIONS_KEY = "herdr-plus-commands.explanations";
 const EXPLANATION_JOBS_KEY = "herdr-plus-commands.explanation-jobs";
+const GOALS_OFF_KEY = "herdr-plus-commands.goalsOff";
+const GOALS_KEY = "herdr-plus-commands.goals";
+const COST_KEY = "herdr-plus-commands.cost";
 
 const EXEC_TIMEOUT_MS = 45000;
 const ASK_TTL_MS = 10000;
 const EXPLAIN_EXEC_TIMEOUT_MS = 180000;
 const EXPLAIN_STALE_MS = EXPLAIN_EXEC_TIMEOUT_MS + 60000;
 const MAX_EXPLANATIONS_PER_TAB = 100;
+const GOALS_BATCH_SIZE = 20;
+const GOALS_WINDOW = 300;
+const MAX_GOALS_PER_TAB = 600;
+const GOALS_RETRY_COOLDOWN_MS = 2 * 60 * 1000;
+const GOALS_MAX_ATTEMPTS = 3;
 
 const liveTabs = () => new Set(spaces().flatMap((s) => (s.tabs ?? []).map((t) => t.id)));
 const onlyLive = (all, live) => Object.fromEntries(Object.entries(all ?? {}).filter(([k]) => live.has(k)));
+const goalsModeOn = () => !shared(GOALS_OFF_KEY);
+
+const finiteOr0 = (n) => (Number.isFinite(n) && n >= 0 ? n : 0);
+
+const emptyBucket = () => ({ goals: { calls: 0, cost: 0 }, explain: { calls: 0, cost: 0 } });
+
+function costBuckets(saved) {
+  return {
+    goals: { calls: finiteOr0(saved?.goals?.calls), cost: finiteOr0(saved?.goals?.cost) },
+    explain: { calls: finiteOr0(saved?.explain?.calls), cost: finiteOr0(saved?.explain?.cost) },
+  };
+}
+
+function costStore() {
+  const saved = shared(COST_KEY);
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) return { since: null, ...emptyBucket(), tabs: {} };
+  const tabs = {};
+  for (const [id, entry] of Object.entries(saved.tabs && typeof saved.tabs === "object" ? saved.tabs : {})) {
+    tabs[id] = costBuckets(entry);
+  }
+  return { since: saved.since ?? null, ...costBuckets(saved), tabs };
+}
+
+function recordCost(kind, cost, tab = null) {
+  if (kind !== "goals" && kind !== "explain") return;
+  const cur = costStore();
+  const add = Number.isFinite(cost) && cost >= 0 ? cost : 0;
+  const bump = (buckets) => ({
+    goals: buckets.goals,
+    explain: buckets.explain,
+    [kind]: { calls: buckets[kind].calls + 1, cost: buckets[kind].cost + add },
+  });
+  const tabs = tab ? onlyLive(cur.tabs, liveTabs()) : cur.tabs;
+  if (tab && liveTabs().has(tab)) tabs[tab] = bump(tabs[tab] ?? emptyBucket());
+  setShared(COST_KEY, { since: cur.since ?? Date.now(), ...bump(cur), tabs });
+}
+
+function goalsIn(tab) {
+  return tab ? ((shared(GOALS_KEY) ?? {})[tab] ?? {}) : {};
+}
+
+function goalFor(tab, commandId, now = Date.now()) {
+  const saved = goalsIn(tab)[commandId] ?? null;
+  if (saved?.state === "loading" && now - (saved.at ?? 0) > EXPLAIN_STALE_MS) {
+    return { state: "error", attempts: (saved.attempts ?? 0) + 1, at: saved.at };
+  }
+  return saved;
+}
+
+function goalSearchMap(tab) {
+  const map = {};
+  for (const [id, entry] of Object.entries(goalsIn(tab))) {
+    if (entry?.state === "ready" && entry.text) map[id] = entry.text;
+  }
+  return map;
+}
+
+function setGoals(tab, entriesById, at = Date.now()) {
+  if (!tab || !entriesById) return;
+  const live = liveTabs();
+  if (!live.has(tab)) return;
+  const all = onlyLive(shared(GOALS_KEY), live);
+  const merged = { ...(all[tab] ?? {}) };
+  for (const [id, entry] of Object.entries(entriesById)) {
+    merged[id] = { ...entry, at: entry.at ?? at };
+  }
+  const recent = Object.entries(merged)
+    .sort((a, b) => (b[1]?.at ?? 0) - (a[1]?.at ?? 0))
+    .slice(0, MAX_GOALS_PER_TAB);
+  setShared(GOALS_KEY, { ...all, [tab]: Object.fromEntries(recent) });
+}
+
+function pendingGoalCommands(tab, commands, now = Date.now()) {
+  if (!tab || !Array.isArray(commands) || commands.length === 0) return [];
+  const windowCmds = commands.slice(-GOALS_WINDOW);
+  const batch = [];
+  for (let i = windowCmds.length - 1; i >= 0; i--) {
+    const cmd = windowCmds[i];
+    if (!cmd?.id || !String(cmd.command ?? "").trim()) continue;
+    const saved = goalsIn(tab)[cmd.id] ?? null;
+    if (!saved) {
+      batch.push(cmd);
+    } else if (saved.state === "loading") {
+      if (now - (saved.at ?? 0) > EXPLAIN_STALE_MS) {
+        const attempts = (saved.attempts ?? 0) + 1;
+        if (attempts < GOALS_MAX_ATTEMPTS && now - (saved.at ?? 0) >= GOALS_RETRY_COOLDOWN_MS) {
+          batch.push(cmd);
+        }
+      }
+    } else if (saved.state === "error") {
+      const attempts = saved.attempts ?? 1;
+      if (attempts < GOALS_MAX_ATTEMPTS && now - (saved.at ?? 0) >= GOALS_RETRY_COOLDOWN_MS) {
+        batch.push(cmd);
+      }
+    }
+    if (batch.length >= GOALS_BATCH_SIZE) break;
+  }
+  return batch;
+}
+
+function hasOutstandingGoalsJob(tab, now = Date.now()) {
+  return Object.values(explanationJobs()).some((job) =>
+    job?.kind === "goals" &&
+    job.tab === tab &&
+    (job.state === "queued" || (job.state === "running" && now - (job.startedAt ?? job.at ?? 0) <= EXPLAIN_STALE_MS)),
+  );
+}
 
 function explanationIn(tab, commandId) {
   const saved = (shared(EXPLANATIONS_KEY) ?? {})[tab]?.[commandId] ?? null;
@@ -117,12 +233,13 @@ function removeExplanationJob(id) {
   setShared(EXPLANATION_JOBS_KEY, jobs);
 }
 
-async function createExplanationRequest(command) {
+async function createExplanationRequest(payload) {
+  const body = typeof payload === "string" ? { command: payload } : payload;
   const dir = `${appHome()}/data/herdr-plus-commands-requests`;
   const file = `${dir}/.req-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.json`;
   const mkdir = await exec("mkdir", ["-p", dir]);
   if (mkdir.code !== 0) throw new Error((mkdir.stderr || "Could not create the explanation request folder.").trim());
-  await writeTextFile(file, JSON.stringify({ command }), null);
+  await writeTextFile(file, JSON.stringify(body), null);
   return file;
 }
 
@@ -135,11 +252,20 @@ async function runExplanationHelper(file) {
     let result;
     try { result = JSON.parse(line); }
     catch { throw new Error("The explanation helper returned invalid JSON."); }
-    if (res.code !== 0 || !result.ok) throw new Error(result.error || (res.stderr || "The explanation failed.").trim());
-    if (result.archived !== true) throw new Error("The explanation session was not confirmed as archived.");
+    const cost = Number.isFinite(result.cost) && result.cost >= 0 ? result.cost : null;
+    const failure = (message) => {
+      const err = new Error(message);
+      if ("cost" in result) err.cost = cost;
+      return err;
+    };
+    if (res.code !== 0 || !result.ok) throw failure(result.error || (res.stderr || "The explanation failed.").trim());
+    if (result.archived !== true) throw failure("The explanation session was not confirmed as archived.");
+    if (result.goals && typeof result.goals === "object" && !Array.isArray(result.goals)) {
+      return { goals: result.goals, cost };
+    }
     const text = String(result.text ?? "").trim();
-    if (!text) throw new Error("The explanation session returned no answer.");
-    return { text };
+    if (!text) throw failure("The explanation session returned no answer.");
+    return { text, cost };
   } finally {
     await exec("rm", ["-f", file]).catch(() => null);
   }
@@ -601,6 +727,7 @@ export default class SessionCommands extends View {
     this.lastHostLatencyMs = 0;
     this.appFocusWhere = null;
     this.explanationWorkerBusy = false;
+    this.goalsWorkerBusy = false;
 
     if (checking()) return;
 
@@ -699,16 +826,26 @@ export default class SessionCommands extends View {
   }
 
   processExplanationQueue(cx) {
-    if (this.explanationWorkerBusy) return;
+    if (this.explanationWorkerBusy && this.goalsWorkerBusy) return;
     let jobs = { ...explanationJobs() };
     const now = Date.now();
     let cleaned = false;
     for (const [id, job] of Object.entries(jobs)) {
       if (job?.state !== "running" || now - (job.startedAt ?? job.at ?? 0) <= EXPLAIN_STALE_MS) continue;
-      setExplanation(job.tab, job.commandId, {
-        state: "error",
-        error: "The archived explanation worker stopped. Click Explain to retry.",
-      });
+      if (job.kind === "goals") {
+        const currentGoals = goalsIn(job.tab);
+        const updates = {};
+        for (const item of job.items ?? []) {
+          const prevAttempts = currentGoals[item.commandId]?.attempts ?? 0;
+          updates[item.commandId] = { state: "error", attempts: prevAttempts + 1, at: now };
+        }
+        setGoals(job.tab, updates, now);
+      } else {
+        setExplanation(job.tab, job.commandId, {
+          state: "error",
+          error: "The archived explanation worker stopped. Click Explain to retry.",
+        });
+      }
       delete jobs[id];
       cleaned = true;
       if (job.requestFile) {
@@ -717,26 +854,80 @@ export default class SessionCommands extends View {
     }
     if (cleaned) setShared(EXPLANATION_JOBS_KEY, jobs);
 
-    const job = Object.values(jobs).find((candidate) => candidate?.state === "queued");
-    if (!job) return;
-    this.explanationWorkerBusy = true;
-    setShared(EXPLANATION_JOBS_KEY, {
-      ...jobs,
-      [job.id]: { ...job, state: "running", startedAt: now },
-    });
+    if (!this.explanationWorkerBusy) {
+      const explainJob = Object.values(jobs).find((candidate) => candidate?.state === "queued" && !candidate.kind);
+      if (explainJob) {
+        this.explanationWorkerBusy = true;
+        jobs = { ...jobs, [explainJob.id]: { ...explainJob, state: "running", startedAt: now } };
+        setShared(EXPLANATION_JOBS_KEY, jobs);
 
-    cx.spawn(async (cx) => {
-      try {
-        const result = await runExplanationHelper(job.requestFile);
-        setExplanation(job.tab, job.commandId, { state: "ready", text: result.text });
-      } catch (e) {
-        setExplanation(job.tab, job.commandId, { state: "error", error: String(e?.message ?? e) });
-      } finally {
-        removeExplanationJob(job.id);
-        this.explanationWorkerBusy = false;
-        cx.notify();
+        cx.spawn(async (cx) => {
+          let helperDone = false;
+          try {
+            const result = await runExplanationHelper(explainJob.requestFile);
+            helperDone = true;
+            recordCost("explain", result.cost, explainJob.tab);
+            setExplanation(explainJob.tab, explainJob.commandId, { state: "ready", text: result.text });
+          } catch (e) {
+            if (!helperDone && e && "cost" in e) recordCost("explain", e.cost, explainJob.tab);
+            setExplanation(explainJob.tab, explainJob.commandId, { state: "error", error: String(e?.message ?? e) });
+          } finally {
+            removeExplanationJob(explainJob.id);
+            this.explanationWorkerBusy = false;
+            cx.notify();
+          }
+        });
       }
-    });
+    }
+
+    if (!this.goalsWorkerBusy) {
+      const goalsJob = Object.values(jobs).find((candidate) => candidate?.state === "queued" && candidate.kind === "goals");
+      if (goalsJob) {
+        this.goalsWorkerBusy = true;
+        jobs = { ...jobs, [goalsJob.id]: { ...goalsJob, state: "running", startedAt: now } };
+        setShared(EXPLANATION_JOBS_KEY, jobs);
+
+        cx.spawn(async (cx) => {
+          let helperDone = false;
+          try {
+            const result = await runExplanationHelper(goalsJob.requestFile);
+            helperDone = true;
+            recordCost("goals", result.cost, goalsJob.tab);
+            const returned = result.goals ?? {};
+            const currentGoals = goalsIn(goalsJob.tab);
+            const doneAt = Date.now();
+            const updates = {};
+            for (const item of goalsJob.items ?? []) {
+              const rawText = returned[String(item.n)];
+              const text = typeof rawText === "string" ? rawText.trim() : "";
+              const prevAttempts = currentGoals[item.commandId]?.attempts ?? 0;
+              if (text) {
+                updates[item.commandId] = { state: "ready", text, at: doneAt };
+              } else {
+                updates[item.commandId] = { state: "error", attempts: prevAttempts + 1, at: doneAt };
+              }
+            }
+            setGoals(goalsJob.tab, updates, doneAt);
+            if (this.tab() === goalsJob.tab) this.cmdList?.setGoals(goalSearchMap(goalsJob.tab));
+          } catch (e) {
+            if (!helperDone && e && "cost" in e) recordCost("goals", e.cost, goalsJob.tab);
+            const currentGoals = goalsIn(goalsJob.tab);
+            const errAt = Date.now();
+            const updates = {};
+            for (const item of goalsJob.items ?? []) {
+              const prevAttempts = currentGoals[item.commandId]?.attempts ?? 0;
+              updates[item.commandId] = { state: "error", attempts: prevAttempts + 1, at: errAt };
+            }
+            setGoals(goalsJob.tab, updates, errAt);
+          } finally {
+            removeExplanationJob(goalsJob.id);
+            this.goalsWorkerBusy = false;
+            if (this.tab() === goalsJob.tab) this.queueGoals(cx, goalsJob.tab);
+            cx.notify();
+          }
+        });
+      }
+    }
   }
 
   tab() {
@@ -1025,10 +1216,12 @@ export default class SessionCommands extends View {
         const baseCwd = this.resolvedSessions[0]?.cwd || ctx.folder;
         const commands = res.commands ?? [];
         const revOrder = Boolean(shared(REVERSE_KEY));
+        const goalMap = goalSearchMap(ctx.tabId);
         if (this.cmdList) {
           this.cmdList.reverse = revOrder;
           this.cmdList.failedOnly = this.failedOnly;
           this.cmdList.query = this.query;
+          this.cmdList.setGoals(goalMap);
           this.cmdList.update(commands, { baseCwd, homeDir: ctx.machine ? null : home() });
         } else {
           this.cmdList = new CommandList(commands, {
@@ -1037,6 +1230,7 @@ export default class SessionCommands extends View {
             query: this.query,
             failedOnly: this.failedOnly,
             reverse: revOrder,
+            goals: goalMap,
           });
         }
         const shown = navigateToLatest
@@ -1053,6 +1247,7 @@ export default class SessionCommands extends View {
         } else {
           setView(ctx.tabId, null);
         }
+        this.queueGoals(cx, ctx.tabId);
       } catch (e) {
         if (seq !== this.fetchSeq) return;
         this.error = String(e?.message ?? e);
@@ -1062,6 +1257,60 @@ export default class SessionCommands extends View {
           this.refreshing = false;
           cx.notify();
         }
+      }
+    });
+  }
+
+  queueGoals(cx, tabId) {
+    if (checking() || !this.panelShown() || !goalsModeOn() || !tabId) return;
+    const now = Date.now();
+    if (hasOutstandingGoalsJob(tabId, now)) return;
+    const commands = this.cmdList?.commandsList ?? [];
+    const batch = pendingGoalCommands(tabId, commands, now);
+    if (!batch.length) return;
+
+    const currentGoals = goalsIn(tabId);
+    const loadingEntries = {};
+    const jobItems = [];
+    const reqItems = [];
+    batch.forEach((cmd, idx) => {
+      const n = String(idx + 1);
+      const prior = currentGoals[cmd.id];
+      const retriedStale = prior?.state === "loading";
+      loadingEntries[cmd.id] = { state: "loading", attempts: (prior?.attempts ?? 0) + (retriedStale ? 1 : 0), at: now };
+      jobItems.push({ n, commandId: cmd.id });
+      reqItems.push({ n, command: cmd.command, description: cmd.description ?? "" });
+    });
+    setGoals(tabId, loadingEntries, now);
+
+    cx.spawn(async (cx) => {
+      let requestFile = null;
+      try {
+        requestFile = await createExplanationRequest({ kind: "goals", items: reqItems });
+        if (hasOutstandingGoalsJob(tabId, Date.now())) {
+          await exec("rm", ["-f", requestFile]).catch(() => null);
+          return;
+        }
+        enqueueExplanation({
+          id: `goals-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+          kind: "goals",
+          tab: tabId,
+          items: jobItems,
+          requestFile,
+          state: "queued",
+          at: Date.now(),
+        });
+      } catch {
+        if (requestFile) await exec("rm", ["-f", requestFile]).catch(() => null);
+        const latestGoals = goalsIn(tabId);
+        const errAt = Date.now();
+        const updates = {};
+        for (const item of jobItems) {
+          updates[item.commandId] = { state: "error", attempts: (latestGoals[item.commandId]?.attempts ?? 0) + 1, at: errAt };
+        }
+        setGoals(tabId, updates, errAt);
+      } finally {
+        cx.notify();
       }
     });
   }
@@ -1507,6 +1756,16 @@ export default class SessionCommands extends View {
     cx.notify();
   }
 
+  toggleGoals(cx) {
+    const nextOff = !shared(GOALS_OFF_KEY);
+    setShared(GOALS_OFF_KEY, nextOff);
+    if (!nextOff) {
+      const tabId = this.ctx?.tabId ?? this.tab();
+      if (tabId) this.queueGoals(cx, tabId);
+    }
+    cx.notify();
+  }
+
   handleSidebarKey(e, cx) {
     if (this.typing) {
       if (e.key === "escape") {
@@ -1573,6 +1832,10 @@ export default class SessionCommands extends View {
       this.toggleOrder(cx);
       return true;
     }
+    if (k === "e") {
+      this.toggleGoals(cx);
+      return true;
+    }
     if (k === "r") {
       this.refresh(cx, { quiet: false });
       return true;
@@ -1593,6 +1856,7 @@ export default class SessionCommands extends View {
             { caps: ["enter"], label: "open command detail pane" },
             { caps: ["esc"], label: "close command detail pane" },
             { caps: ["c"], label: "copy selected command" },
+            { caps: ["e"], label: "toggle goals / raw commands" },
             { caps: ["f"], label: "toggle failed only" },
             { caps: ["o"], label: "toggle chronological / newest first" },
             { caps: ["r"], label: "refresh" },
@@ -1612,6 +1876,8 @@ export default class SessionCommands extends View {
     const cl = this.cmdList;
     const rows = cl.rows;
     const reverse = Boolean(shared(REVERSE_KEY));
+    const goalMode = goalsModeOn();
+    const activeTab = this.tab();
     const font = settings().font_family ?? "JetBrains Mono";
 
     this.scroll.measure(rows.map((row) => CMD_ROW + (row.showPromptDivider ? PROMPT_DIVIDER_H : 0)));
@@ -1621,6 +1887,8 @@ export default class SessionCommands extends View {
       font,
       selected: cl.selected,
       focused: focusedNow,
+      goalMode,
+      goalFor: (id) => (activeTab ? goalFor(activeTab, id) : null),
       onClick: (row, _e, cx) => {
         this.selectCommandRow(row, cx, { open: true });
         this.focusHere(cx);
@@ -1657,6 +1925,7 @@ export default class SessionCommands extends View {
     const chips = [
       { caps: ["j", "k"], label: "move" },
       { caps: ["enter"], label: "inspect" },
+      { caps: ["e"], label: goalMode ? "raw" : "goals" },
       { caps: ["f"], label: this.failedOnly ? "all" : "failed" },
       { caps: ["/"], label: "filter" },
     ];
@@ -1699,6 +1968,9 @@ export default class SessionCommands extends View {
           running: cl.runningCount(),
           failedOnly: this.failedOnly,
           onToggleFailed: (cx) => this.toggleFailedOnly(cx),
+          goalMode,
+          costTip: costSummary(shared(COST_KEY), activeTab),
+          onToggleGoals: (cx) => this.toggleGoals(cx),
           reverse,
           onToggleOrder: (cx) => this.toggleOrder(cx),
           loading: this.loading,

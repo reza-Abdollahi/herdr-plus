@@ -613,6 +613,13 @@ function createHarness({
     checking: () => false,
     closeOverlay: () => {},
     exec: async (cmd, args) => {
+      if (cmd === "node") {
+        return {
+          code: 0,
+          stdout: `${JSON.stringify({ ok: true, goals: {}, archived: true })}\n`,
+          stderr: "",
+        };
+      }
       if (cmd !== "python3") return { code: 0, stdout: "", stderr: "" };
       const payload = JSON.parse(args[1]);
       extractorCalls.push(payload);
