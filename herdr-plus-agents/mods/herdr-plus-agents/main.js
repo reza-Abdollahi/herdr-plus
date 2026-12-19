@@ -401,7 +401,7 @@ export default class Agents extends View {
       .on_click((_e, cx) => {
         cx.stop_propagation();
         const terminal = terminals().find((item) => item.address === address);
-        if (!terminal || !Number.isInteger(terminal.turn) || terminal.turn < 1) {
+        if (!terminal || !Number.isInteger(terminal.turn) || terminal.turn < 0) {
           notify({ title: "Couldn't mark agent unread", body: "This agent has no completed turn to mark unread.", level: "warning" });
           return;
         }

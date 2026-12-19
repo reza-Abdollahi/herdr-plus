@@ -12,6 +12,10 @@ test("a chat is unread while its turn is past herdr.seen", () => {
 
 test("no read state without a live terminal or a completed turn", () => {
   assert.equal(chatReadState(null), null);
-  assert.equal(chatReadState(live(0)), null);
   assert.equal(chatReadState({ state: "finished", turn: 2, labels: {} }), null);
+});
+
+test("a restored chat with no completed turn can still be unread", () => {
+  assert.deepEqual(chatReadState(live(0)), { turn: 0, unread: false });
+  assert.deepEqual(chatReadState(live(0, -1)), { turn: 0, unread: true });
 });

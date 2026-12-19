@@ -64,6 +64,7 @@ export default class KanbanBoard extends View {
     this.dialogError = "";
     this.searchQuery = "";
     this.showArchived = false;
+    this.unreadOnly = false;
     this.onlyCurrentSpace = false;
     this.draggingCardId = null;
     this.dragOverStatus = null;
@@ -814,6 +815,19 @@ export default class KanbanBoard extends View {
       .child(div().text_size(11).text_color(card.agentKey ? t.foreground : t.dim).truncate().max_w(110).child(label));
   }
 
+  isUnread(card, termSet) {
+    return terminalIsLiveFor(card, termSet) && Boolean(this.readByAddr?.get(card.terminal)?.unread);
+  }
+
+  markAllRead(cards, cx) {
+    const seen = new Set();
+    for (const card of cards) {
+      if (seen.has(card.terminal)) continue;
+      seen.add(card.terminal);
+      this.setChatRead(card.terminal, true, cx);
+    }
+  }
+
   setChatRead(address, read, cx) {
     const info = this.readByAddr?.get(address);
     if (!info) return;
@@ -1175,7 +1189,10 @@ export default class KanbanBoard extends View {
 
   renderColumn(status, visibleCards, allCardsCount, t, catalog, spaceMap, termSet, cx) {
     const label = STATUS_LABELS[status];
-    const colCards = visibleCards.filter((c) => c.status === status);
+    const statusCards = visibleCards.filter((c) => c.status === status);
+    const unreadFirst = (c) => (this.isUnread(c, termSet) ? 0 : 1);
+    const colCards = statusCards.map((c, i) => [c, i]).sort((a, b) => unreadFirst(a[0]) - unreadFirst(b[0]) || a[1] - b[1]).map(([c]) => c);
+    const colUnread = colCards.filter((c) => this.isUnread(c, termSet)).length;
     const isDropTarget = Boolean(this.draggingCardId && this.dragOverStatus === status);
 
     return v_flex()
@@ -1227,6 +1244,19 @@ export default class KanbanBoard extends View {
               .text_size(11)
               .text_color(t.muted)
               .child(String(colCards.length)),
+          )
+          .when(colUnread > 0, (el) =>
+            el.child(
+              div()
+                .px(6)
+                .py(1)
+                .rounded(RADIUS.sm)
+                .bg(t.done + "26")
+                .text_size(11)
+                .text_color(t.done)
+                .tooltip("Cards with unread chat activity")
+                .child(`${colUnread} unread`),
+            ),
           )
           .child(div().flex_1())
           .when(status === "backlog" || status === "ready", (el) =>
@@ -2436,7 +2466,10 @@ export default class KanbanBoard extends View {
     const catalog = this.agentCatalog(activeSpace?.machine ?? null);
 
     const q = this.searchQuery.trim().toLowerCase();
+    const unreadCards = cards.filter((c) => this.isUnread(c, termSet));
+    if (this.unreadOnly && !unreadCards.length) this.unreadOnly = false;
     const visibleCards = cards.filter((c) => {
+      if (this.unreadOnly && !this.isUnread(c, termSet)) return false;
       if (this.onlyCurrentSpace && activeSpace) {
         const activeFolder = spaceLiveFolder(activeSpace);
         const matchesSpace = c.spaceId === activeSpace.id || (activeFolder && c.folder === activeFolder);
@@ -2620,6 +2653,45 @@ export default class KanbanBoard extends View {
               .child(statPill("in progress", runningCount, t.working))
               .child(statPill("blocked", blockedCount, t.blocked))
               .child(statPill("done", doneCount, t.done))
+              .when(unreadCards.length > 0, (el) =>
+                el.child(
+                  div()
+                    .id("kanban-unread-filter")
+                    .px(10)
+                    .py(5)
+                    .rounded(RADIUS.sm)
+                    .when(true, (el2) => stroke(el2, t, this.unreadOnly))
+                    .bg(this.unreadOnly ? t.selected : t.surface)
+                    .text_size(11.5)
+                    .text_color(this.unreadOnly ? t.foreground : t.done)
+                    .cursor_pointer()
+                    .hover((s) => s.bg(t.hover))
+                    .tooltip("Show only cards with unread chat activity")
+                    .on_click((_e, cx) => {
+                      this.unreadOnly = !this.unreadOnly;
+                      cx.notify();
+                    })
+                    .child(`Unread only (${unreadCards.length})`),
+                ),
+              )
+              .when(unreadCards.length > 0, (el) =>
+                el.child(
+                  div()
+                    .id("kanban-mark-all-read")
+                    .px(10)
+                    .py(5)
+                    .rounded(RADIUS.sm)
+                    .when(true, (el2) => stroke(el2, t))
+                    .bg(t.surface)
+                    .text_size(11.5)
+                    .text_color(t.muted)
+                    .cursor_pointer()
+                    .hover((s) => s.bg(t.hover))
+                    .tooltip("Mark every linked chat on this board as read")
+                    .on_click((_e, cx) => this.markAllRead(unreadCards, cx))
+                    .child("Mark all read"),
+                ),
+              )
               .child(div().flex_1())
               .child(
                 div()

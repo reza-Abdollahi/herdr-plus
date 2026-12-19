@@ -2,7 +2,7 @@
 
 ## herdr-plus-kanban
 
-- Cards linked to a live chat show Unread or Read, in sync with the Agents mod (shared `herdr.seen` label). The badge toggles the state.
+- Cards linked to a live chat show Unread or Read, in sync with the Agents mod (shared `herdr.seen` label). The badge toggles the state. Adds an Unread-only filter, Mark all read, per-column unread counts, unread-first sorting, and unread marking for restored chats with no completed turn (also fixed in herdr-plus-agents).
 
 ## herdr-plus-commands 0.2.0
 
