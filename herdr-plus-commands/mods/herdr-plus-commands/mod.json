@@ -4,7 +4,7 @@
   "focusable": true,
   "overlay": { "kind": "dialog", "width": 0.6, "height": 0.88 },
   "palette": [{ "title": "Commands", "command": "mod.open", "args": { "name": "herdr-plus-commands" }, "words": "agent session commands history output" }],
-  "version": "0.1.0",
+  "version": "0.2.0",
   "plus": {
     "role": "panel",
     "requires": [
