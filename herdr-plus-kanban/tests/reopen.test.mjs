@@ -13,7 +13,7 @@ async function setup({ missing = false, alreadyOpen = false } = {}) {
     argv: ["/bin/zsh", "-lic", '"$@"', "/bin/zsh", "opencode", "-s", sessionId, "--prompt", "task"] };
   const open = { address: "t2", state: "live", cwd: "/worktree", argv: ["opencode", "-s", sessionId] };
   let newPane = null;
-  const host = Object.fromEntries("agents appHome checking exec hc home knownAgents machines panes readTextFile run setShared shared spaces terminals writeTextFile"
+  const host = Object.fromEntries("agents appHome checking exec hc home knownAgents machines notify panes readTextFile run setShared shared spaces terminals writeTextFile"
     .split(" ").map((key) => [key, () => undefined]));
   Object.assign(host, {
     machines: () => [{ name: null, layout: "ready" }], spaces: () => [space],

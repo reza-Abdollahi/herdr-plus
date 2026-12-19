@@ -13,7 +13,7 @@ const execFileAsync = promisify(execFile);
 async function loadModules(overrides = {}) {
   const sharedStore = new Map();
   const host = Object.fromEntries(
-    "agents appHome checking closeOverlay exec hc home knownAgents machines nextCommand openOverlay panes pickFolder props readTextFile run setShared shared spaces terminals theme writeTextFile"
+    "agents appHome checking closeOverlay exec hc home knownAgents machines nextCommand notify openOverlay panes pickFolder props readTextFile run setShared shared spaces terminals theme writeTextFile"
       .split(" ")
       .map((k) => [k, () => undefined]),
   );
@@ -142,6 +142,7 @@ async function loadModules(overrides = {}) {
   const board = await load("board.js");
   const fileSearch = await load("file-search.js");
   const mentions = await load("mentions.js");
+  const readState = await load("read-state.js");
   const main = await load("main.js");
   const tokens = await load("_kit/ui-tokens.js");
   const link = (specifier) => {
@@ -152,11 +153,13 @@ async function loadModules(overrides = {}) {
     if (specifier === "./board.js") return board;
     if (specifier === "./file-search.js") return fileSearch;
     if (specifier === "./mentions.js") return mentions;
+    if (specifier === "./read-state.js") return readState;
     if (specifier === "./_kit/ui-tokens.js") return tokens;
     throw new Error(`Unexpected import: ${specifier}`);
   };
 
   await mentions.link(link);
+  await readState.link(link);
   await board.link(link);
   await main.link(link);
   await mentions.evaluate();

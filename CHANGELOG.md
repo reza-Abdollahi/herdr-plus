@@ -1,5 +1,9 @@
 # Changelog
 
+## herdr-plus-kanban
+
+- Cards linked to a live chat show Unread or Read, in sync with the Agents mod (shared `herdr.seen` label). The badge toggles the state.
+
 ## herdr-plus-commands 0.2.0
 
 - Goals mode (on by default, `e` to toggle). Each row shows a short AI-written goal instead of the command text, generated incrementally in batches for new commands only. The Goals button tooltip shows the running AI cost for the current chat and across all chats.

@@ -2,13 +2,14 @@ import { View, div, svg, image } from "gpui-kit";
 import { RADIUS, stroke, strokeColor } from "./_kit/ui-tokens.js";
 import { v_flex, h_flex, Button, Checkbox, InputState, Input, TextareaState, Textarea, ScrollHandle, Scrollbar, Popup } from "gpui-base";
 import {
-  agents, checking, closeOverlay, home, nextCommand, openOverlay, panes, pickFolder, props, run, setShared, shared, spaces, terminals, theme,
+  agents, checking, closeOverlay, home, nextCommand, openOverlay, hc, notify, panes, pickFolder, props, run, setShared, shared, spaces, terminals, theme,
 } from "herdr";
 import {
   STATUSES, STATUS_LABELS, SESSION_PROFILE_LABELS,
   archiveCard, assignCard, bindRun, cloneBoard, closeCardPane, createCard, editCard, emptyBoard, failRun, findCard,
   loadBoard, matchesBoardSearch, moveCard, observeTerminals, reserveRun, saveBoard, unarchiveCard, visibleBoardCards, boardSharedKey,
 } from "./board.js";
+import { chatReadState } from "./read-state.js";
 import {
   getCachedAgents, getModelsForAgent, getQuickModels, hasCachedModels, loadAgents, loadModels, openAgent, recoverAgent, reopenCardSession, spaceLiveFolder, startCardSession,
 } from "./launch.js";
@@ -43,6 +44,8 @@ function reopenActivity(card, terminalIsLive) {
   // Archived cards keep their last saved activity even after their terminal closes.
   return card.archived && card.sessionId && !terminalIsLive ? "closed" : "";
 }
+
+const terminalIsLiveFor = (card, termSet) => Boolean(card.terminal) && termSet.has(card.terminal);
 
 export default class KanbanBoard extends View {
   init(_props, cx) {
@@ -811,7 +814,22 @@ export default class KanbanBoard extends View {
       .child(div().text_size(11).text_color(card.agentKey ? t.foreground : t.dim).truncate().max_w(110).child(label));
   }
 
+  setChatRead(address, read, cx) {
+    const info = this.readByAddr?.get(address);
+    if (!info) return;
+    cx.spawn(async (cx) => {
+      try {
+        const result = await hc(["label", address, `herdr.seen=${read ? info.turn : info.turn - 1}`]);
+        if (result.code !== 0) throw new Error(result.stderr.trim() || `hc exited with code ${result.code}`);
+      } catch (error) {
+        notify({ title: `Couldn't mark chat ${read ? "read" : "unread"}`, body: String(error), level: "error" });
+      }
+      cx.notify();
+    });
+  }
+
   renderCard(card, t, catalog, spaceMap, termSet, cx) {
+    const chatRead = terminalIsLiveFor(card, termSet) ? this.readByAddr?.get(card.terminal) ?? null : null;
     const isPending = this.pendingCards.has(card.id);
     const terminalIsLive = termSet.has(card.terminal);
     const resumableActivity = reopenActivity(card, terminalIsLive);
@@ -876,6 +894,7 @@ export default class KanbanBoard extends View {
       .rounded(RADIUS.md)
       .bg(t.background)
       .when(true, (el) => stroke(el, t, this.draggingCardId === card.id))
+      .when(Boolean(chatRead?.unread), (el) => el.border_color(t.done))
       .hover((s) => s.border_color(strokeColor(t, "field")))
       .on_mouse_down("left", (_e, cx) => {
         if (isPending || isStarting) return;
@@ -985,6 +1004,24 @@ export default class KanbanBoard extends View {
                   e2.child(div().size(7).flex_none().rounded(RADIUS.sm).bg(activityColor)),
                 )
                 .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(activityColor).child(activityText))
+                .when(Boolean(chatRead), (e2) =>
+                  e2.child(
+                    div()
+                      .id(`read-${card.id}`)
+                      .px(5)
+                      .py(1)
+                      .rounded(RADIUS.sm)
+                      .cursor_pointer()
+                      .text_size(10.5)
+                      .font_semibold()
+                      .bg(chatRead.unread ? t.done + "26" : t.raised)
+                      .text_color(chatRead.unread ? t.done : t.dim)
+                      .tooltip(chatRead.unread ? "New activity since you last checked. Click to mark read." : "Chat read. Click to mark unread.")
+                      .on_mouse_down("left", stop)
+                      .on_click((_e, cx2) => this.setChatRead(card.terminal, chatRead.unread, cx2))
+                      .child(chatRead.unread ? "Unread" : "Read"),
+                  ),
+                )
                 .when(Boolean(card.terminal), (e2) =>
                   e2.child(
                     div()
@@ -2393,7 +2430,9 @@ export default class KanbanBoard extends View {
     const allSpaces = spaces();
     const activeSpace = allSpaces.find((s) => s.active);
     const spaceMap = new Map(allSpaces.map((s) => [s.id, s]));
-    const termSet = new Set(terminals().filter((tm) => tm.state === "live").map((tm) => tm.address));
+    const termList = terminals();
+    const termSet = new Set(termList.filter((tm) => tm.state === "live").map((tm) => tm.address));
+    this.readByAddr = new Map(termList.map((tm) => [tm.address, chatReadState(tm)]));
     const catalog = this.agentCatalog(activeSpace?.machine ?? null);
 
     const q = this.searchQuery.trim().toLowerCase();

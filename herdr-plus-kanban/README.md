@@ -15,6 +15,7 @@ Part of [herdr++](../README.md).
 - Shows Backlog, Ready, In progress, Blocked, and Done columns with search and space filters.
 - Creates, edits, assigns, moves, blocks, archives, and searches task cards.
 - Starts an installed agent in a tab or Git worktree, tracks terminal status, and can reopen the same saved session.
+- Shows an **Unread** or **Read** badge on cards linked to a live chat, using the same `herdr.seen` label as the Agents mod. Unread cards get an accent border. Click the badge to mark read or unread; the Agents list follows at once, and the reverse.
 - Supports model selection, agent mentions for workspace files/skills, task history, and archived cards.
 - Opens as a dialog from the Kanban toolbar entry or `Cmd+Shift+K`.
 
@@ -45,7 +46,7 @@ No mod-specific settings. Each board can use a `boardId` prop; the default board
 ## What it runs and reads
 
 - No direct HTTP requests in the board UI, but `opencode`, Copilot, Claude Code, and Codex may use their normal network access. The mod calls OpenCode's local API to enumerate models and create/verify OpenCode sessions.
-- Runs `hc` for agent terminals and labels, `git` for worktree creation, `sh` or PowerShell to resolve a remote home, `python3` for file/skill lookup, and installed agent commands. Worktree launch creates a Git worktree under the configured worktree directory.
+- Runs `hc` for agent terminals and labels (including the chat's `herdr.seen` read marker), `git` for worktree creation, `sh` or PowerShell to resolve a remote home, `python3` for file/skill lookup, and installed agent commands. Worktree launch creates a Git worktree under the configured worktree directory.
 - Reads/writes board JSON under `~/.config/herdr-app/data/herdr-plus-kanban/`, Herdr shared state, terminal/session metadata, the selected task folder's names, and skill metadata from the workspace and user skill directories.
 - Task descriptions and kickoff prompts are sent to the selected agent. The mod reads verified session IDs and folders so it can reopen the original session; it does not send a new kickoff on reopen.
 
