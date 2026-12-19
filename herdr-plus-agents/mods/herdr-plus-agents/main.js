@@ -377,6 +377,12 @@ export default class Agents extends View {
 
   // compact: a ! for blocked where a header already says "Needs you".
   status(t, a, compact = false, address = null) {
+    // Herdr reports done only for chats with a completed turn; a restored chat (turn 0) marked unread stays idle, so read the marker too.
+    if (a.status === "idle" && address != null) {
+      const tm = terminals().find((item) => item.address === address);
+      const seen = Number.parseInt(tm?.labels?.["herdr.seen"] ?? "0", 10);
+      if (tm && Number.isInteger(tm.turn) && tm.turn > (Number.isFinite(seen) ? seen : 0)) a = { ...a, status: "done" };
+    }
     const color = t[a.status] ?? t.dim;
     let indicator;
     if (a.status === "working") {
