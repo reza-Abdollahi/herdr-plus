@@ -208,3 +208,17 @@ test("a goal signal does not override a user-blocked card", async () => {
   board.observeTerminals(state, [{ ...terminal, state: "live", status: "idle", labels: { ...terminal.labels, "herdr-plus-kanban.goal": "1" } }], [], []);
   assert.equal(card.status, "blocked");
 });
+
+test("the handled goal stamp survives cloning so a stale label cannot re-complete the card", async () => {
+  const { state, card, terminal, board } = await setup();
+  const live = (status) => [{ ...terminal, state: "live", status, labels: { ...terminal.labels, "herdr-plus-kanban.goal": "1" } }];
+  board.observeTerminals(state, live("working"), [], []);
+  assert.equal(card.status, "done");
+  let next = board.cloneBoard(state);
+  board.observeTerminals(next, live("idle"), [], []);
+  board.observeTerminals(next, live("working"), [], []);
+  assert.equal(next.cards[0].status, "running");
+  next = board.cloneBoard(next);
+  board.observeTerminals(next, live("working"), [], []);
+  assert.equal(next.cards[0].status, "running");
+});

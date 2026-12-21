@@ -138,6 +138,7 @@ function normalizeCard(raw) {
     startedAt: typeof raw?.startedAt === "string" ? raw.startedAt : "",
     lastObservedAt: typeof raw?.lastObservedAt === "string" ? raw.lastObservedAt : "",
     monitorError: typeof raw?.monitorError === "string" ? raw.monitorError : "",
+    goalStamp: typeof raw?.goalStamp === "string" ? raw.goalStamp : "",
     history: Array.isArray(raw?.history)
       ? raw.history.filter((h) => h && typeof h.at === "string" && typeof h.message === "string").slice(-40)
       : [],
