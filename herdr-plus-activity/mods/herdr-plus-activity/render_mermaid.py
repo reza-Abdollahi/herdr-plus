@@ -15,6 +15,10 @@ from xml.etree import ElementTree
 
 MOD = Path(__file__).resolve().parent
 APP = MOD.parent.parent
+# Headless browser startup plus the Mermaid render is slow on cold CI runners.
+# main.js allows 16s for this script end to end, so keep the default below that
+# and let tests raise it through this module attribute.
+BROWSER_TIMEOUT = 12
 CHROME_CANDIDATES = (
     "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -73,6 +77,7 @@ def render(source: str, width: int, height: int) -> bytes:
             browser, "--headless", "--dump-dom", "--disable-gpu",
             "--no-first-run", "--no-default-browser-check", "--disable-background-networking",
             "--disable-component-update", "--disable-sync", "--disable-crash-reporter", "--no-proxy-server",
+            "--disable-dev-shm-usage",
             "--timeout=6000",
             "--host-resolver-rules=MAP * ~NOTFOUND", f"--user-data-dir={tmp / 'profile'}", page.as_uri(),
         ]
@@ -82,7 +87,7 @@ def render(source: str, width: int, height: int) -> bytes:
         timed_out = False
         with dom.open("wb") as out:
             try:
-                subprocess.run(command, stdout=out, stderr=subprocess.DEVNULL, timeout=12, check=True)
+                subprocess.run(command, stdout=out, stderr=subprocess.DEVNULL, timeout=BROWSER_TIMEOUT, check=True)
             except subprocess.TimeoutExpired:
                 # Chromium sometimes has already written the chart but hangs during shutdown.
                 timed_out = True

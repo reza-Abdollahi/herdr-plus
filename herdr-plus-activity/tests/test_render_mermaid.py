@@ -7,6 +7,7 @@ from unittest.mock import patch
 from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "mods" / "herdr-plus-activity"))
+import render_mermaid
 from render_mermaid import output
 
 
@@ -18,7 +19,8 @@ class FullLabelsTest(unittest.TestCase):
         source = (f'treemap-beta\n"{project}":::project\n'
                   f'  "{folder}":::folder\n    "one.ts": 1:::readOnly\n'
                   f'"{other}":::project\n  "{folder}":::folder\n    "two.ts": 10:::readOnly\n')
-        with tempfile.TemporaryDirectory() as temporary, patch("render_mermaid.APP", Path(temporary)):
+        with tempfile.TemporaryDirectory() as temporary, patch("render_mermaid.APP", Path(temporary)), \
+                patch.object(render_mermaid, "BROWSER_TIMEOUT", 60):
             result = output(source, 480, 600)
             svg = ElementTree.fromstring((Path(temporary) / result["path"]).read_bytes())
         # Prove this fixture exercises Mermaid's actual destructive truncation.
