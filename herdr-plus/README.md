@@ -28,7 +28,7 @@ From a clone: `node tools/install.mjs --home ~/.config/herdr-app --i-mean-live -
 
 ## Regions
 
-Sidebar (brand, spaces, agents, footer) · tab bar with toolbar · terminals with pane headers · right panel stack with Sessions, Files, Changes, Edits, Commands, File Activity, Prompts, Tasks, Diagrams, File Diagrams, Change Diagrams and Scheduler · status bar with usage (opt-in). The Changes slot uses the companion herdr++ Gitview fork. Kanban opens as a dialog.
+Sidebar (brand, spaces, agents, footer) · tab bar with toolbar · terminals with pane headers · right panel stack with Sessions, Files, Changes, Git (when the optional `git-panel` mod is installed), Edits, Commands, File Activity, Prompts, Tasks, Diagrams, File Diagrams, Change Diagrams and Scheduler · status bar with usage (opt-in). Kanban opens as a dialog.
 
 ## Look options
 

@@ -447,6 +447,28 @@
       }
     },
     {
+      "id": "git-panel",
+      "parent": "panel-body",
+      "after": "changes",
+      "node": {
+        "id": "git-panel",
+        "type": "block",
+        "content": {
+          "mod": "git-panel",
+          "props": {
+            "plus": {
+              "toolbar": {
+                "id": "git-panel",
+                "label": "Git",
+                "icon": "mods/workspace-chrome/git-branch.svg",
+                "order": 65
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "session-changes",
       "parent": "panel-body",
       "after": "changes",
@@ -600,6 +622,7 @@
       "sessions",
       "files",
       "changes",
+      "git-panel",
       "session-changes",
       "session-commands",
       "session-file-activity",
