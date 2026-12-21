@@ -239,6 +239,8 @@ export function buildKickoffPrompt(boardId, card) {
     "",
     `Board ID: ${boardId}. Card ID: ${card.id}. Run ID: ${card.runId}.`,
     "Work only on this task. If you need user input or approval, ask clearly in the terminal.",
+    "Only when the whole goal is reached and the work can be closed, run this once (not when asking a question or reporting partial progress):",
+    'hc label "$HC_TERMINAL_ID" "herdr-plus-kanban.goal=$(date +%s)"',
   ].join("\n");
 }
 

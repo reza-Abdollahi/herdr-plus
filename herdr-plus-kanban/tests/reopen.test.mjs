@@ -175,3 +175,36 @@ test("archived cards can be searched when included on the board", async () => {
     ["archived"],
   );
 });
+
+test("an agent goal signal moves the card to Done and later work moves it back", async () => {
+  const { state, card, terminal, board } = await setup();
+  const live = (status, goal) => [{ ...terminal, state: "live", status,
+    labels: { ...terminal.labels, ...(goal ? { "herdr-plus-kanban.goal": goal } : {}) } }];
+  board.observeTerminals(state, live("idle"), [], []);
+  assert.equal(card.status, "running");
+  board.observeTerminals(state, live("working", "100"), [], []);
+  assert.equal(card.status, "done");
+  board.observeTerminals(state, live("working", "100"), [], []);
+  assert.equal(card.status, "done");
+  board.observeTerminals(state, live("idle", "100"), [], []);
+  assert.equal(card.status, "done");
+  board.observeTerminals(state, live("working", "100"), [], []);
+  assert.equal(card.status, "running");
+  board.observeTerminals(state, live("idle", "100"), [], []);
+  assert.equal(card.status, "running");
+  board.observeTerminals(state, live("idle", "200"), [], []);
+  assert.equal(card.status, "done");
+});
+
+test("finishing a turn without a goal signal does not move the card to Done", async () => {
+  const { state, card, terminal, board } = await setup();
+  for (const status of ["working", "done", "idle"]) board.observeTerminals(state, [{ ...terminal, state: "live", status }], [], []);
+  assert.equal(card.status, "running");
+});
+
+test("a goal signal does not override a user-blocked card", async () => {
+  const { state, card, terminal, board } = await setup();
+  board.moveCard(card, { status: "blocked", blockReason: "Waiting" });
+  board.observeTerminals(state, [{ ...terminal, state: "live", status: "idle", labels: { ...terminal.labels, "herdr-plus-kanban.goal": "1" } }], [], []);
+  assert.equal(card.status, "blocked");
+});

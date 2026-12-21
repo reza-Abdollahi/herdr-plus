@@ -2,6 +2,7 @@
 
 ## herdr-plus-kanban
 
+- A card moves to Done when its agent reports the goal reached (`hc label "$HC_TERMINAL_ID" herdr-plus-kanban.goal=<new value>`, included in the kickoff prompt). It moves back to In progress when the agent starts working again. Finishing a turn or asking a question does not move it.
 - Cards linked to a live chat show Unread or Read, in sync with the Agents mod (shared `herdr.seen` label). The badge toggles the state. Adds an Unread-only filter, Mark all read, per-column unread counts, and unread marking for restored chats with no completed turn (also fixed in herdr-plus-agents).
 
 ## herdr-plus-commands 0.2.0

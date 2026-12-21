@@ -519,6 +519,20 @@ export function observeTerminals(board, termList = terminals(), paneList = panes
       continue;
     }
 
+    const goal = term.labels?.["herdr-plus-kanban.goal"];
+    let justCompleted = false;
+    if (goal && goal !== card.goalStamp) {
+      card.goalStamp = goal;
+      changed = true;
+      if (["running", "blocked"].includes(card.status) && card.blockSource !== "user") {
+        card.status = "done";
+        card.blockReason = "";
+        card.blockSource = "";
+        touch(card, "Agent reported the goal reached. Moved to Done.");
+        justCompleted = true;
+      }
+    }
+
     const termStatus = typeof term.status === "string" ? term.status : (term.status?.status ?? term.status?.state);
     const rawStatus = agent?.status ?? pane?.status ?? termStatus ?? "";
     const ageMs = Date.now() - (Date.parse(card.updatedAt) || 0);
@@ -526,6 +540,12 @@ export function observeTerminals(board, termList = terminals(), paneList = panes
 
     if (rawStatus === "working") {
       if (card.activity !== "working") {
+        if (card.status === "done" && !justCompleted && ["idle", "done"].includes(card.activity)) {
+          card.status = "running";
+          card.blockReason = "";
+          card.blockSource = "";
+          touch(card, "Agent resumed work. Moved back to In progress.");
+        }
         card.activity = "working";
         card.lastObservedAt = now;
         changed = true;
