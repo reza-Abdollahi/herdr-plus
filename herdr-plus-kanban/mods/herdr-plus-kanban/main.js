@@ -899,6 +899,10 @@ export default class KanbanBoard extends View {
       ? (card.description.length > 140 ? `${card.description.slice(0, 137)}…` : card.description)
       : "";
 
+    const summaryPreview = card.summary
+      ? (card.summary.length > 180 ? `${card.summary.slice(0, 177)}…` : card.summary)
+      : "";
+
     const showLiveTitle = Boolean(card.liveTitle && card.liveTitle !== card.title && card.liveTitle !== card.terminal);
     const menuOpen = this.statusMenuCardId === card.id;
 
@@ -1055,6 +1059,9 @@ export default class KanbanBoard extends View {
               e2.child(div().text_size(11).text_color(t.dim).truncate().child(card.liveTitle)),
             ),
         ),
+      )
+      .when(Boolean(summaryPreview), (el) =>
+        el.child(div().text_size(11.5).text_color(t.muted).tooltip(card.summary).child(summaryPreview)),
       )
       .when(card.status === "blocked" && Boolean(card.blockReason), (el) =>
         el.child(

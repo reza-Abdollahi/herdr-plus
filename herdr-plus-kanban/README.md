@@ -15,6 +15,7 @@ Part of [herdr++](../README.md).
 - Shows Backlog, Ready, In progress, Blocked, and Done columns with search and space filters.
 - Creates, edits, assigns, moves, blocks, archives, and searches task cards.
 - Starts an installed agent in a tab or Git worktree, tracks terminal status, and can reopen the same saved session.
+- Moves a card to Done when its agent reports the goal reached, and back to In progress when the agent starts a new turn. The agent reports with `hc label` before its final response and adds a one-sentence summary, which the card shows.
 - Shows an **Unread** or **Read** badge on cards linked to a live chat, using the same `herdr.seen` label as the Agents mod. Unread cards get an accent border. Click the badge to mark read or unread; the Agents list follows at once, and the reverse. A restored chat with no completed turn can be marked unread too. Columns show unread counts; the toolbar has **Unread only** and **Mark all read**.
 - Supports model selection, agent mentions for workspace files/skills, task history, and archived cards.
 - Opens as a dialog from the Kanban toolbar entry or `Cmd+Shift+K`.

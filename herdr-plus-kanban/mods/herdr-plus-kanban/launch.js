@@ -239,9 +239,10 @@ export function buildKickoffPrompt(boardId, card) {
     "",
     `Board ID: ${boardId}. Card ID: ${card.id}. Run ID: ${card.runId}.`,
     "Work only on this task. If you need user input or approval, ask clearly in the terminal.",
-    "When the whole goal is reached and the work can be closed, run the command below. Do not run it when you ask a question or report partial progress.",
-    "The board moves this card back to In progress whenever you start a new turn. So run it again at the end of any later turn that leaves the goal reached:",
-    'hc label "$HC_TERMINAL_ID" "herdr-plus-kanban.goal=$(date +%s)"',
+    "When the whole goal is reached and the work can be closed, run the command below before your final response. Do not run it when you ask a question or report partial progress.",
+    "The board moves this card back to In progress whenever you start a new turn. So run it again before your final response in any later turn that leaves the goal reached.",
+    "Replace <summary> with one short plain-text sentence about the outcome, without quotes or $:",
+    'hc label "$HC_TERMINAL_ID" "herdr-plus-kanban.goal=$(date +%s)" "herdr-plus-kanban.summary=<summary>"',
   ].join("\n");
 }
 
