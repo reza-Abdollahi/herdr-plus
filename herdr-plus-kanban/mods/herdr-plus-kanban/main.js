@@ -884,14 +884,16 @@ export default class KanbanBoard extends View {
         ? t.working
         : activity === "blocked" || activity === "exited"
           ? t.blocked
-          : activity === "done"
+          : activity === "done" && card.status === "done"
             ? t.done
             : t.muted;
 
     const activityText =
-      activity === "idle" && card.status === "running"
-        ? "Idle — review or mark Done"
-        : activity === "closed" ? "Tab closed" : activity || (card.runId ? "active" : "");
+      card.status === "running" && activity === "idle"
+        ? "Idle — waiting for you"
+        : card.status === "running" && activity === "done"
+          ? "Turn finished — goal not reported"
+          : activity === "closed" ? "Tab closed" : activity || (card.runId ? "active" : "");
 
     const descPreview = card.description
       ? (card.description.length > 140 ? `${card.description.slice(0, 137)}…` : card.description)
