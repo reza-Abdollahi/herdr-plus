@@ -884,17 +884,23 @@ export default class KanbanBoard extends View {
         ? t.working
         : activity === "blocked" || activity === "exited"
           ? t.blocked
-          : activity === "done"
+          : activity === "done" && card.status === "done"
             ? t.done
             : t.muted;
 
     const activityText =
-      activity === "idle" && card.status === "running"
-        ? "Idle — review or mark Done"
-        : activity === "closed" ? "Tab closed" : activity || (card.runId ? "active" : "");
+      card.status === "running" && activity === "idle"
+        ? "Idle — waiting for you"
+        : card.status === "running" && activity === "done"
+          ? "Turn finished — goal not reported"
+          : activity === "closed" ? "Tab closed" : activity || (card.runId ? "active" : "");
 
     const descPreview = card.description
       ? (card.description.length > 140 ? `${card.description.slice(0, 137)}…` : card.description)
+      : "";
+
+    const summaryPreview = card.summary
+      ? (card.summary.length > 180 ? `${card.summary.slice(0, 177)}…` : card.summary)
       : "";
 
     const showLiveTitle = Boolean(card.liveTitle && card.liveTitle !== card.title && card.liveTitle !== card.terminal);
@@ -1053,6 +1059,9 @@ export default class KanbanBoard extends View {
               e2.child(div().text_size(11).text_color(t.dim).truncate().child(card.liveTitle)),
             ),
         ),
+      )
+      .when(Boolean(summaryPreview), (el) =>
+        el.child(div().text_size(11.5).text_color(t.muted).tooltip(card.summary).child(summaryPreview)),
       )
       .when(card.status === "blocked" && Boolean(card.blockReason), (el) =>
         el.child(

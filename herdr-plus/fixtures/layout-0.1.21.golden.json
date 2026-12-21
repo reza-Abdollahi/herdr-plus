@@ -351,6 +351,23 @@
                       }
                     },
                     {
+                      "id": "git-panel",
+                      "type": "block",
+                      "content": {
+                        "mod": "git-panel",
+                        "props": {
+                          "plus": {
+                            "toolbar": {
+                              "id": "git-panel",
+                              "label": "Git",
+                              "icon": "mods/workspace-chrome/git-branch.svg",
+                              "order": 65
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
                       "id": "session-changes",
                       "type": "block",
                       "content": {

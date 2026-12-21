@@ -7,6 +7,7 @@
     { "id": "sessions", "label": "Sessions", "shortcut": "s", "align": "start", "panelId": "sessions" },
     { "id": "files", "label": "Files", "shortcut": "e", "align": "start", "panelId": "files" },
     { "id": "changes", "label": "Changes", "shortcut": "g", "align": "start", "panelId": "changes" },
+    { "id": "git-panel", "label": "Git", "align": "start", "panelId": "git-panel" },
     { "id": "group-agent", "label": "Agent", "shortcut": "a", "align": "start", "items": [
       { "id": "agent-prompts", "label": "Prompts", "menuShortcut": "p", "panelId": "agent-prompts" },
       { "id": "diagrams", "label": "Session Diagrams", "menuShortcut": "d", "panelId": "diagrams" },

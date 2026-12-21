@@ -61,6 +61,7 @@ test("the public registry groups the Agent panels", () => {
       ["sessions", "Sessions"],
       ["files", "Files"],
       ["changes", "Changes"],
+      ["git-panel", "Git"],
       ["group-agent", "Agent"],
       ["scheduler", "Scheduler"],
     ],
@@ -668,7 +669,7 @@ test("settings-menu popup toggles action buttons, preserves order/unknowns, and 
     assert.ok(row, `expected row st-btn-${btn.id}`);
     assert.ok(collectText(row).join("").includes(btn.label));
     const key = btn.id === "files" ? "f" : btn.shortcut;
-    const index = btn.label.toLowerCase().indexOf(key?.toLowerCase() ?? "");
+    const index = key ? btn.label.toLowerCase().indexOf(key.toLowerCase()) : -1;
     assert.deepEqual(underlinedText(row), index >= 0 ? [btn.label[index]] : []);
   }
   assert.equal(findById(menuTree, "st-btn-session-changes"), null);

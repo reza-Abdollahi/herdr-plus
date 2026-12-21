@@ -175,3 +175,67 @@ test("archived cards can be searched when included on the board", async () => {
     ["archived"],
   );
 });
+
+test("an agent goal signal moves the card to Done and later work moves it back", async () => {
+  const { state, card, terminal, board } = await setup();
+  const live = (status, goal) => [{ ...terminal, state: "live", status,
+    labels: { ...terminal.labels, ...(goal ? { "herdr-plus-kanban.goal": goal } : {}) } }];
+  board.observeTerminals(state, live("idle"), [], []);
+  assert.equal(card.status, "running");
+  board.observeTerminals(state, live("working", "100"), [], []);
+  assert.equal(card.status, "done");
+  board.observeTerminals(state, live("working", "100"), [], []);
+  assert.equal(card.status, "done");
+  board.observeTerminals(state, live("idle", "100"), [], []);
+  assert.equal(card.status, "done");
+  board.observeTerminals(state, live("working", "100"), [], []);
+  assert.equal(card.status, "running");
+  board.observeTerminals(state, live("idle", "100"), [], []);
+  assert.equal(card.status, "running");
+  board.observeTerminals(state, live("idle", "200"), [], []);
+  assert.equal(card.status, "done");
+});
+
+test("an agent summary label is shown on the card, kept after cloning and searchable", async () => {
+  const { state, card, terminal, board } = await setup();
+  const live = (summary) => [{ ...terminal, state: "live", status: "idle",
+    labels: { ...terminal.labels, "herdr-plus-kanban.goal": "1", "herdr-plus-kanban.summary": summary } }];
+  board.observeTerminals(state, live("  Listed   the home folders. "), [], []);
+  assert.equal(card.status, "done");
+  assert.equal(card.summary, "Listed the home folders.");
+  assert.equal(card.history.filter((h) => h.message === "Agent summary: Listed the home folders.").length, 1);
+  const next = board.cloneBoard(state);
+  board.observeTerminals(next, live("Listed the home folders."), [], []);
+  assert.equal(next.cards[0].summary, "Listed the home folders.");
+  assert.equal(next.cards[0].history.filter((h) => h.message.startsWith("Agent summary")).length, 1);
+  assert.ok(board.matchesBoardSearch(card, "home folders"));
+  board.observeTerminals(state, live("x".repeat(400)), [], []);
+  assert.equal(card.summary.length, 280);
+});
+
+test("finishing a turn without a goal signal does not move the card to Done", async () => {
+  const { state, card, terminal, board } = await setup();
+  for (const status of ["working", "done", "idle"]) board.observeTerminals(state, [{ ...terminal, state: "live", status }], [], []);
+  assert.equal(card.status, "running");
+});
+
+test("a goal signal does not override a user-blocked card", async () => {
+  const { state, card, terminal, board } = await setup();
+  board.moveCard(card, { status: "blocked", blockReason: "Waiting" });
+  board.observeTerminals(state, [{ ...terminal, state: "live", status: "idle", labels: { ...terminal.labels, "herdr-plus-kanban.goal": "1" } }], [], []);
+  assert.equal(card.status, "blocked");
+});
+
+test("the handled goal stamp survives cloning so a stale label cannot re-complete the card", async () => {
+  const { state, card, terminal, board } = await setup();
+  const live = (status) => [{ ...terminal, state: "live", status, labels: { ...terminal.labels, "herdr-plus-kanban.goal": "1" } }];
+  board.observeTerminals(state, live("working"), [], []);
+  assert.equal(card.status, "done");
+  let next = board.cloneBoard(state);
+  board.observeTerminals(next, live("idle"), [], []);
+  board.observeTerminals(next, live("working"), [], []);
+  assert.equal(next.cards[0].status, "running");
+  next = board.cloneBoard(next);
+  board.observeTerminals(next, live("working"), [], []);
+  assert.equal(next.cards[0].status, "running");
+});

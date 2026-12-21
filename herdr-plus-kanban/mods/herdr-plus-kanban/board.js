@@ -95,11 +95,18 @@ export function visibleBoardCards(cards, showArchived = false) {
 export function matchesBoardSearch(card, query, spaceName = "") {
   const q = typeof query === "string" ? query.trim().toLowerCase() : "";
   if (!q) return true;
-  const haystack = [card?.title, card?.description, card?.blockReason, card?.agentName, card?.agentKey, spaceName, card?.folder, card?.liveTitle]
+  const haystack = [card?.title, card?.description, card?.blockReason, card?.agentName, card?.agentKey, spaceName, card?.folder, card?.liveTitle, card?.summary]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
   return haystack.includes(q);
+}
+
+function cleanSummary(value) {
+  if (typeof value !== "string") return "";
+  const text = value.replace(/\s+/g, " ").trim();
+  if (text === "<summary>") return "";
+  return text.length > 280 ? `${text.slice(0, 279)}…` : text;
 }
 
 function normalizeCard(raw) {
@@ -138,6 +145,8 @@ function normalizeCard(raw) {
     startedAt: typeof raw?.startedAt === "string" ? raw.startedAt : "",
     lastObservedAt: typeof raw?.lastObservedAt === "string" ? raw.lastObservedAt : "",
     monitorError: typeof raw?.monitorError === "string" ? raw.monitorError : "",
+    goalStamp: typeof raw?.goalStamp === "string" ? raw.goalStamp : "",
+    summary: cleanSummary(raw?.summary),
     history: Array.isArray(raw?.history)
       ? raw.history.filter((h) => h && typeof h.at === "string" && typeof h.message === "string").slice(-40)
       : [],
@@ -367,6 +376,7 @@ export function reserveRun(card) {
   card.blockReason = "";
   card.blockSource = "";
   card.monitorError = "";
+  card.summary = "";
   touch(card, canRetry ? "Retrying agent session..." : "Starting agent session...");
   return card;
 }
@@ -519,6 +529,27 @@ export function observeTerminals(board, termList = terminals(), paneList = panes
       continue;
     }
 
+    const summary = cleanSummary(term.labels?.["herdr-plus-kanban.summary"]);
+    if (summary && summary !== card.summary) {
+      card.summary = summary;
+      touch(card, `Agent summary: ${summary}`);
+      changed = true;
+    }
+
+    const goal = term.labels?.["herdr-plus-kanban.goal"];
+    let justCompleted = false;
+    if (goal && goal !== card.goalStamp) {
+      card.goalStamp = goal;
+      changed = true;
+      if (["running", "blocked"].includes(card.status) && card.blockSource !== "user") {
+        card.status = "done";
+        card.blockReason = "";
+        card.blockSource = "";
+        touch(card, "Agent reported the goal reached. Moved to Done.");
+        justCompleted = true;
+      }
+    }
+
     const termStatus = typeof term.status === "string" ? term.status : (term.status?.status ?? term.status?.state);
     const rawStatus = agent?.status ?? pane?.status ?? termStatus ?? "";
     const ageMs = Date.now() - (Date.parse(card.updatedAt) || 0);
@@ -526,6 +557,12 @@ export function observeTerminals(board, termList = terminals(), paneList = panes
 
     if (rawStatus === "working") {
       if (card.activity !== "working") {
+        if (card.status === "done" && !justCompleted && ["idle", "done"].includes(card.activity)) {
+          card.status = "running";
+          card.blockReason = "";
+          card.blockSource = "";
+          touch(card, "Agent resumed work. Moved back to In progress.");
+        }
         card.activity = "working";
         card.lastObservedAt = now;
         changed = true;
