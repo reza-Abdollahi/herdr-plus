@@ -6,6 +6,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "mods" / "herdr-plus-prompts"))
 from prompts import (
@@ -187,17 +188,44 @@ class ClaudeReaderTests(unittest.TestCase):
         self.events.write_text("\n".join(json.dumps(entry) for entry in entries) + "\nnot json\n")
 
     def process_file(self, session_id, pid=11, started=None):
-        folder = self.config / "herdr-plus-sessions"
+        folder = self.config / "sessions"
         folder.mkdir(exist_ok=True)
         (folder / f"{pid}.json").write_text(json.dumps({
             "pid": pid, "sessionId": session_id, "startedAt": started,
         }))
 
+    def newer_session(self):
+        """Another agent's session in the same folder, which the newest-file fallback would pick."""
+        path = self.projects / "22222222-2222-2222-2222-222222222222.jsonl"
+        path.write_text("")
+        os.utime(path, (time.time() + 60, time.time() + 60))
+        return path
+
     def test_resolves_the_session_named_by_the_process_file(self):
         self.write([])
+        self.newer_session()
         self.process_file(self.sid, pid=11, started=time.time() * 1000)
-        path = claude_resolve_session(self.config, {"pid": 11, "cwd": "/repo"})
+        with mock.patch("prompts.process_tree", return_value={11: time.time()}):
+            path = claude_resolve_session(self.config, {"pid": 11, "cwd": "/repo"})
         self.assertEqual(path, self.events)
+
+    def test_finds_claude_below_a_wrapper_process(self):
+        self.write([])
+        self.newer_session()
+        now = time.time()
+        self.process_file(self.sid, pid=13, started=now * 1000)
+        with mock.patch("prompts.process_tree", return_value={11: now - 9, 12: now - 5, 13: now - 1}):
+            path = claude_resolve_session(self.config, {"pid": 11, "cwd": "/repo"})
+        self.assertEqual(path, self.events)
+
+    def test_ignores_a_process_file_older_than_its_process(self):
+        self.write([])
+        newer = self.newer_session()
+        now = time.time()
+        self.process_file(self.sid, pid=11, started=(now - 900) * 1000)
+        with mock.patch("prompts.process_tree", return_value={11: now}):
+            path = claude_resolve_session(self.config, {"pid": 11, "cwd": "/repo"})
+        self.assertEqual(path, newer)
 
     def test_falls_back_to_the_resume_argument(self):
         self.write([])

@@ -426,7 +426,7 @@ class ClaudeTaskTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def write_pid(self, pid, sid, age=0, name=None):
-        sessions = self.config / "herdr-plus-sessions"
+        sessions = self.config / "sessions"
         sessions.mkdir(exist_ok=True)
         started = (time.time() - age) * 1000
         (sessions / f"{pid}.json").write_text(json.dumps({"pid": pid, "sessionId": sid, "startedAt": started, "name": name}))
