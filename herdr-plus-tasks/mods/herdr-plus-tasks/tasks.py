@@ -597,7 +597,7 @@ def resolve_claude_tasks_session(config: Path, payload: dict[str, Any]) -> tuple
 
 def _claude_meta_name(config: Path, pid: int, session_id: str) -> str | None:
     try:
-        meta = json.loads((config / "herdr-plus-sessions" / f"{pid}.json").read_text(encoding="utf-8"))
+        meta = json.loads((config / "sessions" / f"{pid}.json").read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
     if isinstance(meta, dict) and meta.get("sessionId") == session_id:

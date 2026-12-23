@@ -321,7 +321,7 @@ def claude_live_session_id(config: Path, pid: Any) -> str | None:
     # ~/.claude/sessions/<pid>.json names the session the live process runs.
     if isinstance(pid, int):
         try:
-            meta = json.loads((config / "herdr-plus-sessions" / f"{pid}.json").read_text(encoding="utf-8"))
+            meta = json.loads((config / "sessions" / f"{pid}.json").read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             meta = {}
         if isinstance(meta, dict):
@@ -336,8 +336,22 @@ def claude_live_session_id(config: Path, pid: Any) -> str | None:
     return None
 
 
+def claude_terminal_session_id(config: Path, pid: Any) -> str | None:
+    session_id = claude_live_session_id(config, pid)
+    if session_id or not isinstance(pid, int):
+        return session_id
+    # The terminal's process can be a shell or a wrapper with Claude below it. Oldest first:
+    # a claude that the agent itself started is younger than the agent.
+    for child, _ in sorted(process_tree(pid).items(), key=lambda item: item[1]):
+        if (config / "sessions" / f"{child}.json").is_file():
+            session_id = claude_live_session_id(config, child)
+            if session_id:
+                return session_id
+    return None
+
+
 def claude_resolve_session(config: Path, payload: dict[str, Any]) -> Path:
-    found = claude_session_file(config, claude_live_session_id(config, payload.get("pid")))
+    found = claude_session_file(config, claude_terminal_session_id(config, payload.get("pid")))
     if found:
         return found
 

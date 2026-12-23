@@ -26,5 +26,21 @@
   {
     "file": "herdr-plus-scheduler/mods/herdr-plus-scheduler/prompt.js",
     "token": "herdr-scheduler"
+  },
+  {
+    "file": "herdr-plus-prompts/mods/herdr-plus-prompts/prompts.py",
+    "token": "sessions"
+  },
+  {
+    "file": "herdr-plus-prompts/tests/test_prompts.py",
+    "token": "sessions"
+  },
+  {
+    "file": "herdr-plus-tasks/mods/herdr-plus-tasks/tasks.py",
+    "token": "sessions"
+  },
+  {
+    "file": "herdr-plus-tasks/tests/test_tasks.py",
+    "token": "sessions"
   }
 ]

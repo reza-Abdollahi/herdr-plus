@@ -1,5 +1,10 @@
 # Changelog
 
+## herdr-plus-prompts, herdr-plus-tasks
+
+- Claude Code sessions are read from `~/.claude/sessions/` again. The mod rename had changed that path to `~/.claude/herdr-plus-sessions/`, which does not exist, so Prompts could show another session from the same folder.
+- Prompts also finds Claude Code when it runs below a shell or wrapper process.
+
 ## herdr-plus-kanban
 
 - A card moves to Done when its agent reports the goal reached (`hc label "$HC_TERMINAL_ID" herdr-plus-kanban.goal=<new value>`, included in the kickoff prompt). It moves back to In progress when the agent starts working again. Finishing a turn or asking a question does not move it. The kickoff prompt tells the agent to report the goal before its final response, again in any later turn that leaves it reached, with a one-sentence summary (`herdr-plus-kanban.summary`). The card shows the summary, and search includes it.
